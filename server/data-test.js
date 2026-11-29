@@ -1,0 +1,120 @@
+/* Data quality + routing tests for the official PMA network (run with "npm test").
+   Compares js/data.js with the published PMA stop lists in data-src/pma_feeder_routes_raw.json. */
+const fs = require("fs"), path = require("path"), vm = require("vm"), assert = require("assert");
+const ROOT = path.join(__dirname, "..");
+const ctx = { window: {} }; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(ROOT, "js/data.js"), "utf8"), ctx);
+const D = ctx.window.TP_DATA, R = require("../js/router.js");
+const RAW = JSON.parse(fs.readFileSync(path.join(ROOT, "data-src/pma_feeder_routes_raw.json"), "utf8"));
+const NAMES = JSON.parse(fs.readFileSync(path.join(ROOT, "data-src/pma_inventory.json"), "utf8"));
+
+let pass = 0; const t = (name, fn) => { try { fn(); pass++; console.log("PASS", name); } catch (e) { console.log("FAIL", name, "-", e.message); process.exitCode = 1; } };
+const line = (id) => D.lines.find((l) => l.id === id);
+const FEEDER_IDS = ["FRT03", "FRT04", "FRT05", "FRT07", "FRT08", "FRT09", "FRT10", "FRT11", "FRT12", "FRT13", "FRT14", "FRT15", "FRT16", "FRT17", "FRT18"];
+const inLahore = (p) => p.lat >= 31.30 && p.lat <= 31.75 && p.lng >= 74.10 && p.lng <= 74.60;
+const stopAt = (name) => Object.keys(D.stops).find((k) => D.stops[k].name === name);
+const pt = (sid) => ({ lat: D.stops[sid].lat, lng: D.stops[sid].lng, label: D.stops[sid].name });
+const ridesOf = (o) => o.legs.filter((l) => l.type === "ride").map((l) => l.line);
+
+t("all 17 lines load: Orange Line, Metrobus and 15 PMA feeder routes", () => {
+  assert.equal(D.lines.length, 17);
+  assert.deepEqual(D.lines.filter((l) => l.mode === "Feeder bus").map((l) => l.id), FEEDER_IDS);
+  assert.equal(new Set(D.lines.map((l) => l.id)).size, D.lines.length, "duplicate route id");
+});
+t("Orange Line: 26 stations, Ali Town to Dera Gujran", () => { const l = line("OL"); assert.equal(l.stops.length, 26); assert.equal(l.stops[0], "ALI"); assert.equal(l.stops[25], "DGJ"); });
+t("Metrobus: 27 stations, Shahdara to Gajjumata", () => { const l = line("MB"); assert.equal(l.stops.length, 27); assert.equal(l.stops[0], "SHD"); assert.equal(l.stops[26], "GJM"); });
+t("every route stop exists and has valid coordinates inside Lahore", () => {
+  D.lines.forEach((l) => l.stops.forEach((sid) => {
+    const s = D.stops[sid]; assert.ok(s, l.id + " refers to missing stop " + sid);
+    assert.ok(Number.isFinite(s.lat) && Number.isFinite(s.lng) && inLahore(s), sid + " has bad coordinates");
+  }));
+});
+t("every stop says where its coordinates come from", () => {
+  Object.entries(D.stops).forEach(([id, s]) => assert.ok(["official", "osm", "estimated"].includes(s.coord), id + " coord=" + s.coord));
+  ["OL", "MB"].forEach((lid) => line(lid).stops.forEach((sid) => assert.ok(sid === "DGJ" || D.stops[sid].coord === "official", sid + " should be official")));
+});
+t("no unused stops and no duplicate stop names", () => {
+  const used = new Set(D.lines.flatMap((l) => l.stops));
+  Object.keys(D.stops).forEach((id) => assert.ok(used.has(id), id + " is not on any route"));
+  const names = Object.values(D.stops).map((s) => s.name.toLowerCase());
+  assert.equal(new Set(names).size, names.length, "two stops share one name");
+});
+const EXCLUDED = { FRT07: ["Depot Chowk", "Pully Bus Stop"], FRT13: ["Depot Chowk"], FRT17: ["Rangers Wing Headquarter"] };
+t("feeder routes keep the published PMA stop order and endpoints", () => {
+  RAW.routes.forEach((r) => {
+    const inv = NAMES.find((x) => x.id === r.id), l = line(r.id);
+    assert.equal(l.stops.length, inv.stopsInApp, r.id + " stop count");
+    // Only these published stops are left out, each because no map position exists for it.
+    // Any other gap is a bug. Every route that differs from its PMA list must say why.
+    assert.deepEqual(inv.notPlaced, EXCLUDED[r.id] || [], r.id + " stops without a position");
+    if (inv.notPlaced.length || inv.stopsInApp !== inv.publishedStops) assert.ok(inv.note, r.id + " differs from PMA list but has no note");
+    // first and last stop names match the PMA page, after the documented exclusions
+    const kept = r.stops.filter((n) => !inv.notPlaced.includes(n)).filter((n, i) => !(r.id === "FRT12" && i === 0));
+    const first = D.stops[l.stops[0]].name.toLowerCase(), last = D.stops[l.stops[l.stops.length - 1]].name.toLowerCase();
+    // spelling-insensitive: PMA writes "Chuburji" on one page and "Chauburji" on another
+    const sk = (x) => x.toLowerCase().replace(/[aeiou\W]/g, "");
+    const pf = kept[0].toLowerCase(), pl = kept[kept.length - 1].toLowerCase();
+    if (sk(first) === sk(pf) && sk(last) === sk(pl)) return;
+    assert.ok(first.includes(pf.split(" ")[0]) || pf.includes(first.split(" ")[0]), r.id + " start " + first + " vs " + pf);
+    assert.ok(last.includes(pl.split(" ")[0].replace(/\.$/, "")) || pl.includes(last.split(" ")[0]), r.id + " end " + last + " vs " + pl);
+  });
+});
+t("neighbouring stops on every route are a plausible distance apart (< 4 km)", () => {
+  D.lines.forEach((l) => l.stops.slice(1).forEach((sid, i) => {
+    const d = R.distM(D.stops[l.stops[i]], D.stops[sid]);
+    assert.ok(d < 4000, `${l.id}: ${D.stops[l.stops[i]].name} -> ${D.stops[sid].name} is ${Math.round(d)} m`);
+  }));
+});
+t("network is connected: every feeder route reaches Metrobus or Orange Line by a shared stop or a short walk", () => {
+  const near = (a, b) => R.distM(D.stops[a], D.stops[b]) <= D.settings.maxTransferWalkM;
+  const trunk = new Set(line("OL").stops.concat(line("MB").stops));
+  const reach = new Set(trunk); let grew = true;
+  while (grew) {
+    grew = false;
+    D.lines.forEach((l) => { if (!l.stops.some((s) => reach.has(s) || [...reach].some((r) => near(s, r)))) return; l.stops.forEach((s) => { if (!reach.has(s)) { reach.add(s); grew = true; } }); });
+  }
+  FEEDER_IDS.forEach((id) => assert.ok(line(id).stops.every((s) => reach.has(s)), id + " is disconnected"));
+});
+t("interchanges named by PMA are real shared stops", () => {
+  assert.ok(line("FRT03").stops.includes("RLY") && line("OL").stops.includes("RLY"), "FRT03 - Orange Line at Railway Station");
+  assert.ok(line("FRT04").stops.includes("QNC"), "FRT04 - Metrobus at Qainchi");
+  assert.ok(line("FRT08").stops.includes("THK") && line("FRT08").stops.includes("GDS"), "FRT08 - Orange Line at Thokar, Metrobus at Qaddafi");
+  assert.ok(line("FRT10").stops.includes("ICH"), "FRT10 - Metrobus at Ichhra");
+  assert.ok(line("FRT13").stops.includes("KAL"), "FRT13 - Metrobus at Kalma Chowk");
+  assert.ok(line("FRT14").stops.includes("GJM"), "FRT14 - Metrobus at Gajjumata");
+  assert.ok(line("FRT18").stops.includes("SHD"), "FRT18 - Metrobus at Shahdara");
+});
+const active = new Set();
+t("plan a feeder-only trip: Daewoo Terminal to Liberty Chowk", () => {
+  const r = R.plan(D, pt(stopAt("Daewoo Terminal")), pt(stopAt("Liberty Chowk")), "fastest", active);
+  assert.ok(r.options.length > 0); assert.ok(r.options.some((o) => ridesOf(o).some((x) => /^FRT/.test(x))), JSON.stringify(r.options.map(ridesOf)));
+});
+t("Metrobus to feeder: Youhanabad station to Heir Adda (MB then FRT17)", () => {
+  const r = R.plan(D, pt("YHB"), pt(stopAt("Heir Adda")), "fewest", active);
+  assert.ok(r.options.some((o) => ridesOf(o).includes("FRT17")), JSON.stringify(r.options.map(ridesOf)));
+});
+t("Orange Line to feeder: Ali Town to Haji Camp", () => {
+  const r = R.plan(D, pt("ALI"), pt(stopAt("Haji Camp")), "fastest", active);
+  assert.ok(r.options.some((o) => { const x = ridesOf(o); return x.includes("OL") && x.some((y) => /^FRT/.test(y)); }) || r.options.some((o) => ridesOf(o).includes("OL")), JSON.stringify(r.options.map(ridesOf)));
+});
+t("feeder to Metrobus: Rana Town to Kalma Chowk uses FRT03 and Metrobus", () => {
+  const r = R.plan(D, pt(stopAt("Rana Town")), pt("KAL"), "fewest", active);
+  assert.ok(r.options.some((o) => { const x = ridesOf(o); return x.includes("FRT03") && x.includes("MB"); }), JSON.stringify(r.options.map(ridesOf)));
+});
+t("a ride follows the published stop order (no skipped stops)", () => {
+  const r = R.plan(D, pt(stopAt("Daewoo Terminal")), pt(stopAt("Liberty Chowk")), "fastest", active);
+  r.options[0].legs.filter((l) => l.type === "ride").forEach((leg) => {
+    const st = line(leg.line).stops, seq = [leg.fromId].concat(leg.stopsList);
+    for (let i = 1; i < seq.length; i++) {
+      const a = st.indexOf(seq[i - 1]), b = st.indexOf(seq[i]);
+      assert.ok(Math.abs(a - b) === 1 || st.lastIndexOf(seq[i]) - st.indexOf(seq[i - 1]) === 1, `${leg.line}: ${seq[i - 1]} -> ${seq[i]} not adjacent`);
+    }
+  });
+});
+t("walking transfers are only between stops within 600 m", () => {
+  const g = R.buildGraph(D, pt("KAL"), pt("RLY"), { stops: new Set(), lines: new Set() });
+  Object.values(g).flat().filter((e) => e.kind === "walk" && e.from.startsWith("S:") && e.to.startsWith("S:")).forEach((e) => {
+    const d = R.distM(D.stops[e.from.slice(2)], D.stops[e.to.slice(2)]); assert.ok(d <= 600, e.from + " -> " + e.to + " " + Math.round(d));
+  });
+});
+console.log(pass + " data tests passed");

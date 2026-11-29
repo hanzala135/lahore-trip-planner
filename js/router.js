@@ -176,7 +176,7 @@
   // Nearest named place (stop or landmark) to a point — used for map taps
   R.nearestPlace = function (data, pt) {
     let best = null;
-    const all = Object.values(data.stops).map((s) => ({ name: s.name + " station", lat: s.lat, lng: s.lng }))
+    const all = Object.values(data.stops).map((s) => ({ name: s.name + (s.type === "stop" ? " stop" : " station"), lat: s.lat, lng: s.lng }))
       .concat(data.landmarks.map((l) => ({ name: l.name, lat: l.lat, lng: l.lng })));
     all.forEach((p) => { const d = R.distM(pt, p); if (!best || d < best.d) best = { name: p.name, d }; });
     return best;

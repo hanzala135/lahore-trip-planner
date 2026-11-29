@@ -20,7 +20,8 @@ test("STN-1 Home: landing page with hero search, destinations, lines and alerts"
   await expect(page.locator("#heroSlot #tripForm")).toBeVisible();
   await expect(page.locator("#homeMap")).toBeHidden(); // no map on the landing page
   await expect(page.locator("#popular .dest")).toHaveCount(6);
-  await expect(page.locator("#lineCards .linecard")).toHaveCount(4);
+  await expect(page.locator("#lineCards .linecard")).toHaveCount(3); // Orange Line, Metro Bus, one card for all PMA feeder routes
+  await expect(page.locator("#lineCards")).toContainText("Feeder routes");
   await expect(page.locator("#alertBanner")).toContainText("Anarkali");
   await expect(page.locator("#welcome")).toBeVisible();
   await page.click("#welcomeClose"); await expect(page.locator("#welcome")).toBeHidden();
@@ -93,7 +94,10 @@ test("UF4 Disruption: route avoids closed Anarkali and says Rerouted", async ({ 
   await expect(page.locator(".notice")).toContainText("Rerouted");
   for (const o of await page.locator(".option").all()) await expect(o).not.toContainText("Anarkali");
   await page.locator(".option .opt-open").first().click();
-  await expect(page.locator(".steps")).not.toContainText("Anarkali");
+  // No step boards or gets off at Anarkali. A PMA feeder bus may drive past it (FRT15 lists
+  // "Anarkali Metro Station"), so the folded "Show N stops" list is left out of this check.
+  const stepText = await page.locator(".steps").evaluate((el) => { const c = el.cloneNode(true); c.querySelectorAll("details.stops").forEach((d) => d.remove()); return c.textContent; });
+  expect(stepText).not.toContain("Anarkali");
 });
 
 test("STN-3 Alerts: switching an alert off removes the banner", async ({ page }) => {
@@ -270,7 +274,7 @@ test("Results drawer: select a route, collapse, open journey, back and close", a
 
 test("Explore: line filters and place search", async ({ page }) => {
   await page.click(".bottomnav [data-nav=explore]");
-  await expect(page.locator("#filters .fchip")).toHaveCount(6);
+  await expect(page.locator("#filters .fchip")).toHaveCount(5); // Orange Line, Metro Bus, Feeder routes, Stations, Landmarks (was 6 with sample F1 and F2)
   const ol = page.locator('#filters [data-fl="OL"]');
   await ol.click(); await expect(page.locator('#filters [data-fl="OL"]')).toHaveAttribute("aria-pressed", "false");
   await page.click("#fAll"); await expect(page.locator('#filters [data-fl="OL"]')).toHaveAttribute("aria-pressed", "true");
@@ -297,6 +301,7 @@ test.describe("Desktop", () => {
     expect((await page.locator("#homeMap").boundingBox()).width).toBeGreaterThan(1400);
     await page.locator(".option .opt-open").first().click();
     expect((await page.locator("#homeMap").boundingBox()).width).toBeGreaterThan(1400);
+    await expect(page.locator("#view-detail")).toBeVisible(); // the larger network takes a moment longer to draw
     const d = await page.locator("#view-detail").boundingBox();
     expect(d.width).toBeLessThan(480); // a floating drawer, not a split layout
   });
@@ -340,4 +345,22 @@ test("Offline: banner explains, and routes still work on the device", async ({ p
   await pick(page, "from", "model town park"); await pick(page, "to", "uet lahore"); await find(page);
   await expect(page.locator("#resultsList")).toContainText("calculated on your device");
   await context.setOffline(false);
+});
+
+test("PMA feeders: search by route number finds the route's stops", async ({ page }) => {
+  await page.fill("#inTo", "FRT08");
+  await expect(page.locator("#listTo li[data-i]").first()).toBeVisible();
+  await page.fill("#inTo", "Daewoo Terminal");
+  await expect(page.locator("#listTo")).toContainText("Daewoo Terminal");
+});
+
+test("PMA feeders: a trip to a feeder-only stop uses a feeder bus", async ({ page }) => {
+  await pick(page, "from", "Daewoo Terminal"); await pick(page, "to", "Liberty Chowk"); await find(page);
+  await expect(page.locator("#resultsLive")).toContainText("found");
+  await expect(page.locator("#resultsList")).toContainText("FRT");
+});
+
+test("PMA feeders: explore shows one chip for all feeder routes", async ({ page }) => {
+  await page.click(".bottomnav [data-nav=explore]");
+  await expect(page.locator("[data-fg=feeders]")).toContainText("Feeder routes (15)");
 });

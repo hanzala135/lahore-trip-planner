@@ -240,9 +240,9 @@
   <section id="view-faq" class="view page prose" aria-labelledby="h-faq" hidden>
     <p class="crumb"><a href="#help">Help centre</a> / FAQ</p>
     <h2 id="h-faq" class="title">Frequently asked questions</h2>
-    <details><summary>Are the fares real?</summary><p>Orange Line fares (Rs 25 to 45 by distance) and the Metro Bus flat fare (Rs 30) come from public sources. The Orange Line fare source is marked as unconfirmed, so check at the station. Feeder F1 and F2 fares are samples.</p></details>
+    <details><summary>Are the fares real?</summary><p>Orange Line fares (Rs 25 to 45 by distance) and the Metro Bus flat fare (Rs 30) come from public sources. The Orange Line fare source is marked as unconfirmed, so check at the station. Feeder fares are not published by PMA, so the Rs 20 feeder fare in the app is a placeholder, not an official fare.</p></details>
     <details><summary>Are the times exact?</summary><p>No. Times are estimates: average waiting time plus riding and walking time. There is no live vehicle tracking.</p></details>
-    <details><summary>Which transport is included?</summary><p>All 26 Orange Line stations and all 27 Metro Bus stations, plus two sample feeder routes (F1 and F2) used to show transfers. Rickshaws and wagons are not included.</p></details>
+    <details><summary>Which transport is included?</summary><p>All 26 Orange Line stations and all 27 Metro Bus stations, plus the 15 Phase I feeder routes (FRT03 to FRT18) published by the Punjab Mass Transit Authority. Rickshaws and wagons are not included.</p></details>
     <details><summary>Why did my route say “Rerouted”?</summary><p>A service alert is active, for example a closed station. The planner avoids it and tells you. See <a href="#alerts">Alerts</a>.</p></details>
     <details><summary>Can I use it without internet?</summary><p>Yes, for saved offline route cards. Open <a href="#saved">Saved</a>. Planning a new trip, the map pictures and address search need internet.</p></details>
     <details><summary>How do I share a route?</summary><p>On the results or route screen press <b>Share</b>. On a phone this opens your share menu (for example WhatsApp). On a computer the link is copied.</p></details>
@@ -259,13 +259,17 @@
     <p class="crumb"><a href="#help">Help centre</a> / About the data</p>
     <h2 id="h-data" class="title">About the data</h2>
     <p class="lead">This is a student HCI prototype. Check official sources before you travel.</p>
-    <h3>From public sources</h3>
-    <ul><li>Orange Line: 26 station names in order, distance-based fares Rs 25–45, hours 06:15–22:00. Source: Wikipedia, “Orange Line (Lahore Metro)” (fare text marked “citation needed”).</li>
-      <li>Metro Bus: 27 station names in order (Graana.com Metro Bus guide), flat fare Rs 30, hours 06:00–22:00 (Wikipedia, “Lahore Metrobus”).</li></ul>
+    <h3>From official PMA sources (pma.punjab.gov.pk)</h3>
+    <ul><li>Orange Line and Metro Bus: station names, order and map positions (Dera Gujran position is estimated because PMA's own map pin is blank). Hours 06:00–22:00.</li>
+      <li>Feeder routes FRT03 to FRT18: route names and stops in published order, hours 06:00–23:00. PMA does not list FRT01, FRT02 or FRT06.</li></ul>
+    <h3>From other public sources</h3>
+    <ul><li>Orange Line fares Rs 25–45 by distance (Wikipedia, marked “citation needed”) and Metro Bus flat fare Rs 30 (Wikipedia, “Lahore Metrobus”).</li>
+      <li>About 115 feeder stop positions matched by name on OpenStreetMap.</li></ul>
     <h3>Estimated</h3>
-    <ul><li>Station positions on the map, travel speeds and waiting times.</li></ul>
+    <ul><li>About 160 feeder stop positions, placed between their known neighbours (marked “position estimated” on the map). Travel speeds, waiting times and the Rs 20 feeder fare.</li>
+      <li>Four published feeder stops could not be placed at all and are left out: Depot Chowk and Pully Bus Stop (FRT07), Depot Chowk (FRT13), Rangers Wing Headquarter (FRT17).</li></ul>
     <h3>Made up for demonstration</h3>
-    <ul><li>Feeder F1 and F2 routes, and all service alerts.</li></ul>
+    <ul><li>All service alerts.</li></ul>
     <h3>Map and addresses</h3>
     <ul><li>Map © OpenStreetMap contributors. Address search by OpenStreetMap Nominatim.</li></ul>
   </section>

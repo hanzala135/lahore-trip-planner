@@ -1,0 +1,1505 @@
+{
+"_about": "OpenStreetMap Nominatim search results (top 4, Lahore box) for each feeder stop name, queried 30 Nov 2026 as \"<name>, Lahore\". Candidates only: build_feeders.py accepts a result only if it agrees with the route.",
+"25 Number Stop": [],
+"5 Number Stop": [],
+"Aab Para Market": [],
+"Abdalian Society": [
+[
+31.4546,
+74.2666
+]
+],
+"Afshan Chowk": [],
+"Ahlu Road": [],
+"Aitchison College": [
+[
+31.5504,
+74.3467
+],
+[
+31.5502,
+74.3456
+]
+],
+"Aiwan-e-Iqbal": [
+[
+31.5608,
+74.3303
+]
+],
+"Akbar Chowk": [
+[
+31.4676,
+74.3069
+]
+],
+"Al-Habib Stop": [],
+"Al-Wahab Garden": [],
+"Aleem Dar Stadium": [],
+"Ali Hajwery Shadi Hall": [],
+"Ali Murtaza Associates": [],
+"Ali View Garden": [
+[
+31.4948,
+74.4031
+]
+],
+"Alla-Ud-Din Road": [],
+"Allah-Hoo Chowk": [
+[
+31.4695,
+74.299
+]
+],
+"Anarkali": [
+[
+31.5679,
+74.3074
+],
+[
+31.5625,
+74.3093
+],
+[
+31.5764,
+74.313
+],
+[
+31.5682,
+74.3103
+]
+],
+"Arifabad": [],
+"Aslam Chowk": [],
+"Avicina Hospital": [],
+"Ayub Chowk": [],
+"Bab e Pakistan": [
+[
+31.4802,
+74.3571
+]
+],
+"Babu Sabu": [
+[
+31.5459,
+74.2553
+],
+[
+31.5401,
+74.2679
+],
+[
+31.5427,
+74.2597
+],
+[
+31.5352,
+74.2619
+]
+],
+"Badami Bagh": [
+[
+31.596,
+74.3172
+],
+[
+31.6025,
+74.3195
+],
+[
+31.5902,
+74.3208
+]
+],
+"Bagrian": [
+[
+31.4273,
+74.2989
+]
+],
+"Baigum Kot": [],
+"Bank Square": [
+[
+31.5675,
+74.3141
+],
+[
+31.5682,
+74.313
+]
+],
+"Bank Stop": [],
+"Bankers Society": [],
+"Barkat Market": [
+[
+31.4994,
+74.321
+],
+[
+31.5007,
+74.3212
+],
+[
+31.5,
+74.3211
+]
+],
+"Barkat Town": [
+[
+31.4999,
+74.3215
+]
+],
+"Bhabra Stop": [],
+"Bhatta Chowk": [
+[
+31.4875,
+74.4121
+]
+],
+"Bhekewal Morr": [
+[
+31.5097,
+74.3013
+],
+[
+31.5099,
+74.3015
+]
+],
+"Bhuller Village": [],
+"Bilal Daewoo": [],
+"Butt Chowk": [
+[
+31.4432,
+74.2943
+]
+],
+"Campus Pull": [],
+"Canal": [
+[
+31.5193,
+74.3271
+],
+[
+31.5195,
+74.3267
+]
+],
+"Canal Bridge": [
+[
+31.5693,
+74.4155
+]
+],
+"Canal View": [
+[
+31.4807,
+74.2492
+]
+],
+"Cantt Bus Stop": [],
+"Cavalry Road": [
+[
+31.5392,
+74.3712
+],
+[
+31.5023,
+74.3592
+],
+[
+31.5019,
+74.3628
+],
+[
+31.5018,
+74.3635
+]
+],
+"Center Point": [],
+"Chara Pind": [],
+"Charing Cross": [
+[
+31.5607,
+74.3254
+],
+[
+31.5603,
+74.3238
+],
+[
+31.5596,
+74.3245
+]
+],
+"Chota Ishara": [],
+"Chowk Yateem Khana": [
+[
+31.5319,
+74.2873
+]
+],
+"Chungi Stop": [],
+"City Bus Stand": [],
+"Club Chowk": [
+[
+31.4923,
+74.4171
+]
+],
+"Club Road": [
+[
+31.5478,
+74.342
+]
+],
+"College Road": [
+[
+31.427,
+74.2857
+],
+[
+31.5247,
+74.3557
+],
+[
+31.5907,
+74.3772
+],
+[
+31.4213,
+74.277
+]
+],
+"College Stop": [],
+"DHA Nursery": [],
+"Daewoo Terminal": [
+[
+31.4692,
+74.2383
+],
+[
+31.506,
+74.3314
+]
+],
+"Darbar Barkat Shah": [],
+"Defence Chowk": [
+[
+31.4774,
+74.3989
+]
+],
+"Defence Mor": [],
+"Deo Pull": [],
+"Depot Chowk": [],
+"Dera Chahal": [
+[
+31.4426,
+74.4719
+],
+[
+31.4431,
+74.472
+]
+],
+"Descon Headquarters": [],
+"Doctor Hospital": [
+[
+31.55,
+74.2764
+]
+],
+"Dosako Chowk": [],
+"Dubai Chowk": [],
+"Dulam": [],
+"Elephant Link Road": [],
+"Elite School": [],
+"Expo Centre": [
+[
+31.4649,
+74.2599
+],
+[
+31.4708,
+74.2594
+],
+[
+31.4636,
+74.2627
+],
+[
+31.4647,
+74.26
+]
+],
+"F-Block Model Town": [
+[
+31.479,
+74.3198
+]
+],
+"Farooq Hospital": [
+[
+31.4654,
+74.2358
+]
+],
+"Fauji Foundation": [
+[
+31.5001,
+74.3949
+],
+[
+31.4996,
+74.395
+],
+[
+31.4989,
+74.3958
+]
+],
+"Fazal Town": [
+[
+31.3616,
+74.1667
+]
+],
+"Feroz Wala": [
+[
+31.6605,
+74.1415
+],
+[
+31.6607,
+74.1415
+],
+[
+31.6588,
+74.1462
+],
+[
+31.6513,
+74.1649
+]
+],
+"Firdous Market": [
+[
+31.503,
+74.348
+],
+[
+31.5027,
+74.3486
+]
+],
+"Flat Stop": [],
+"Fortress Stadium": [
+[
+31.5318,
+74.3661
+]
+],
+"G-4 Johar Town": [
+[
+31.4754,
+74.2709
+]
+],
+"Ganga Ram Hospital": [],
+"Gate No 4": [
+[
+31.5657,
+74.3142
+]
+],
+"Ghankar Stop": [],
+"Girja Chowk": [
+[
+31.5222,
+74.3791
+],
+[
+31.522,
+74.3791
+]
+],
+"Girls College E-Block": [],
+"Gondal Chowk": [
+[
+31.4399,
+74.2927
+]
+],
+"Government College University": [
+[
+31.5731,
+74.3084
+]
+],
+"Governor House": [
+[
+31.5569,
+74.3355
+],
+[
+31.5566,
+74.3344
+]
+],
+"Grand Battery Stop": [],
+"Gulab Devi Hospital": [
+[
+31.4813,
+74.343
+]
+],
+"Gulshan-E-Iqbal": [
+[
+31.5139,
+74.2891
+],
+[
+31.5116,
+74.2908
+],
+[
+31.515,
+74.2943
+]
+],
+"GymKhana": [
+[
+31.5351,
+74.3547
+]
+],
+"Hafeez Center": [],
+"Haider Road": [
+[
+31.4545,
+74.3187
+],
+[
+31.567,
+74.2956
+]
+],
+"Hailey College": [
+[
+31.5617,
+74.3075
+]
+],
+"Haji Camp": [
+[
+31.5711,
+74.3344
+]
+],
+"Hamdard Chowk": [
+[
+31.447,
+74.3204
+]
+],
+"Heir Adda": [],
+"Hush Puppies": [
+[
+31.4827,
+74.396
+],
+[
+31.5232,
+74.3483
+]
+],
+"IBA Stop": [],
+"Imamia Colony": [],
+"Javaid Nagar": [],
+"Jinnah Hospital": [
+[
+31.4846,
+74.2971
+],
+[
+31.4859,
+74.2953
+],
+[
+31.4824,
+74.2977
+]
+],
+"Jiya Musa": [],
+"Judicial Colony": [
+[
+31.4625,
+74.2493
+],
+[
+31.4676,
+74.2446
+],
+[
+31.4294,
+74.2041
+]
+],
+"Kahna": [
+[
+31.3523,
+74.3726
+],
+[
+31.387,
+74.3311
+],
+[
+31.3726,
+74.3576
+],
+[
+31.374,
+74.3644
+]
+],
+"Kala Khatai Colony": [],
+"Kali Kothi": [],
+"Karbath": [
+[
+31.439,
+74.4958
+],
+[
+31.4262,
+74.4829
+]
+],
+"Karim Block Market": [],
+"Karma Abad": [
+[
+31.5212,
+74.3174
+]
+],
+"Kashmir Park": [
+[
+31.5177,
+74.2885
+]
+],
+"Kashmiri Gate": [
+[
+31.5868,
+74.321
+]
+],
+"Khokhar Chowk": [
+[
+31.4698,
+74.2728
+],
+[
+31.4697,
+74.2729
+],
+[
+31.4554,
+74.3008
+]
+],
+"Kinnaird College": [
+[
+31.5736,
+74.3345
+],
+[
+31.5739,
+74.3344
+]
+],
+"Korray Stop": [],
+"Kot Abdul Malik": [
+[
+31.6234,
+74.234
+],
+[
+31.6259,
+74.23
+],
+[
+31.6104,
+74.2583
+]
+],
+"Kot Hanjarwal": [],
+"Kot Lakhpat Railway Station": [
+[
+31.4596,
+74.3385
+]
+],
+"Kot Model Town Katchery": [],
+"Kot Naqsha": [],
+"Kot Shahab-ud-Din": [],
+"LDA Gol Chakar": [],
+"LDA Plaza": [
+[
+31.5612,
+74.3323
+]
+],
+"LESCO": [
+[
+31.5138,
+74.2778
+],
+[
+31.3819,
+74.1998
+],
+[
+31.4696,
+74.3884
+],
+[
+31.5025,
+74.3841
+]
+],
+"LOS": [
+[
+31.5604,
+74.3359
+]
+],
+"Ladies Club D-Block": [],
+"Lahore College": [
+[
+31.5817,
+74.4638
+],
+[
+31.5699,
+74.3029
+],
+[
+31.494,
+74.2927
+],
+[
+31.4707,
+74.291
+]
+],
+"Lahore Zoo": [
+[
+31.5567,
+74.3255
+]
+],
+"Lajhna Chowk": [],
+"Lari Adda": [
+[
+31.596,
+74.3149
+],
+[
+31.5913,
+74.3189
+]
+],
+"Lari Adda Gol Chakar": [],
+"Liberty Chowk": [
+[
+31.51,
+74.3406
+]
+],
+"Lidher": [
+[
+31.4594,
+74.4413
+]
+],
+"Lohay Wali Pully": [],
+"M. Ali Chowk": [],
+"Machas Factory": [],
+"Madina Chowk": [
+[
+31.4869,
+74.4124
+]
+],
+"Main Bazar kot Abdul Malik": [
+[
+31.6166,
+74.2644
+]
+],
+"Main Market Gulberg": [
+[
+31.5242,
+74.3471
+],
+[
+31.5237,
+74.3463
+]
+],
+"Mini Market": [
+[
+31.5204,
+74.3507
+],
+[
+31.4999,
+74.4088
+],
+[
+31.5209,
+74.3514
+]
+],
+"Mairaj Park": [],
+"Malik Pura": [
+[
+31.5232,
+74.3207
+],
+[
+31.4982,
+74.412
+],
+[
+31.5302,
+74.3391
+],
+[
+31.4988,
+74.4128
+]
+],
+"Mandiali Toll Plaza": [],
+"Masjid Ghosia Heir": [],
+"Masjid Ibrahim": [
+[
+31.5428,
+74.2723
+]
+],
+"Masoom Shah Darbar": [
+[
+31.5817,
+74.3186
+]
+],
+"Mazang": [
+[
+31.5488,
+74.315
+]
+],
+"McDonald's": [
+[
+31.4663,
+74.3156
+],
+[
+31.5052,
+74.4256
+],
+[
+31.4828,
+74.3938
+],
+[
+31.532,
+74.3641
+]
+],
+"Metro": [
+[
+31.5967,
+74.2982
+],
+[
+31.5011,
+74.4192
+]
+],
+"Mian Mir": [
+[
+31.5486,
+74.3595
+]
+],
+"Minhaj University": [
+[
+31.448,
+74.3132
+]
+],
+"Mochipura Morr": [],
+"Model Town Link Road": [
+[
+31.469,
+74.3175
+],
+[
+31.469,
+74.3176
+]
+],
+"Model Town Morr": [],
+"Motorway City": [
+[
+31.6441,
+74.2151
+]
+],
+"Mughal Eye Hospital": [
+[
+31.472,
+74.2611
+]
+],
+"Multan Chungi": [
+[
+31.4962,
+74.2641
+],
+[
+31.4961,
+74.2637
+]
+],
+"Muslim Chowk": [
+[
+31.4355,
+74.2936
+]
+],
+"Mustafa Town": [
+[
+31.4958,
+74.2735
+],
+[
+31.4969,
+74.2731
+]
+],
+"Nadeem Chowk": [],
+"Nadirabad": [
+[
+31.4947,
+74.4044
+],
+[
+31.4929,
+74.4153
+],
+[
+31.4946,
+74.4057
+],
+[
+31.4947,
+74.407
+]
+],
+"Nain Sukh": [
+[
+31.6061,
+74.2481
+]
+],
+"Naka Stop": [],
+"Nasir Bagh": [
+[
+31.5692,
+74.3071
+]
+],
+"Nawaz Sharif Hospital": [
+[
+31.5739,
+74.3296
+],
+[
+31.5846,
+74.327
+]
+],
+"Nawaz Sharif Interchange": [],
+"Nazim Road": [
+[
+31.5901,
+74.3062
+]
+],
+"Niazi Adda": [],
+"Niazi Interchange": [],
+"Nishat Apparel": [],
+"Nishat Dying Mills": [],
+"Nishat Mills": [],
+"Nursery Bus Stop": [],
+"PAF Market": [
+[
+31.5196,
+74.3818
+]
+],
+"PC Hotel": [
+[
+31.5048,
+74.3027
+]
+],
+"PCSIR": [
+[
+31.4308,
+74.2909
+]
+],
+"PKLI": [
+[
+31.4557,
+74.4622
+]
+],
+"PSO": [
+[
+31.4815,
+74.4052
+],
+[
+31.4708,
+74.319
+],
+[
+31.5503,
+74.3746
+],
+[
+31.5111,
+74.3042
+]
+],
+"PU Campus": [],
+"PU Examination Hall": [],
+"PU Old Campus": [],
+"Pace Shopping Centre": [],
+"Packages": [
+[
+31.4714,
+74.3566
+],
+[
+31.4673,
+74.352
+],
+[
+31.4247,
+74.3559
+],
+[
+31.47,
+74.355
+]
+],
+"Pakistani Chowk": [
+[
+31.4951,
+74.4191
+],
+[
+31.56,
+74.3229
+],
+[
+31.5618,
+74.3218
+],
+[
+31.5637,
+74.3148
+]
+],
+"Peco Morr": [],
+"Phatak Mandi": [],
+"Phatki Stop": [],
+"Pilot School": [
+[
+31.5118,
+74.3022
+]
+],
+"Pindi Stop": [
+[
+31.4612,
+74.327
+]
+],
+"Police Line": [
+[
+31.5333,
+74.3574
+]
+],
+"Pully Bus Stop": [],
+"Punjab Institute of Cardiology": [
+[
+31.5378,
+74.3355
+]
+],
+"Purana Kahna": [
+[
+31.3599,
+74.3693
+]
+],
+"Quaid-e-Azam Law College": [],
+"R.A Bazar": [
+[
+31.5002,
+74.385
+],
+[
+31.5001,
+74.3834
+]
+],
+"Rachna Town": [
+[
+31.5148,
+74.2845
+],
+[
+31.5149,
+74.284
+]
+],
+"Rahat Bakery": [
+[
+31.5221,
+74.4524
+],
+[
+31.5296,
+74.3768
+]
+],
+"Railu Wali Masjid": [],
+"Raja Bhula Pull": [],
+"Rajput Park": [
+[
+31.593,
+74.3067
+]
+],
+"Ramzan Nursery": [],
+"Rana Town": [
+[
+31.6368,
+74.2842
+]
+],
+"Rangers Wing Headquarter": [],
+"Raza Block": [
+[
+31.5298,
+74.2882
+],
+[
+31.5303,
+74.289
+]
+],
+"Regal Chowk": [
+[
+31.5616,
+74.3194
+],
+[
+31.562,
+74.3193
+],
+[
+31.5617,
+74.3192
+]
+],
+"Rehman Pura": [
+[
+31.5228,
+74.3196
+]
+],
+"Rehmat Eye Hospital": [],
+"Rehmat Park": [
+[
+31.5924,
+74.3022
+],
+[
+31.561,
+74.2794
+],
+[
+31.4835,
+74.422
+],
+[
+31.555,
+74.3102
+]
+],
+"Ring Chowk": [],
+"Roznama Pakistan": [],
+"Rustam Sohrab Factory": [],
+"Sabzi Mandi": [
+[
+31.5969,
+74.4987
+]
+],
+"Scheme Morr": [
+[
+31.5256,
+74.2837
+]
+],
+"School Stop": [],
+"Science College": [
+[
+31.494,
+74.2927
+],
+[
+31.5098,
+74.2945
+]
+],
+"Sector C DHA": [
+[
+31.4763,
+74.396
+],
+[
+31.4809,
+74.3939
+],
+[
+31.4798,
+74.3939
+],
+[
+31.4784,
+74.3966
+]
+],
+"Services Hospital": [],
+"Shadbagh Underpass": [],
+"Shadiwal Chowk": [
+[
+31.4556,
+74.277
+]
+],
+"Shafi Reso": [],
+"Shah Di Khoi": [],
+"Shahdara Town": [
+[
+31.6285,
+74.305
+]
+],
+"Shahdara Lari Adda": [],
+"Shahdara Railway Station": [
+[
+31.6268,
+74.2906
+]
+],
+"Shaheed Chowk": [
+[
+31.5777,
+74.3342
+],
+[
+31.579,
+74.3316
+],
+[
+31.5819,
+74.3214
+],
+[
+31.53,
+74.3766
+]
+],
+"Shaikh Zayed Hospital": [
+[
+31.5094,
+74.3093
+]
+],
+"Shan Chowk": [
+[
+31.4647,
+74.2494
+]
+],
+"Shareef Market": [],
+"Shaukat Khanum Hospital": [
+[
+31.4482,
+74.2719
+]
+],
+"Shehbaz Sharif Hospital": [],
+"Sheranwala Gate": [
+[
+31.5855,
+74.324
+],
+[
+31.586,
+74.3245
+]
+],
+"Shezan Factory": [],
+"Shimla Pahari": [
+[
+31.5621,
+74.3365
+]
+],
+"Shoukat Town": [
+[
+31.5321,
+74.342
+]
+],
+"Shouq Chowk": [
+[
+31.4712,
+74.3028
+]
+],
+"Siddique Trade Center": [
+[
+31.5312,
+74.3526
+]
+],
+"Sikandar Block": [],
+"Somi Centre": [
+[
+31.4511,
+74.3193
+]
+],
+"Sora Stop": [],
+"T-Stop": [
+[
+31.5191,
+74.3149
+]
+],
+"Telephone Exchange": [
+[
+31.5168,
+74.349
+],
+[
+31.5662,
+74.3158
+]
+],
+"Texali Chowk": [],
+"Thethar": [
+[
+31.4206,
+74.4586
+]
+],
+"Total Pump Heir": [],
+"Transport Housing Society": [],
+"Treet Stop": [],
+"UCP": [
+[
+31.447,
+74.2656
+],
+[
+31.4464,
+74.2676
+]
+],
+"UMT": [
+[
+31.452,
+74.2933
+],
+[
+31.4512,
+74.2929
+]
+],
+"Usman Chowk": [],
+"Venus Housing": [
+[
+31.4371,
+74.352
+]
+],
+"Wafaqi Colony": [
+[
+31.4798,
+74.2907
+],
+[
+31.4817,
+74.2908
+]
+],
+"Wahdat Colony": [
+[
+31.5165,
+74.3075
+],
+[
+31.5154,
+74.3072
+]
+],
+"Walton": [
+[
+31.4873,
+74.3617
+],
+[
+31.4863,
+74.3658
+],
+[
+31.4874,
+74.3543
+]
+],
+"Wandala Road": [],
+"Wapda Town": [
+[
+31.4369,
+74.27
+],
+[
+31.4316,
+74.2635
+],
+[
+31.4239,
+74.2527
+],
+[
+31.4263,
+74.2548
+]
+],
+"Waris Road": [
+[
+31.5486,
+74.3198
+]
+],
+"Workshop": [
+[
+31.4673,
+74.352
+]
+],
+"Yousuf Park": [],
+"Zafar Ali Road": [
+[
+31.5388,
+74.3525
+]
+],
+"_alternates": {
+"_about": "Second pass with other spellings for stops at route ends (30 Nov 2026). Query in brackets.",
+"Shadbagh Underpass": {
+"query": "Shad Bagh, Lahore",
+"results": [
+[
+31.5995,
+74.338
+],
+[
+31.5981,
+74.3341
+],
+[
+31.5841,
+74.3301
+]
+]
+},
+"Heir Adda": {
+"query": "Heir, Lahore",
+"results": [
+[
+31.4099,
+74.4894
+]
+]
+},
+"Mandiali Toll Plaza": {
+"query": "Mandiali, Lahore",
+"results": [
+[
+31.6599,
+74.1642
+]
+]
+},
+"Javaid Nagar": {
+"query": "Javed Nagar, Lahore",
+"results": [
+[
+31.6385,
+74.1908
+],
+[
+31.6387,
+74.1957
+]
+]
+},
+"Bagrian": {
+"query": "Bagrian, Lahore",
+"results": [
+[
+31.4273,
+74.2988
+]
+]
+},
+"Karbath": {
+"query": "Karbath, Lahore",
+"results": [
+[
+31.439,
+74.4958
+]
+]
+}
+}
+}

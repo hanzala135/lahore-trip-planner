@@ -44,7 +44,11 @@ function readPoint(q, prefix) {
 const norm = (t) => String(t || "").toLowerCase().replace(/[-_.,()]/g, " ").replace(/\s+/g, " ").trim();
 const lineNamesAt = (sid) => DATA.lines.filter((l) => l.stops.includes(sid)).map((l) => l.short);
 const PLACES = DATA.landmarks.map((l) => ({ id: l.id, label: l.name, ur: l.ur, lat: l.lat, lng: l.lng, kind: "Landmark", keys: [l.name, l.ur].concat(l.aliases || []) }))
-  .concat(Object.entries(DATA.stops).map(([id, s]) => ({ id, label: s.name + " station", ur: s.ur, lat: s.lat, lng: s.lng, kind: lineNamesAt(id).join(", "), keys: [s.name, s.name + " station", s.ur] })));
+  .concat(Object.entries(DATA.stops).map(([id, s]) => {
+    const label = s.name + (s.type === "stop" ? " stop" : " station"), lines = DATA.lines.filter((l) => l.stops.includes(id));
+    return { id, label, ur: s.ur, lat: s.lat, lng: s.lng, kind: lineNamesAt(id).join(", "), coord: s.coord,
+      keys: [s.name, label, s.ur].concat(s.aliases || [], lines.flatMap((l) => [l.short, l.name])) };
+  }));
 function searchPlaces(q) {
   q = norm(q); if (!q) return [];
   const out = [];

@@ -1,0 +1,3312 @@
+{
+ "lines": [
+  {
+   "id": "FRT03",
+   "name": "Feeder FRT03: Rana Town - Railway Station",
+   "short": "FRT03",
+   "mode": "Feeder bus",
+   "color": "#1D4ED8",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/466",
+   "stops": [
+    "P_RANA_TOWN",
+    "P_NAZIM_ROAD",
+    "P_HAIDER_ROAD",
+    "P_COLLEGE_ROAD",
+    "P_RACHNA_TOWN",
+    "P_FEROZ_WALA",
+    "P_IMAMIA_COLONY_SHAHDARA",
+    "P_KALA_KHATAI_COLONY",
+    "P_BARKAT_TOWN",
+    "P_MACHAS_FACTORY",
+    "P_KASHMIR_PARK",
+    "P_WANDALA_ROAD",
+    "P_SHAHDRA_RAILWAY_STATION",
+    "P_KOT_SHAHAB_UD_DIN",
+    "P_SHAHDRA_LARI_ADDA",
+    "SHD",
+    "P_NIAZI_INTERCHANGE",
+    "NZC",
+    "P_METRO",
+    "TMB",
+    "AZC",
+    "P_LARI_ADDA_GOL_CHAKAR",
+    "P_LARI_ADDA",
+    "P_KASHMIRI_GATE",
+    "P_SHERANWALA_GATE",
+    "P_NAWAZ_SHARIF_HOSPITAL",
+    "P_RAILWAY_STATION_2",
+    "RLY"
+   ]
+  },
+  {
+   "id": "FRT04",
+   "name": "Feeder FRT04: R.A Bazar - Chungi Amar Sidhu",
+   "short": "FRT04",
+   "mode": "Feeder bus",
+   "color": "#047857",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/469",
+   "stops": [
+    "P_R_A_BAZAR",
+    "P_NADEEM_CHOWK",
+    "P_T_STOP",
+    "P_DEFENCE_MOR",
+    "P_KORRAY_STOP",
+    "P_SHAREEF_MARKET",
+    "P_COLLEGE_STOP",
+    "P_WALTON",
+    "P_BAB_BAB_E_PAKISTAN",
+    "P_WORKSHOP",
+    "P_PACKAGE",
+    "QNC",
+    "GZC",
+    "CAS"
+   ]
+  },
+  {
+   "id": "FRT05",
+   "name": "Feeder FRT05: Bhatti Chowk - Shadbagh Underpass",
+   "short": "FRT05",
+   "mode": "Feeder bus",
+   "color": "#7C3AED",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/470",
+   "stops": [
+    "BHC",
+    "P_TEXALI_CHOWK",
+    "P_LARI_ADDA_GOL_CHAKAR",
+    "P_BADAMI_BAGH",
+    "P_SABZI_MANDI_BADAMI_BAGH",
+    "P_USMAN_CHOWK",
+    "P_LOHAY_WALI_PULLY",
+    "P_ALI_HAJWERY_SHADI_HALL",
+    "P_MASOOM_SHAH_DARBAR",
+    "P_MADINA_CHOWK",
+    "P_RAJPUT_PARK",
+    "P_SHADBAGH_UNDERPASS"
+   ]
+  },
+  {
+   "id": "FRT07",
+   "name": "Feeder FRT07: Depot Chowk - Chungi Amer Sidhu",
+   "short": "FRT07",
+   "mode": "Feeder bus",
+   "color": "#0E7490",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/482",
+   "stops": [
+    "P_MINHAJ_UNIVERSITY",
+    "P_HAMDARD_CHOWK",
+    "P_SOMI_CENTRE_BUS_STOP",
+    "P_NURSARY_BUS_STOP",
+    "P_REHMAT_EYE_HOSPITAL",
+    "P_PINDI_STOP",
+    "P_TREET_STOP",
+    "P_PECO_MORR",
+    "P_KOT_LAKHPAT_RAILWAY_STATION",
+    "P_PHATKI_STOP",
+    "P_PHATAK_MANDI",
+    "P_KOT_MODEL_TOWN_KATCHERY",
+    "QNC",
+    "GZC",
+    "CAS"
+   ]
+  },
+  {
+   "id": "FRT08",
+   "name": "Feeder FRT08: Canal - Daewoo Terminal",
+   "short": "FRT08",
+   "mode": "Feeder bus",
+   "color": "#BE185D",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/483",
+   "stops": [
+    "CNL",
+    "GDS",
+    "KAL",
+    "P_BARKAT_MARKET",
+    "P_CAMPUS_PULL",
+    "P_GATE_NO_4",
+    "P_HAILEY_COLLEGE",
+    "P_IBA_STOP",
+    "P_SHAH_DI_KHOI",
+    "P_JINNAH_HOSPITAL",
+    "P_WAFAQI_COLONY",
+    "P_DOCTOR_HOSPITAL",
+    "P_PCSIR_1",
+    "P_G_4_JOHAR_TOWN",
+    "P_KOT_HANJARWAL",
+    "P_MUGHAL_EYE_HOSPITAL",
+    "P_CANAL_VIEW_GATE_1",
+    "P_JUDICIAL_COLONY",
+    "THK",
+    "P_DAEWOO_TERMINAL"
+   ]
+  },
+  {
+   "id": "FRT09",
+   "name": "Feeder FRT09: Railway Station - Chuburji",
+   "short": "FRT09",
+   "mode": "Feeder bus",
+   "color": "#4D7C0F",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/484",
+   "stops": [
+    "RLY",
+    "P_HAJI_CAMP",
+    "P_POLICE_LINE",
+    "P_SHIMLA_PAHARI",
+    "P_SHIMLA_PAHARI_2",
+    "P_AIWAN_E_IQBAL",
+    "P_IMAMIA_COLONY_EGERTON_ROAD",
+    "P_CHARING_CROSS",
+    "P_GANGA_RAM_HOSPITAL",
+    "P_WARIS_ROAD",
+    "QRT",
+    "CHB"
+   ]
+  },
+  {
+   "id": "FRT10",
+   "name": "Feeder FRT10: Wahdat Road Station - Qartaba Chowk",
+   "short": "FRT10",
+   "mode": "Feeder bus",
+   "color": "#9A3412",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/485",
+   "stops": [
+    "WAH",
+    "P_MULTAN_CHUNGI",
+    "P_ELEPHANT_LINK_ROAD",
+    "P_MUSTAFA_TOWN",
+    "P_KARIM_BLOCK_MARKET",
+    "P_SIKANDAR_BLOCK",
+    "P_RAZA_BLOCK",
+    "P_PU_EXAMINATION_HALL",
+    "P_SCIENCE_COLLEGE",
+    "P_BHEKEWAL_MORR",
+    "P_WAHDAT_COLONY",
+    "P_SCHOOL_STOP",
+    "P_BANK_STOP_WAHDAT_ROAD",
+    "P_KOT_NAQSHA_STOP",
+    "P_KARMA_ABAD",
+    "P_AAB_PARA_MARKET",
+    "P_CANAL_WAHDAT_ROAD",
+    "P_REHMAN_PURA",
+    "ICH",
+    "SHM",
+    "P_LOS",
+    "QRT"
+   ]
+  },
+  {
+   "id": "FRT11",
+   "name": "Feeder FRT11: Main Market Gulberg - Babu Sabu",
+   "short": "FRT11",
+   "mode": "Feeder bus",
+   "color": "#1E40AF",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/486",
+   "stops": [
+    "P_MAIN_MARKET_GULBERG",
+    "P_MCDONALD_S_1",
+    "P_SIDDIQUE_TRADE_CENTER",
+    "P_MCDONALDS_2",
+    "P_MAIN_MARKET_2",
+    "P_MINI_MARKET",
+    "P_HAFEEZ_CENTER",
+    "P_LIBERTY_CHOWK",
+    "P_CENTER_POINT",
+    "P_BARKAT_MARKET",
+    "P_CAMPUS_PULL",
+    "P_PU_CAMPUS",
+    "P_SHAIKH_ZAID_HOSPITAL",
+    "P_BHEKEWAL_MORR",
+    "P_PILOT_SCHOOL",
+    "P_FAROOQ_HOSPITAL",
+    "P_GULSHAN_E_IQBAL",
+    "P_DUBAI_CHOWK",
+    "P_FLAT_STOP",
+    "P_KALI_KHTHI_STOP",
+    "P_SCHEME_MORR",
+    "P_GRAND_BATTERY_STOP",
+    "P_CHOWK_YATEEM_KHANA",
+    "P_CITY_BUS_STAND",
+    "P_SHEZAN_FACTORY",
+    "P_NIAZI_ADDA",
+    "P_BILAL_DAEWOO",
+    "P_BABU_SABU"
+   ]
+  },
+  {
+   "id": "FRT12",
+   "name": "Feeder FRT12: R.A Bazar - Nasir Bagh",
+   "short": "FRT12",
+   "mode": "Feeder bus",
+   "color": "#6D28D9",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/487",
+   "stops": [
+    "P_R_A_BAZAR",
+    "P_PAF_MARKET",
+    "P_TELEPHONE_EXCHANGE",
+    "P_GIRJA_CHOWK",
+    "P_ALLA_UD_DIN_ROAD",
+    "P_AFSHAN_CHOWK",
+    "P_RAHAT_BAKERY",
+    "P_FORTRESS_STADIUM",
+    "P_MIAN_MIR",
+    "P_GYMKHANA",
+    "P_CANAL_BRIDGE",
+    "P_AITCHISON_COLLEGE",
+    "P_CLUB_ROAD",
+    "P_PC_HOTEL",
+    "P_GOVERNOR_HOUSE",
+    "P_LAHORE_ZOO",
+    "P_CHARING_CROSS",
+    "P_REGAL_CHOWK",
+    "GPO",
+    "P_ANARKALI_MALL_ROAD",
+    "P_PU_OLD_CAMPUS",
+    "P_GOVERNMENT_COLLEGE_UNIVERSITY",
+    "P_NASIR_BAGH"
+   ]
+  },
+  {
+   "id": "FRT13",
+   "name": "Feeder FRT13: Depot Chowk - Kalma Chowk",
+   "short": "FRT13",
+   "mode": "Feeder bus",
+   "color": "#0F766E",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/520",
+   "stops": [
+    "P_BAGRIAN",
+    "P_MUSLIM_CHOWK",
+    "P_GHAZI_CHOWK_TOWNSHIP",
+    "P_GONDAL_CHOWK",
+    "P_BUTT_CHOWK",
+    "P_LAJHNA_CHOWK",
+    "P_UMT_STOP",
+    "P_KHOKHAR_CHOWK",
+    "P_M_ALI_CHOWK",
+    "P_ASLAM_CHOWK",
+    "P_AKBAR_CHOWK",
+    "P_BANK_STOP_TOWNSHIP",
+    "P_MOCHIPURA_MORR",
+    "P_MODEL_TOWN_LINK_ROAD",
+    "P_AL_HABIB_STOP",
+    "P_PINDI_STOP",
+    "P_TREET_STOP",
+    "P_PECO_MORR",
+    "P_KOT_LAKHPAT_RAILWAY_STATION",
+    "P_PHATKI_STOP",
+    "P_PHATAK_MANDI",
+    "P_SABZI_MANDI_FEROZEPUR_ROAD",
+    "ITH",
+    "P_GULAB_DEVI_HOSPITAL",
+    "NSB",
+    "P_BHABRA_STOP",
+    "MTN",
+    "KAL"
+   ]
+  },
+  {
+   "id": "FRT14",
+   "name": "Feeder FRT14: Purana Kahna - R.A Bazar",
+   "short": "FRT14",
+   "mode": "Feeder bus",
+   "color": "#A21CAF",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/523",
+   "stops": [
+    "P_PURANA_KAHNA",
+    "P_MALIK_PURA",
+    "P_5_NUMBER_STOP",
+    "P_RAILU_WALI_MASJID",
+    "P_KAHNA",
+    "P_DARBAR_BARKET_SHAH",
+    "P_AHLU_ROAD",
+    "P_REHMAT_PARK",
+    "P_LDA_GOL_CHAKAR",
+    "GJM",
+    "P_MASJID_IBRAHIM",
+    "DLK",
+    "P_DULAM",
+    "YHB",
+    "NSC",
+    "P_DESCON_HEADQUARTERS",
+    "ATS",
+    "P_VENUS_HOUSING",
+    "KMH",
+    "CAS",
+    "GZC",
+    "P_SHOUKAT_TOWN",
+    "P_NAKA_STOP",
+    "P_CHOTA_ISHARA_STOP",
+    "P_SECTOR_C_Y_BLOCK",
+    "P_LESCO",
+    "P_CHARA_PIND",
+    "P_DHA_NURSERY",
+    "P_DEFENCE_CHOWK",
+    "P_PSO",
+    "P_BHATTA_CHOWK",
+    "P_ARIFABAD",
+    "P_NADIRABAD",
+    "P_ALI_VIEW_GARDEN",
+    "P_CANTT_BUS_STOP",
+    "P_FAUJI_FOUNDATION",
+    "P_R_A_BAZAR"
+   ]
+  },
+  {
+   "id": "FRT15",
+   "name": "Feeder FRT15: Bhatti Chowk - R.A Bazar",
+   "short": "FRT15",
+   "mode": "Feeder bus",
+   "color": "#3F6212",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/524",
+   "stops": [
+    "BHC",
+    "KCH",
+    "P_NASIR_BAGH",
+    "CSC",
+    "MAO",
+    "ANK",
+    "JNZ",
+    "QRT",
+    "P_MAZANG",
+    "P_ROZNAMA_PAKISTAN",
+    "P_LAHORE_COLLEGE",
+    "P_SERVICES_HOSPITAL",
+    "P_PUNJAB_INSTITUTE_OF_CARDIOLOGY",
+    "P_KINNAIRD_COLLEGE",
+    "P_ZAFAR_ALI_ROAD",
+    "P_SIDDIQUE_TRADE_CENTER",
+    "P_MCDONALD_S_GULBERG",
+    "P_MAIN_MARKET_GULBERG",
+    "P_MINI_MARKET",
+    "P_HAFEEZ_CENTER",
+    "KAL",
+    "P_LIBERTY_CHOWK",
+    "P_CENTER_POINT",
+    "P_FIRDOUS_MARKET",
+    "P_CAVALRY_ROAD",
+    "P_T_STOP",
+    "P_NADEEM_CHOWK",
+    "P_R_A_BAZAR"
+   ]
+  },
+  {
+   "id": "FRT16",
+   "name": "Feeder FRT16: Canal - Daewoo Terminal (via Model Town)",
+   "short": "FRT16",
+   "mode": "Feeder bus",
+   "color": "#155E75",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/551",
+   "stops": [
+    "CNL",
+    "GDS",
+    "KAL",
+    "P_MODEL_TOWN_MORR",
+    "P_PAKISTANI_CHOWK",
+    "P_BANK_SQUARE_C_BLOCK",
+    "P_LADIES_CLUB_D_BLOCK",
+    "P_GIRLS_COLLEGE_E_BLOCK",
+    "P_F_BLOCK",
+    "P_CLUB_CHOWK",
+    "P_QUID_E_AZAM_LAW_COLLEGE",
+    "P_SHAHEED_CHOWK",
+    "P_PACE_SHOPPING_CENTRE",
+    "P_MCDONALD_S_MODEL_TOWN",
+    "P_MODEL_TOWN_LINK_ROAD",
+    "P_MOCHIPURA_MORR",
+    "P_AKBAR_CHOWK",
+    "P_SHOUQ_CHOWK",
+    "P_ALLAH_HOO_CHOWK",
+    "P_ALEEM_DAR_STADIUM",
+    "P_LDA_PLAZA",
+    "P_SHADIWAL_CHOWK",
+    "P_SHAUKAT_KHANUM_HOSPITAL",
+    "P_WAPDA_TOWN_GATE_1_STOP_1",
+    "P_WAPDA_TOWN_GATE_1_STOP_2",
+    "P_UCP",
+    "P_PCSIR",
+    "P_ABDALIAN_SOCIETY",
+    "P_AYUB_CHOWK",
+    "P_EXPO_CENTRE",
+    "P_SHAN_CHOWK",
+    "P_RING_CHOWK",
+    "P_JUDICIAL_COLONY",
+    "THK",
+    "P_DAEWOO_TERMINAL"
+   ]
+  },
+  {
+   "id": "FRT17",
+   "name": "Feeder FRT17: Gajjumata - Rangers Wing Headquarter",
+   "short": "FRT17",
+   "mode": "Feeder bus",
+   "color": "#B45309",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/552",
+   "stops": [
+    "GJM",
+    "P_ALI_MURTAZA_ASSOCIATES",
+    "P_NISHAT_MILLS",
+    "P_SHAFI_RESO",
+    "P_GHANKAR_STOP",
+    "P_BHULLER_VILLAGE",
+    "P_TRANSPORT_HOUSING_SOCIETY",
+    "P_HUSH_PUPPIES",
+    "P_RAJA_BHULA_PULL",
+    "P_NISHAT_DYING_MILLS",
+    "P_DEO_PULL",
+    "P_NISHAT_APPAREL",
+    "P_SORA_STOP",
+    "P_THETHAR_STOP",
+    "P_AVICINA_HOSPITAL",
+    "P_DERA_CHAHAL",
+    "P_ELITE_SCHOOL",
+    "P_WORKSHOP_STOP_1",
+    "P_SCHOOL_STOP_LIDHER_1",
+    "P_SHEHBAZ_SHARIF_HOSPITAL_1",
+    "P_LIDHER_1",
+    "P_NAWAZ_SHARIF_INTERCHANGE",
+    "P_LIDHER_2",
+    "P_SHEHBAZ_SHARIF_HOSPITAL_2",
+    "P_SCHOOL_STOP_LIDHER_2",
+    "P_WORKSHOP_STOP_2",
+    "P_RAMZAN_NURSERY_1",
+    "P_PKLI_2",
+    "P_BANKERS_SOCIETY",
+    "P_KARBATH",
+    "P_TOTAL_PUMP_HEIR",
+    "P_MASJID_GHOSIA_HEIR",
+    "P_HEIR_ADDA"
+   ]
+  },
+  {
+   "id": "FRT18",
+   "name": "Feeder FRT18: Bhatti Chowk - Mandiali Toll Plaza",
+   "short": "FRT18",
+   "mode": "Feeder bus",
+   "color": "#334155",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": true,
+   "source": "https://pma.punjab.gov.pk/index.php/node/553",
+   "stops": [
+    "BHC",
+    "P_TEXALI_CHOWK",
+    "AZC",
+    "TMB",
+    "P_METRO",
+    "NZC",
+    "P_NIAZI_INTERCHANGE",
+    "SHD",
+    "P_SHAHDARA_TOWN",
+    "P_JIYA_MUSA",
+    "P_25_NUMBER_STOP",
+    "P_RUSTAM_SOHRAB_FACTORY",
+    "P_YOUSUF_PARK",
+    "P_BAIGUM_KOT",
+    "P_MAIRAJ_PARK",
+    "P_CHUNGI_STOP",
+    "P_NAIN_SUKH",
+    "P_DOSAKO_CHOWK",
+    "P_KOT_ABDUL_MALIK",
+    "P_MAIN_BAZAR_KOT_ABDUL_MALIK",
+    "P_AL_WAHAB_GARDEN",
+    "P_MOTORWAY_CITY",
+    "P_JAVAID_NAGAR",
+    "P_FAZAL_TOWN",
+    "P_MANDIALI_TOLL_PLAZA"
+   ]
+  }
+ ],
+ "stops": {
+  "P_RANA_TOWN": {
+   "name": "Rana Town",
+   "lat": 31.685015,
+   "lng": 74.276639,
+   "coord": "official",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_NAZIM_ROAD": {
+   "name": "Nazim Road",
+   "lat": 31.680164,
+   "lng": 74.277802,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_HAIDER_ROAD": {
+   "name": "Haider Road",
+   "lat": 31.675313,
+   "lng": 74.278966,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_COLLEGE_ROAD": {
+   "name": "College Road",
+   "lat": 31.670461,
+   "lng": 74.280129,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_RACHNA_TOWN": {
+   "name": "Rachna Town",
+   "lat": 31.66561,
+   "lng": 74.281293,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_FEROZ_WALA": {
+   "name": "Feroz Wala",
+   "lat": 31.660759,
+   "lng": 74.282456,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_IMAMIA_COLONY_SHAHDARA": {
+   "name": "Imamia Colony (Shahdara)",
+   "lat": 31.655907,
+   "lng": 74.28362,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_KALA_KHATAI_COLONY": {
+   "name": "Kala Khatai Colony",
+   "lat": 31.651056,
+   "lng": 74.284783,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_BARKAT_TOWN": {
+   "name": "Barkat Town",
+   "lat": 31.646205,
+   "lng": 74.285946,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_MACHAS_FACTORY": {
+   "name": "Machas Factory",
+   "lat": 31.641354,
+   "lng": 74.28711,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_KASHMIR_PARK": {
+   "name": "Kashmir Park",
+   "lat": 31.636502,
+   "lng": 74.288273,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_WANDALA_ROAD": {
+   "name": "Wandala Road",
+   "lat": 31.631651,
+   "lng": 74.289437,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_SHAHDRA_RAILWAY_STATION": {
+   "name": "Shahdra Railway Station",
+   "lat": 31.6268,
+   "lng": 74.2906,
+   "coord": "osm",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_KOT_SHAHAB_UD_DIN": {
+   "name": "Kot Shahab-ud-Din",
+   "lat": 31.623202,
+   "lng": 74.290664,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_SHAHDRA_LARI_ADDA": {
+   "name": "Shahdra Lari Adda",
+   "lat": 31.619605,
+   "lng": 74.290729,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_NIAZI_INTERCHANGE": {
+   "name": "Niazi Interchange",
+   "lat": 31.608753,
+   "lng": 74.295178,
+   "coord": "estimated",
+   "routes": [
+    "FRT03",
+    "FRT18"
+   ]
+  },
+  "P_METRO": {
+   "name": "Metro",
+   "lat": 31.5967,
+   "lng": 74.2982,
+   "coord": "osm",
+   "routes": [
+    "FRT03",
+    "FRT18"
+   ]
+  },
+  "P_LARI_ADDA_GOL_CHAKAR": {
+   "name": "Lari Adda Gol Chakar",
+   "lat": 31.589077,
+   "lng": 74.314234,
+   "coord": "estimated",
+   "routes": [
+    "FRT03",
+    "FRT05"
+   ]
+  },
+  "P_LARI_ADDA": {
+   "name": "Lari Adda",
+   "lat": 31.5913,
+   "lng": 74.3189,
+   "coord": "osm",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_KASHMIRI_GATE": {
+   "name": "Kashmiri Gate",
+   "lat": 31.5868,
+   "lng": 74.321,
+   "coord": "osm",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_SHERANWALA_GATE": {
+   "name": "Sheranwala Gate",
+   "lat": 31.5855,
+   "lng": 74.324,
+   "coord": "osm",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_NAWAZ_SHARIF_HOSPITAL": {
+   "name": "Nawaz Sharif Hospital",
+   "lat": 31.5846,
+   "lng": 74.327,
+   "coord": "osm",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_RAILWAY_STATION_2": {
+   "name": "Railway Station-2",
+   "lat": 31.578397,
+   "lng": 74.331451,
+   "coord": "estimated",
+   "routes": [
+    "FRT03"
+   ]
+  },
+  "P_R_A_BAZAR": {
+   "name": "R.A Bazar",
+   "lat": 31.5001,
+   "lng": 74.3834,
+   "coord": "osm",
+   "routes": [
+    "FRT04",
+    "FRT12",
+    "FRT14",
+    "FRT15"
+   ]
+  },
+  "P_NADEEM_CHOWK": {
+   "name": "Nadeem Chowk",
+   "lat": 31.499398,
+   "lng": 74.378826,
+   "coord": "estimated",
+   "routes": [
+    "FRT04",
+    "FRT15"
+   ]
+  },
+  "P_T_STOP": {
+   "name": "T-Stop",
+   "lat": 31.498695,
+   "lng": 74.374252,
+   "coord": "estimated",
+   "routes": [
+    "FRT04",
+    "FRT15"
+   ]
+  },
+  "P_DEFENCE_MOR": {
+   "name": "Defence Mor",
+   "lat": 31.494186,
+   "lng": 74.375857,
+   "coord": "estimated",
+   "routes": [
+    "FRT04"
+   ]
+  },
+  "P_KORRAY_STOP": {
+   "name": "Korray Stop",
+   "lat": 31.492214,
+   "lng": 74.373343,
+   "coord": "estimated",
+   "routes": [
+    "FRT04"
+   ]
+  },
+  "P_SHAREEF_MARKET": {
+   "name": "Shareef Market",
+   "lat": 31.490243,
+   "lng": 74.370829,
+   "coord": "estimated",
+   "routes": [
+    "FRT04"
+   ]
+  },
+  "P_COLLEGE_STOP": {
+   "name": "College Stop",
+   "lat": 31.488271,
+   "lng": 74.368314,
+   "coord": "estimated",
+   "routes": [
+    "FRT04"
+   ]
+  },
+  "P_WALTON": {
+   "name": "Walton",
+   "lat": 31.4863,
+   "lng": 74.3658,
+   "coord": "osm",
+   "routes": [
+    "FRT04"
+   ]
+  },
+  "P_BAB_BAB_E_PAKISTAN": {
+   "name": "Bab Bab e Pakistan",
+   "lat": 31.4802,
+   "lng": 74.3571,
+   "coord": "osm",
+   "routes": [
+    "FRT04"
+   ]
+  },
+  "P_WORKSHOP": {
+   "name": "Workshop",
+   "lat": 31.4673,
+   "lng": 74.352,
+   "coord": "osm",
+   "routes": [
+    "FRT04"
+   ]
+  },
+  "P_PACKAGE": {
+   "name": "Package",
+   "lat": 31.47,
+   "lng": 74.355,
+   "coord": "osm",
+   "routes": [
+    "FRT04"
+   ]
+  },
+  "P_TEXALI_CHOWK": {
+   "name": "Texali Chowk",
+   "lat": 31.584801,
+   "lng": 74.308655,
+   "coord": "estimated",
+   "routes": [
+    "FRT05",
+    "FRT18"
+   ]
+  },
+  "P_BADAMI_BAGH": {
+   "name": "Badami Bagh",
+   "lat": 31.5902,
+   "lng": 74.3208,
+   "coord": "osm",
+   "routes": [
+    "FRT05"
+   ]
+  },
+  "P_SABZI_MANDI_BADAMI_BAGH": {
+   "name": "Sabzi Mandi (Badami Bagh)",
+   "lat": 31.5885,
+   "lng": 74.32036,
+   "coord": "estimated",
+   "routes": [
+    "FRT05"
+   ]
+  },
+  "P_USMAN_CHOWK": {
+   "name": "Usman Chowk",
+   "lat": 31.5868,
+   "lng": 74.31992,
+   "coord": "estimated",
+   "routes": [
+    "FRT05"
+   ]
+  },
+  "P_LOHAY_WALI_PULLY": {
+   "name": "Lohay Wali Pully",
+   "lat": 31.5851,
+   "lng": 74.31948,
+   "coord": "estimated",
+   "routes": [
+    "FRT05"
+   ]
+  },
+  "P_ALI_HAJWERY_SHADI_HALL": {
+   "name": "Ali Hajwery Shadi Hall",
+   "lat": 31.5834,
+   "lng": 74.31904,
+   "coord": "estimated",
+   "routes": [
+    "FRT05"
+   ]
+  },
+  "P_MASOOM_SHAH_DARBAR": {
+   "name": "Masoom Shah Darbar",
+   "lat": 31.5817,
+   "lng": 74.3186,
+   "coord": "osm",
+   "routes": [
+    "FRT05"
+   ]
+  },
+  "P_MADINA_CHOWK": {
+   "name": "Madina Chowk",
+   "lat": 31.5825,
+   "lng": 74.322433,
+   "coord": "estimated",
+   "routes": [
+    "FRT05"
+   ]
+  },
+  "P_RAJPUT_PARK": {
+   "name": "Rajput Park",
+   "lat": 31.5833,
+   "lng": 74.326267,
+   "coord": "estimated",
+   "routes": [
+    "FRT05"
+   ]
+  },
+  "P_SHADBAGH_UNDERPASS": {
+   "name": "Shadbagh Underpass",
+   "lat": 31.5841,
+   "lng": 74.3301,
+   "coord": "osm",
+   "routes": [
+    "FRT05"
+   ]
+  },
+  "P_MINHAJ_UNIVERSITY": {
+   "name": "Minhaj University",
+   "lat": 31.448,
+   "lng": 74.3132,
+   "coord": "osm",
+   "routes": [
+    "FRT07"
+   ]
+  },
+  "P_HAMDARD_CHOWK": {
+   "name": "Hamdard Chowk",
+   "lat": 31.447,
+   "lng": 74.3204,
+   "coord": "osm",
+   "routes": [
+    "FRT07"
+   ]
+  },
+  "P_SOMI_CENTRE_BUS_STOP": {
+   "name": "Somi Centre Bus Stop",
+   "lat": 31.4511,
+   "lng": 74.3193,
+   "coord": "osm",
+   "routes": [
+    "FRT07"
+   ]
+  },
+  "P_NURSARY_BUS_STOP": {
+   "name": "Nursary Bus Stop",
+   "lat": 31.454467,
+   "lng": 74.321867,
+   "coord": "estimated",
+   "routes": [
+    "FRT07"
+   ]
+  },
+  "P_REHMAT_EYE_HOSPITAL": {
+   "name": "Rehmat Eye Hospital",
+   "lat": 31.457833,
+   "lng": 74.324433,
+   "coord": "estimated",
+   "routes": [
+    "FRT07"
+   ]
+  },
+  "P_PINDI_STOP": {
+   "name": "Pindi Stop",
+   "lat": 31.4612,
+   "lng": 74.327,
+   "coord": "osm",
+   "routes": [
+    "FRT07",
+    "FRT13"
+   ]
+  },
+  "P_TREET_STOP": {
+   "name": "Treet Stop",
+   "lat": 31.460667,
+   "lng": 74.330833,
+   "coord": "estimated",
+   "routes": [
+    "FRT07",
+    "FRT13"
+   ]
+  },
+  "P_PECO_MORR": {
+   "name": "Peco Morr",
+   "lat": 31.460133,
+   "lng": 74.334667,
+   "coord": "estimated",
+   "routes": [
+    "FRT07",
+    "FRT13"
+   ]
+  },
+  "P_KOT_LAKHPAT_RAILWAY_STATION": {
+   "name": "Kot Lakhpat Railway Station",
+   "lat": 31.4596,
+   "lng": 74.3385,
+   "coord": "osm",
+   "routes": [
+    "FRT07",
+    "FRT13"
+   ]
+  },
+  "P_PHATKI_STOP": {
+   "name": "Phatki Stop",
+   "lat": 31.462657,
+   "lng": 74.340182,
+   "coord": "estimated",
+   "routes": [
+    "FRT07",
+    "FRT13"
+   ]
+  },
+  "P_PHATAK_MANDI": {
+   "name": "Phatak Mandi",
+   "lat": 31.465713,
+   "lng": 74.341865,
+   "coord": "estimated",
+   "routes": [
+    "FRT07",
+    "FRT13"
+   ]
+  },
+  "P_KOT_MODEL_TOWN_KATCHERY": {
+   "name": "Kot Model Town Katchery",
+   "lat": 31.462794,
+   "lng": 74.346033,
+   "coord": "estimated",
+   "routes": [
+    "FRT07"
+   ]
+  },
+  "P_BARKAT_MARKET": {
+   "name": "Barkat Market",
+   "lat": 31.4994,
+   "lng": 74.321,
+   "coord": "osm",
+   "routes": [
+    "FRT08",
+    "FRT11"
+   ]
+  },
+  "P_CAMPUS_PULL": {
+   "name": "Campus Pull",
+   "lat": 31.499833,
+   "lng": 74.317058,
+   "coord": "estimated",
+   "routes": [
+    "FRT08",
+    "FRT11"
+   ]
+  },
+  "P_GATE_NO_4": {
+   "name": "Gate No.4",
+   "lat": 31.494467,
+   "lng": 74.313033,
+   "coord": "estimated",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_HAILEY_COLLEGE": {
+   "name": "Hailey College",
+   "lat": 31.492,
+   "lng": 74.30905,
+   "coord": "estimated",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_IBA_STOP": {
+   "name": "IBA Stop",
+   "lat": 31.489533,
+   "lng": 74.305067,
+   "coord": "estimated",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_SHAH_DI_KHOI": {
+   "name": "Shah Di Khoi",
+   "lat": 31.487067,
+   "lng": 74.301083,
+   "coord": "estimated",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_JINNAH_HOSPITAL": {
+   "name": "Jinnah Hospital",
+   "lat": 31.4846,
+   "lng": 74.2971,
+   "coord": "osm",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_WAFAQI_COLONY": {
+   "name": "Wafaqi Colony",
+   "lat": 31.4817,
+   "lng": 74.2908,
+   "coord": "osm",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_DOCTOR_HOSPITAL": {
+   "name": "Doctor Hospital",
+   "lat": 31.4796,
+   "lng": 74.284167,
+   "coord": "estimated",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_PCSIR_1": {
+   "name": "PCSIR-1",
+   "lat": 31.4775,
+   "lng": 74.277533,
+   "coord": "estimated",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_G_4_JOHAR_TOWN": {
+   "name": "G-4 Johar Town",
+   "lat": 31.4754,
+   "lng": 74.2709,
+   "coord": "osm",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_KOT_HANJARWAL": {
+   "name": "Kot Hanjarwal",
+   "lat": 31.4737,
+   "lng": 74.266,
+   "coord": "estimated",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_MUGHAL_EYE_HOSPITAL": {
+   "name": "Mughal Eye Hospital",
+   "lat": 31.472,
+   "lng": 74.2611,
+   "coord": "osm",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_CANAL_VIEW_GATE_1": {
+   "name": "Canal View Gate 1",
+   "lat": 31.4807,
+   "lng": 74.2492,
+   "coord": "osm",
+   "routes": [
+    "FRT08"
+   ]
+  },
+  "P_JUDICIAL_COLONY": {
+   "name": "Judicial Colony",
+   "lat": 31.4676,
+   "lng": 74.2446,
+   "coord": "osm",
+   "routes": [
+    "FRT08",
+    "FRT16"
+   ]
+  },
+  "P_DAEWOO_TERMINAL": {
+   "name": "Daewoo Terminal",
+   "lat": 31.4692,
+   "lng": 74.2383,
+   "coord": "osm",
+   "routes": [
+    "FRT08",
+    "FRT16"
+   ]
+  },
+  "P_HAJI_CAMP": {
+   "name": "Haji Camp",
+   "lat": 31.5711,
+   "lng": 74.3344,
+   "coord": "osm",
+   "routes": [
+    "FRT09"
+   ]
+  },
+  "P_POLICE_LINE": {
+   "name": "Police Line",
+   "lat": 31.5681,
+   "lng": 74.3351,
+   "coord": "estimated",
+   "routes": [
+    "FRT09"
+   ]
+  },
+  "P_SHIMLA_PAHARI": {
+   "name": "Shimla Pahari",
+   "lat": 31.5651,
+   "lng": 74.3358,
+   "coord": "estimated",
+   "routes": [
+    "FRT09"
+   ]
+  },
+  "P_SHIMLA_PAHARI_2": {
+   "name": "Shimla Pahari-2",
+   "lat": 31.5621,
+   "lng": 74.3365,
+   "coord": "osm",
+   "routes": [
+    "FRT09"
+   ]
+  },
+  "P_AIWAN_E_IQBAL": {
+   "name": "Aiwan-e-Iqbal",
+   "lat": 31.5608,
+   "lng": 74.3303,
+   "coord": "osm",
+   "routes": [
+    "FRT09"
+   ]
+  },
+  "P_IMAMIA_COLONY_EGERTON_ROAD": {
+   "name": "Imamia Colony (Egerton Road)",
+   "lat": 31.5602,
+   "lng": 74.3274,
+   "coord": "estimated",
+   "routes": [
+    "FRT09"
+   ]
+  },
+  "P_CHARING_CROSS": {
+   "name": "Charing Cross",
+   "lat": 31.5596,
+   "lng": 74.3245,
+   "coord": "osm",
+   "routes": [
+    "FRT09",
+    "FRT12"
+   ]
+  },
+  "P_GANGA_RAM_HOSPITAL": {
+   "name": "Ganga Ram Hospital",
+   "lat": 31.5541,
+   "lng": 74.32215,
+   "coord": "estimated",
+   "routes": [
+    "FRT09"
+   ]
+  },
+  "P_WARIS_ROAD": {
+   "name": "Waris Road",
+   "lat": 31.5486,
+   "lng": 74.3198,
+   "coord": "osm",
+   "routes": [
+    "FRT09"
+   ]
+  },
+  "P_MULTAN_CHUNGI": {
+   "name": "Multan Chungi",
+   "lat": 31.4962,
+   "lng": 74.2641,
+   "coord": "osm",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_ELEPHANT_LINK_ROAD": {
+   "name": "Elephant Link Road",
+   "lat": 31.49655,
+   "lng": 74.2686,
+   "coord": "estimated",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_MUSTAFA_TOWN": {
+   "name": "Mustafa Town",
+   "lat": 31.4969,
+   "lng": 74.2731,
+   "coord": "osm",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_KARIM_BLOCK_MARKET": {
+   "name": "Karim Block Market",
+   "lat": 31.507867,
+   "lng": 74.278133,
+   "coord": "estimated",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_SIKANDAR_BLOCK": {
+   "name": "Sikandar Block",
+   "lat": 31.518833,
+   "lng": 74.283167,
+   "coord": "estimated",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_RAZA_BLOCK": {
+   "name": "Raza Block",
+   "lat": 31.5298,
+   "lng": 74.2882,
+   "coord": "osm",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_PU_EXAMINATION_HALL": {
+   "name": "PU Examination Hall",
+   "lat": 31.5198,
+   "lng": 74.29135,
+   "coord": "estimated",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_SCIENCE_COLLEGE": {
+   "name": "Science College",
+   "lat": 31.5098,
+   "lng": 74.2945,
+   "coord": "osm",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_BHEKEWAL_MORR": {
+   "name": "Bhekewal Morr",
+   "lat": 31.5099,
+   "lng": 74.3015,
+   "coord": "osm",
+   "routes": [
+    "FRT10",
+    "FRT11"
+   ]
+  },
+  "P_WAHDAT_COLONY": {
+   "name": "Wahdat Colony",
+   "lat": 31.5154,
+   "lng": 74.3072,
+   "coord": "osm",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_SCHOOL_STOP": {
+   "name": "School Stop",
+   "lat": 31.51685,
+   "lng": 74.30975,
+   "coord": "estimated",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_BANK_STOP_WAHDAT_ROAD": {
+   "name": "Bank Stop (Wahdat Road)",
+   "lat": 31.5183,
+   "lng": 74.3123,
+   "coord": "estimated",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_KOT_NAQSHA_STOP": {
+   "name": "Kot Naqsha Stop",
+   "lat": 31.51975,
+   "lng": 74.31485,
+   "coord": "estimated",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_KARMA_ABAD": {
+   "name": "Karma Abad",
+   "lat": 31.5212,
+   "lng": 74.3174,
+   "coord": "osm",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_AAB_PARA_MARKET": {
+   "name": "Aab Para Market",
+   "lat": 31.52035,
+   "lng": 74.32205,
+   "coord": "estimated",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_CANAL_WAHDAT_ROAD": {
+   "name": "Canal (Wahdat Road)",
+   "lat": 31.5195,
+   "lng": 74.3267,
+   "coord": "osm",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_REHMAN_PURA": {
+   "name": "Rehman Pura",
+   "lat": 31.5228,
+   "lng": 74.3196,
+   "coord": "osm",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_LOS": {
+   "name": "LOS",
+   "lat": 31.544097,
+   "lng": 74.317053,
+   "coord": "estimated",
+   "routes": [
+    "FRT10"
+   ]
+  },
+  "P_MAIN_MARKET_GULBERG": {
+   "name": "Main Market Gulberg",
+   "lat": 31.5242,
+   "lng": 74.3471,
+   "coord": "osm",
+   "routes": [
+    "FRT11",
+    "FRT15"
+   ]
+  },
+  "P_MCDONALD_S_1": {
+   "name": "McDonald's 1",
+   "lat": 31.5277,
+   "lng": 74.34985,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_SIDDIQUE_TRADE_CENTER": {
+   "name": "Siddique Trade Center",
+   "lat": 31.5312,
+   "lng": 74.3526,
+   "coord": "osm",
+   "routes": [
+    "FRT11",
+    "FRT15"
+   ]
+  },
+  "P_MCDONALDS_2": {
+   "name": "McDonalds 2",
+   "lat": 31.5277,
+   "lng": 74.34985,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_MAIN_MARKET_2": {
+   "name": "Main Market-2",
+   "lat": 31.5242,
+   "lng": 74.3471,
+   "coord": "osm",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_MINI_MARKET": {
+   "name": "Mini Market",
+   "lat": 31.5204,
+   "lng": 74.3507,
+   "coord": "osm",
+   "routes": [
+    "FRT11",
+    "FRT15"
+   ]
+  },
+  "P_HAFEEZ_CENTER": {
+   "name": "Hafeez Center",
+   "lat": 31.513786,
+   "lng": 74.343414,
+   "coord": "estimated",
+   "routes": [
+    "FRT11",
+    "FRT15"
+   ]
+  },
+  "P_LIBERTY_CHOWK": {
+   "name": "Liberty Chowk",
+   "lat": 31.51,
+   "lng": 74.3406,
+   "coord": "osm",
+   "routes": [
+    "FRT11",
+    "FRT15"
+   ]
+  },
+  "P_CENTER_POINT": {
+   "name": "Center Point",
+   "lat": 31.5056,
+   "lng": 74.33755,
+   "coord": "estimated",
+   "routes": [
+    "FRT11",
+    "FRT15"
+   ]
+  },
+  "P_PU_CAMPUS": {
+   "name": "PU Campus",
+   "lat": 31.506067,
+   "lng": 74.3132,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_SHAIKH_ZAID_HOSPITAL": {
+   "name": "Shaikh Zaid Hospital",
+   "lat": 31.5094,
+   "lng": 74.3093,
+   "coord": "osm",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_PILOT_SCHOOL": {
+   "name": "Pilot School",
+   "lat": 31.5118,
+   "lng": 74.3022,
+   "coord": "osm",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_FAROOQ_HOSPITAL": {
+   "name": "Farooq Hospital",
+   "lat": 31.5134,
+   "lng": 74.29825,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_GULSHAN_E_IQBAL": {
+   "name": "Gulshan-E-Iqbal",
+   "lat": 31.515,
+   "lng": 74.2943,
+   "coord": "osm",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_DUBAI_CHOWK": {
+   "name": "Dubai Chowk",
+   "lat": 31.51765,
+   "lng": 74.29165,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_FLAT_STOP": {
+   "name": "Flat Stop",
+   "lat": 31.5203,
+   "lng": 74.289,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_KALI_KHTHI_STOP": {
+   "name": "Kali Khthi Stop",
+   "lat": 31.52295,
+   "lng": 74.28635,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_SCHEME_MORR": {
+   "name": "Scheme Morr",
+   "lat": 31.5256,
+   "lng": 74.2837,
+   "coord": "osm",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_GRAND_BATTERY_STOP": {
+   "name": "Grand Battery Stop",
+   "lat": 31.52875,
+   "lng": 74.2855,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_CHOWK_YATEEM_KHANA": {
+   "name": "Chowk Yateem Khana",
+   "lat": 31.5319,
+   "lng": 74.2873,
+   "coord": "osm",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_CITY_BUS_STAND": {
+   "name": "City Bus Stand",
+   "lat": 31.53354,
+   "lng": 74.28342,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_SHEZAN_FACTORY": {
+   "name": "Shezan Factory",
+   "lat": 31.53518,
+   "lng": 74.27954,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_NIAZI_ADDA": {
+   "name": "Niazi Adda",
+   "lat": 31.53682,
+   "lng": 74.27566,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_BILAL_DAEWOO": {
+   "name": "Bilal Daewoo",
+   "lat": 31.53846,
+   "lng": 74.27178,
+   "coord": "estimated",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_BABU_SABU": {
+   "name": "Babu Sabu",
+   "lat": 31.5401,
+   "lng": 74.2679,
+   "coord": "osm",
+   "routes": [
+    "FRT11"
+   ]
+  },
+  "P_PAF_MARKET": {
+   "name": "PAF Market",
+   "lat": 31.5196,
+   "lng": 74.3818,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_TELEPHONE_EXCHANGE": {
+   "name": "Telephone Exchange",
+   "lat": 31.5209,
+   "lng": 74.38045,
+   "coord": "estimated",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_GIRJA_CHOWK": {
+   "name": "Girja Chowk",
+   "lat": 31.5222,
+   "lng": 74.3791,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_ALLA_UD_DIN_ROAD": {
+   "name": "Alla-Ud-Din Road",
+   "lat": 31.524667,
+   "lng": 74.378333,
+   "coord": "estimated",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_AFSHAN_CHOWK": {
+   "name": "Afshan Chowk",
+   "lat": 31.527133,
+   "lng": 74.377567,
+   "coord": "estimated",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_RAHAT_BAKERY": {
+   "name": "Rahat Bakery",
+   "lat": 31.5296,
+   "lng": 74.3768,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_FORTRESS_STADIUM": {
+   "name": "Fortress Stadium",
+   "lat": 31.5318,
+   "lng": 74.3661,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_MIAN_MIR": {
+   "name": "Mian Mir",
+   "lat": 31.53345,
+   "lng": 74.3604,
+   "coord": "estimated",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_GYMKHANA": {
+   "name": "GymKhana",
+   "lat": 31.5351,
+   "lng": 74.3547,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_CANAL_BRIDGE": {
+   "name": "Canal Bridge",
+   "lat": 31.54265,
+   "lng": 74.35015,
+   "coord": "estimated",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_AITCHISON_COLLEGE": {
+   "name": "Aitchison College",
+   "lat": 31.5502,
+   "lng": 74.3456,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_CLUB_ROAD": {
+   "name": "Club Road",
+   "lat": 31.5478,
+   "lng": 74.342,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_PC_HOTEL": {
+   "name": "PC Hotel",
+   "lat": 31.5522,
+   "lng": 74.3382,
+   "coord": "estimated",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_GOVERNOR_HOUSE": {
+   "name": "Governor House",
+   "lat": 31.5566,
+   "lng": 74.3344,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_LAHORE_ZOO": {
+   "name": "Lahore Zoo",
+   "lat": 31.5567,
+   "lng": 74.3255,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_REGAL_CHOWK": {
+   "name": "Regal Chowk",
+   "lat": 31.562,
+   "lng": 74.3193,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_ANARKALI_MALL_ROAD": {
+   "name": "Anarkali (Mall Road)",
+   "lat": 31.5682,
+   "lng": 74.3103,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_PU_OLD_CAMPUS": {
+   "name": "PU Old Campus",
+   "lat": 31.57065,
+   "lng": 74.30935,
+   "coord": "estimated",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_GOVERNMENT_COLLEGE_UNIVERSITY": {
+   "name": "Government College University",
+   "lat": 31.5731,
+   "lng": 74.3084,
+   "coord": "osm",
+   "routes": [
+    "FRT12"
+   ]
+  },
+  "P_NASIR_BAGH": {
+   "name": "Nasir Bagh",
+   "lat": 31.5692,
+   "lng": 74.3071,
+   "coord": "osm",
+   "routes": [
+    "FRT12",
+    "FRT15"
+   ]
+  },
+  "P_BAGRIAN": {
+   "name": "Bagrian",
+   "lat": 31.4273,
+   "lng": 74.2988,
+   "coord": "osm",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_MUSLIM_CHOWK": {
+   "name": "Muslim Chowk",
+   "lat": 31.4355,
+   "lng": 74.2936,
+   "coord": "osm",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_GHAZI_CHOWK_TOWNSHIP": {
+   "name": "Ghazi Chowk (Township)",
+   "lat": 31.4377,
+   "lng": 74.29315,
+   "coord": "estimated",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_GONDAL_CHOWK": {
+   "name": "Gondal Chowk",
+   "lat": 31.4399,
+   "lng": 74.2927,
+   "coord": "osm",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_BUTT_CHOWK": {
+   "name": "Butt Chowk",
+   "lat": 31.4432,
+   "lng": 74.2943,
+   "coord": "osm",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_LAJHNA_CHOWK": {
+   "name": "Lajhna Chowk",
+   "lat": 31.4472,
+   "lng": 74.2936,
+   "coord": "estimated",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_UMT_STOP": {
+   "name": "UMT Stop",
+   "lat": 31.4512,
+   "lng": 74.2929,
+   "coord": "osm",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_KHOKHAR_CHOWK": {
+   "name": "Khokhar Chowk",
+   "lat": 31.4554,
+   "lng": 74.3008,
+   "coord": "osm",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_M_ALI_CHOWK": {
+   "name": "M. Ali Chowk",
+   "lat": 31.459467,
+   "lng": 74.302833,
+   "coord": "estimated",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_ASLAM_CHOWK": {
+   "name": "Aslam Chowk",
+   "lat": 31.463533,
+   "lng": 74.304867,
+   "coord": "estimated",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_AKBAR_CHOWK": {
+   "name": "Akbar Chowk",
+   "lat": 31.4676,
+   "lng": 74.3069,
+   "coord": "osm",
+   "routes": [
+    "FRT13",
+    "FRT16"
+   ]
+  },
+  "P_BANK_STOP_TOWNSHIP": {
+   "name": "Bank Stop (Township)",
+   "lat": 31.468067,
+   "lng": 74.310433,
+   "coord": "estimated",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_MOCHIPURA_MORR": {
+   "name": "Mochipura Morr",
+   "lat": 31.468417,
+   "lng": 74.313083,
+   "coord": "estimated",
+   "routes": [
+    "FRT13",
+    "FRT16"
+   ]
+  },
+  "P_MODEL_TOWN_LINK_ROAD": {
+   "name": "Model Town Link Road",
+   "lat": 31.469,
+   "lng": 74.3175,
+   "coord": "osm",
+   "routes": [
+    "FRT13",
+    "FRT16"
+   ]
+  },
+  "P_AL_HABIB_STOP": {
+   "name": "Al-Habib Stop",
+   "lat": 31.4651,
+   "lng": 74.32225,
+   "coord": "estimated",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_SABZI_MANDI_FEROZEPUR_ROAD": {
+   "name": "Sabzi Mandi (Ferozepur Road)",
+   "lat": 31.474745,
+   "lng": 74.341062,
+   "coord": "estimated",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_GULAB_DEVI_HOSPITAL": {
+   "name": "Gulab Devi Hospital",
+   "lat": 31.4813,
+   "lng": 74.343,
+   "coord": "osm",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_BHABRA_STOP": {
+   "name": "Bhabra Stop",
+   "lat": 31.492252,
+   "lng": 74.33674,
+   "coord": "estimated",
+   "routes": [
+    "FRT13"
+   ]
+  },
+  "P_PURANA_KAHNA": {
+   "name": "Purana Kahna",
+   "lat": 31.3599,
+   "lng": 74.3693,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_MALIK_PURA": {
+   "name": "Malik Pura",
+   "lat": 31.363425,
+   "lng": 74.368075,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_5_NUMBER_STOP": {
+   "name": "5 Number Stop",
+   "lat": 31.36695,
+   "lng": 74.36685,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_RAILU_WALI_MASJID": {
+   "name": "Railu Wali Masjid",
+   "lat": 31.370475,
+   "lng": 74.365625,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_KAHNA": {
+   "name": "Kahna",
+   "lat": 31.374,
+   "lng": 74.3644,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_DARBAR_BARKET_SHAH": {
+   "name": "Darbar Barket Shah",
+   "lat": 31.378961,
+   "lng": 74.363829,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_AHLU_ROAD": {
+   "name": "Ahlu Road",
+   "lat": 31.383923,
+   "lng": 74.363258,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_REHMAT_PARK": {
+   "name": "Rehmat Park",
+   "lat": 31.388884,
+   "lng": 74.362686,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_LDA_GOL_CHAKAR": {
+   "name": "LDA Gol Chakar",
+   "lat": 31.393846,
+   "lng": 74.362115,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_MASJID_IBRAHIM": {
+   "name": "Masjid Ibrahim",
+   "lat": 31.40242,
+   "lng": 74.36103,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_DULAM": {
+   "name": "Dulam",
+   "lat": 31.409689,
+   "lng": 74.359962,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_DESCON_HEADQUARTERS": {
+   "name": "Descon Headquarters",
+   "lat": 31.425709,
+   "lng": 74.357589,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_VENUS_HOUSING": {
+   "name": "Venus Housing",
+   "lat": 31.4371,
+   "lng": 74.352,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_SHOUKAT_TOWN": {
+   "name": "Shoukat Town",
+   "lat": 31.461448,
+   "lng": 74.362613,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_NAKA_STOP": {
+   "name": "Naka Stop",
+   "lat": 31.466399,
+   "lng": 74.373742,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_CHOTA_ISHARA_STOP": {
+   "name": "Chota Ishara Stop",
+   "lat": 31.471349,
+   "lng": 74.384871,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_SECTOR_C_Y_BLOCK": {
+   "name": "Sector C (Y-Block)",
+   "lat": 31.4763,
+   "lng": 74.396,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_LESCO": {
+   "name": "LESCO",
+   "lat": 31.4696,
+   "lng": 74.3884,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_CHARA_PIND": {
+   "name": "Chara Pind",
+   "lat": 31.4722,
+   "lng": 74.3919,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_DHA_NURSERY": {
+   "name": "DHA Nursery",
+   "lat": 31.4748,
+   "lng": 74.3954,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_DEFENCE_CHOWK": {
+   "name": "Defence Chowk",
+   "lat": 31.4774,
+   "lng": 74.3989,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_PSO": {
+   "name": "PSO",
+   "lat": 31.4815,
+   "lng": 74.4052,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_BHATTA_CHOWK": {
+   "name": "Bhatta Chowk",
+   "lat": 31.4875,
+   "lng": 74.4121,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_ARIFABAD": {
+   "name": "Arifabad",
+   "lat": 31.4911,
+   "lng": 74.40825,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_NADIRABAD": {
+   "name": "Nadirabad",
+   "lat": 31.4947,
+   "lng": 74.4044,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_ALI_VIEW_GARDEN": {
+   "name": "Ali View Garden",
+   "lat": 31.4948,
+   "lng": 74.4031,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_CANTT_BUS_STOP": {
+   "name": "Cantt. Bus Stop",
+   "lat": 31.49685,
+   "lng": 74.39945,
+   "coord": "estimated",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_FAUJI_FOUNDATION": {
+   "name": "Fauji Foundation",
+   "lat": 31.4989,
+   "lng": 74.3958,
+   "coord": "osm",
+   "routes": [
+    "FRT14"
+   ]
+  },
+  "P_MAZANG": {
+   "name": "Mazang",
+   "lat": 31.546512,
+   "lng": 74.319186,
+   "coord": "estimated",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_ROZNAMA_PAKISTAN": {
+   "name": "Roznama Pakistan",
+   "lat": 31.544334,
+   "lng": 74.323265,
+   "coord": "estimated",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_LAHORE_COLLEGE": {
+   "name": "Lahore College",
+   "lat": 31.542156,
+   "lng": 74.327343,
+   "coord": "estimated",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_SERVICES_HOSPITAL": {
+   "name": "Services Hospital",
+   "lat": 31.539978,
+   "lng": 74.331422,
+   "coord": "estimated",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_PUNJAB_INSTITUTE_OF_CARDIOLOGY": {
+   "name": "Punjab Institute of Cardiology",
+   "lat": 31.5378,
+   "lng": 74.3355,
+   "coord": "osm",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_KINNAIRD_COLLEGE": {
+   "name": "Kinnaird College",
+   "lat": 31.5383,
+   "lng": 74.344,
+   "coord": "estimated",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_ZAFAR_ALI_ROAD": {
+   "name": "Zafar Ali Road",
+   "lat": 31.5388,
+   "lng": 74.3525,
+   "coord": "osm",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_MCDONALD_S_GULBERG": {
+   "name": "McDonald's (Gulberg)",
+   "lat": 31.5277,
+   "lng": 74.34985,
+   "coord": "estimated",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_FIRDOUS_MARKET": {
+   "name": "Firdous Market",
+   "lat": 31.503,
+   "lng": 74.348,
+   "coord": "osm",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_CAVALRY_ROAD": {
+   "name": "Cavalry Road",
+   "lat": 31.5018,
+   "lng": 74.3635,
+   "coord": "osm",
+   "routes": [
+    "FRT15"
+   ]
+  },
+  "P_MODEL_TOWN_MORR": {
+   "name": "Model Town Morr",
+   "lat": 31.500118,
+   "lng": 74.329679,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_PAKISTANI_CHOWK": {
+   "name": "Pakistani Chowk",
+   "lat": 31.495895,
+   "lng": 74.327703,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_BANK_SQUARE_C_BLOCK": {
+   "name": "Bank Square C-Block",
+   "lat": 31.491671,
+   "lng": 74.325727,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_LADIES_CLUB_D_BLOCK": {
+   "name": "Ladies Club D-Block",
+   "lat": 31.487447,
+   "lng": 74.323752,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_GIRLS_COLLEGE_E_BLOCK": {
+   "name": "Girls College E-Block",
+   "lat": 31.483224,
+   "lng": 74.321776,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_F_BLOCK": {
+   "name": "F-Block",
+   "lat": 31.479,
+   "lng": 74.3198,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_CLUB_CHOWK": {
+   "name": "Club Chowk",
+   "lat": 31.47646,
+   "lng": 74.31896,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_QUID_E_AZAM_LAW_COLLEGE": {
+   "name": "Quid-e-Azam Law College",
+   "lat": 31.47392,
+   "lng": 74.31812,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_SHAHEED_CHOWK": {
+   "name": "Shaheed Chowk",
+   "lat": 31.47138,
+   "lng": 74.31728,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_PACE_SHOPPING_CENTRE": {
+   "name": "Pace Shopping Centre",
+   "lat": 31.46884,
+   "lng": 74.31644,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_MCDONALD_S_MODEL_TOWN": {
+   "name": "McDonald's (Model Town)",
+   "lat": 31.4663,
+   "lng": 74.3156,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_SHOUQ_CHOWK": {
+   "name": "Shouq Chowk",
+   "lat": 31.4712,
+   "lng": 74.3028,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_ALLAH_HOO_CHOWK": {
+   "name": "Allah-Hoo Chowk",
+   "lat": 31.4695,
+   "lng": 74.299,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_ALEEM_DAR_STADIUM": {
+   "name": "Aleem Dar Stadium",
+   "lat": 31.464867,
+   "lng": 74.291667,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_LDA_PLAZA": {
+   "name": "LDA Plaza",
+   "lat": 31.460233,
+   "lng": 74.284333,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_SHADIWAL_CHOWK": {
+   "name": "Shadiwal Chowk",
+   "lat": 31.4556,
+   "lng": 74.277,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_SHAUKAT_KHANUM_HOSPITAL": {
+   "name": "Shaukat Khanum Hospital",
+   "lat": 31.4482,
+   "lng": 74.2719,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_WAPDA_TOWN_GATE_1_STOP_1": {
+   "name": "Wapda Town Gate 1 Stop 1",
+   "lat": 31.44255,
+   "lng": 74.27095,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_WAPDA_TOWN_GATE_1_STOP_2": {
+   "name": "Wapda Town Gate 1 Stop 2",
+   "lat": 31.4369,
+   "lng": 74.27,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_UCP": {
+   "name": "UCP",
+   "lat": 31.4464,
+   "lng": 74.2676,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_PCSIR": {
+   "name": "PCSIR",
+   "lat": 31.4505,
+   "lng": 74.2671,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_ABDALIAN_SOCIETY": {
+   "name": "Abdalian Society",
+   "lat": 31.4546,
+   "lng": 74.2666,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_AYUB_CHOWK": {
+   "name": "Ayub Chowk",
+   "lat": 31.45965,
+   "lng": 74.2633,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_EXPO_CENTRE": {
+   "name": "Expo Centre",
+   "lat": 31.4647,
+   "lng": 74.26,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_SHAN_CHOWK": {
+   "name": "Shan Chowk",
+   "lat": 31.4647,
+   "lng": 74.2494,
+   "coord": "osm",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_RING_CHOWK": {
+   "name": "Ring Chowk",
+   "lat": 31.46615,
+   "lng": 74.247,
+   "coord": "estimated",
+   "routes": [
+    "FRT16"
+   ]
+  },
+  "P_ALI_MURTAZA_ASSOCIATES": {
+   "name": "Ali Murtaza Associates",
+   "lat": 31.400483,
+   "lng": 74.36901,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_NISHAT_MILLS": {
+   "name": "Nishat Mills",
+   "lat": 31.40216,
+   "lng": 74.376476,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_SHAFI_RESO": {
+   "name": "Shafi Reso",
+   "lat": 31.403836,
+   "lng": 74.383942,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_GHANKAR_STOP": {
+   "name": "Ghankar Stop",
+   "lat": 31.405513,
+   "lng": 74.391407,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_BHULLER_VILLAGE": {
+   "name": "Bhuller Village",
+   "lat": 31.407189,
+   "lng": 74.398873,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_TRANSPORT_HOUSING_SOCIETY": {
+   "name": "Transport Housing Society",
+   "lat": 31.408865,
+   "lng": 74.406339,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_HUSH_PUPPIES": {
+   "name": "Hush Puppies",
+   "lat": 31.410542,
+   "lng": 74.413805,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_RAJA_BHULA_PULL": {
+   "name": "Raja Bhula Pull",
+   "lat": 31.412218,
+   "lng": 74.421271,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_NISHAT_DYING_MILLS": {
+   "name": "Nishat Dying Mills",
+   "lat": 31.413894,
+   "lng": 74.428737,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_DEO_PULL": {
+   "name": "Deo Pull",
+   "lat": 31.415571,
+   "lng": 74.436202,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_NISHAT_APPAREL": {
+   "name": "Nishat Apparel",
+   "lat": 31.417247,
+   "lng": 74.443668,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_SORA_STOP": {
+   "name": "Sora Stop",
+   "lat": 31.418924,
+   "lng": 74.451134,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_THETHAR_STOP": {
+   "name": "Thethar Stop",
+   "lat": 31.4206,
+   "lng": 74.4586,
+   "coord": "osm",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_AVICINA_HOSPITAL": {
+   "name": "Avicina Hospital",
+   "lat": 31.4316,
+   "lng": 74.46525,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_DERA_CHAHAL": {
+   "name": "Dera Chahal",
+   "lat": 31.4426,
+   "lng": 74.4719,
+   "coord": "osm",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_ELITE_SCHOOL": {
+   "name": "Elite School",
+   "lat": 31.4482,
+   "lng": 74.4617,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_WORKSHOP_STOP_1": {
+   "name": "Workshop Stop 1",
+   "lat": 31.4538,
+   "lng": 74.4515,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_SCHOOL_STOP_LIDHER_1": {
+   "name": "School Stop Lidher 1",
+   "lat": 31.4594,
+   "lng": 74.4413,
+   "coord": "osm",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_SHEHBAZ_SHARIF_HOSPITAL_1": {
+   "name": "Shehbaz Sharif Hospital 1",
+   "lat": 31.4594,
+   "lng": 74.4413,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_LIDHER_1": {
+   "name": "Lidher 1",
+   "lat": 31.4594,
+   "lng": 74.4413,
+   "coord": "osm",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_NAWAZ_SHARIF_INTERCHANGE": {
+   "name": "Nawaz Sharif Interchange",
+   "lat": 31.4594,
+   "lng": 74.4413,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_LIDHER_2": {
+   "name": "Lidher 2",
+   "lat": 31.4594,
+   "lng": 74.4413,
+   "coord": "osm",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_SHEHBAZ_SHARIF_HOSPITAL_2": {
+   "name": "Shehbaz Sharif Hospital 2",
+   "lat": 31.4594,
+   "lng": 74.4413,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_SCHOOL_STOP_LIDHER_2": {
+   "name": "School Stop Lidher 2",
+   "lat": 31.4594,
+   "lng": 74.4413,
+   "coord": "osm",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_WORKSHOP_STOP_2": {
+   "name": "Workshop Stop 2",
+   "lat": 31.458167,
+   "lng": 74.448267,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_RAMZAN_NURSERY_1": {
+   "name": "Ramzan Nursery 1",
+   "lat": 31.456933,
+   "lng": 74.455233,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_PKLI_2": {
+   "name": "PKLI-2",
+   "lat": 31.4557,
+   "lng": 74.4622,
+   "coord": "osm",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_BANKERS_SOCIETY": {
+   "name": "Bankers Society",
+   "lat": 31.44095,
+   "lng": 74.47255,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_KARBATH": {
+   "name": "Karbath",
+   "lat": 31.4262,
+   "lng": 74.4829,
+   "coord": "osm",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_TOTAL_PUMP_HEIR": {
+   "name": "Total Pump Heir",
+   "lat": 31.420767,
+   "lng": 74.485067,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_MASJID_GHOSIA_HEIR": {
+   "name": "Masjid Ghosia Heir",
+   "lat": 31.415333,
+   "lng": 74.487233,
+   "coord": "estimated",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_HEIR_ADDA": {
+   "name": "Heir Adda",
+   "lat": 31.4099,
+   "lng": 74.4894,
+   "coord": "osm",
+   "routes": [
+    "FRT17"
+   ]
+  },
+  "P_SHAHDARA_TOWN": {
+   "name": "Shahdara Town",
+   "lat": 31.6285,
+   "lng": 74.305,
+   "coord": "osm",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_JIYA_MUSA": {
+   "name": "Jiya Musa",
+   "lat": 31.6257,
+   "lng": 74.297888,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_25_NUMBER_STOP": {
+   "name": "25 Number Stop",
+   "lat": 31.6229,
+   "lng": 74.290775,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_RUSTAM_SOHRAB_FACTORY": {
+   "name": "Rustam Sohrab Factory",
+   "lat": 31.6201,
+   "lng": 74.283663,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_YOUSUF_PARK": {
+   "name": "Yousuf Park",
+   "lat": 31.6173,
+   "lng": 74.27655,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_BAIGUM_KOT": {
+   "name": "Baigum Kot",
+   "lat": 31.6145,
+   "lng": 74.269437,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_MAIRAJ_PARK": {
+   "name": "Mairaj Park",
+   "lat": 31.6117,
+   "lng": 74.262325,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_CHUNGI_STOP": {
+   "name": "Chungi Stop",
+   "lat": 31.6089,
+   "lng": 74.255212,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_NAIN_SUKH": {
+   "name": "Nain Sukh",
+   "lat": 31.6061,
+   "lng": 74.2481,
+   "coord": "osm",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_DOSAKO_CHOWK": {
+   "name": "Dosako Chowk",
+   "lat": 31.616,
+   "lng": 74.23905,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_KOT_ABDUL_MALIK": {
+   "name": "Kot Abdul Malik",
+   "lat": 31.6259,
+   "lng": 74.23,
+   "coord": "osm",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_MAIN_BAZAR_KOT_ABDUL_MALIK": {
+   "name": "Main Bazar kot Abdul Malik",
+   "lat": 31.631967,
+   "lng": 74.225033,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_AL_WAHAB_GARDEN": {
+   "name": "Al-Wahab Garden",
+   "lat": 31.638033,
+   "lng": 74.220067,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_MOTORWAY_CITY": {
+   "name": "Motorway City",
+   "lat": 31.6441,
+   "lng": 74.2151,
+   "coord": "osm",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_JAVAID_NAGAR": {
+   "name": "Javaid Nagar",
+   "lat": 31.6387,
+   "lng": 74.1957,
+   "coord": "osm",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_FAZAL_TOWN": {
+   "name": "Fazal Town",
+   "lat": 31.6493,
+   "lng": 74.17995,
+   "coord": "estimated",
+   "routes": [
+    "FRT18"
+   ]
+  },
+  "P_MANDIALI_TOLL_PLAZA": {
+   "name": "Mandiali Toll Plaza",
+   "lat": 31.6599,
+   "lng": 74.1642,
+   "coord": "osm",
+   "routes": [
+    "FRT18"
+   ]
+  }
+ },
+ "unplaced": [
+  "Depot Chowk",
+  "Pully Bus Stop",
+  "Rangers Wing Headquarter"
+ ],
+ "station_coords": {
+  "SHD": [
+   31.616007,
+   74.290793
+  ],
+  "NZC": [
+   31.601498,
+   74.299564
+  ],
+  "TMB": [
+   31.595135,
+   74.301832
+  ],
+  "AZC": [
+   31.591012,
+   74.306125
+  ],
+  "BHC": [
+   31.580596,
+   74.306269
+  ],
+  "KCH": [
+   31.574495,
+   74.306477
+  ],
+  "CSC": [
+   31.568771,
+   74.304433
+  ],
+  "MAO": [
+   31.561756,
+   74.306692
+  ],
+  "JNZ": [
+   31.554118,
+   74.311116
+  ],
+  "QRT": [
+   31.54869,
+   74.315108
+  ],
+  "SHM": [
+   31.539505,
+   74.318998
+  ],
+  "ICH": [
+   31.531973,
+   74.321238
+  ],
+  "CNL": [
+   31.519406,
+   74.326807
+  ],
+  "GDS": [
+   31.512558,
+   74.328772
+  ],
+  "KAL": [
+   31.504342,
+   74.331655
+  ],
+  "MTN": [
+   31.498012,
+   74.3343
+  ],
+  "NSB": [
+   31.486493,
+   74.339181
+  ],
+  "ITH": [
+   31.479793,
+   74.341916
+  ],
+  "QNC": [
+   31.463859,
+   74.348544
+  ],
+  "GZC": [
+   31.456498,
+   74.351484
+  ],
+  "CAS": [
+   31.451065,
+   74.353311
+  ],
+  "KMH": [
+   31.441357,
+   74.355302
+  ],
+  "ATS": [
+   31.431105,
+   74.356824
+  ],
+  "NSC": [
+   31.420313,
+   74.358354
+  ],
+  "YHB": [
+   31.413347,
+   74.359409
+  ],
+  "DLK": [
+   31.406032,
+   74.360516
+  ],
+  "GJM": [
+   31.398807,
+   74.361544
+  ],
+  "ALI": [
+   31.464093,
+   74.24381
+  ],
+  "THK": [
+   31.473405,
+   74.241706
+  ],
+  "CNV": [
+   31.480615,
+   74.249243
+  ],
+  "HNJ": [
+   31.486256,
+   74.25824
+  ],
+  "WAH": [
+   31.494646,
+   74.263296
+  ],
+  "AWN": [
+   31.503167,
+   74.268162
+  ],
+  "SBZ": [
+   31.509965,
+   74.272668
+  ],
+  "KEN": [
+   31.517484,
+   74.277578
+  ],
+  "SLD": [
+   31.524574,
+   74.283189
+  ],
+  "BND": [
+   31.532131,
+   74.287502
+  ],
+  "SAM": [
+   31.539547,
+   74.292639
+  ],
+  "GSR": [
+   31.544873,
+   74.295171
+  ],
+  "CHB": [
+   31.552162,
+   74.302565
+  ],
+  "ANK": [
+   31.562262,
+   74.308791
+  ],
+  "GPO": [
+   31.565572,
+   74.314489
+  ],
+  "LKS": [
+   31.568561,
+   74.326874
+  ],
+  "RLY": [
+   31.572194,
+   74.335901
+  ],
+  "SLT": [
+   31.575875,
+   74.350616
+  ],
+  "UET": [
+   31.577206,
+   74.360463
+  ],
+  "BGP": [
+   31.579391,
+   74.37049
+  ],
+  "SHG": [
+   31.583431,
+   74.379507
+  ],
+  "PKM": [
+   31.585227,
+   74.38896
+  ],
+  "MBT": [
+   31.586767,
+   74.402381
+  ],
+  "SLP": [
+   31.587968,
+   74.412831
+  ],
+  "ISP": [
+   31.588765,
+   74.42264
+  ]
+ }
+}

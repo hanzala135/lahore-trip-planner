@@ -32,9 +32,13 @@
   };
 
   /* ---------- places + search ---------- */
-  const lineNamesAt = (sid) => D.lines.filter((l) => l.stops.includes(sid)).map((l) => l.short);
+  const linesAt = (sid) => D.lines.filter((l) => l.stops.includes(sid));
+  const lineNamesAt = (sid) => linesAt(sid).map((l) => l.short);
+  const stopLabel = (sid) => { const s = D.stops[sid]; return s ? s.name + (s.type === "stop" ? " stop" : " station") : String(sid); };
+  const FEEDERS = D.lines.filter((l) => l.mode === "Feeder bus");
   const PLACES = D.landmarks.map((l) => ({ id: l.id, label: l.name, ur: l.ur, lat: l.lat, lng: l.lng, kind: "Landmark", keys: [l.name, l.ur].concat(l.aliases || []) }))
-    .concat(Object.entries(D.stops).map(([id, s]) => ({ id, label: s.name + " station", ur: s.ur, lat: s.lat, lng: s.lng, kind: lineNamesAt(id).join(", "), keys: [s.name, s.name + " station", s.ur] })));
+    .concat(Object.entries(D.stops).map(([id, s]) => ({ id, label: stopLabel(id), ur: s.ur, lat: s.lat, lng: s.lng, kind: lineNamesAt(id).join(", "),
+      keys: [s.name, stopLabel(id), s.ur].concat(s.aliases || [], (s.aliases || []).map((a) => a + (s.type === "stop" ? " stop" : " station")), linesAt(id).flatMap((l) => [l.short, l.name])) })));
   const norm = (t) => String(t || "").toLowerCase().replace(/[-_.,()]/g, " ").replace(/\s+/g, " ").trim();
   function search(q) {
     q = norm(q); if (!q) return [];
@@ -387,16 +391,21 @@
       if (!S.sel.from) F.from.input.focus();
     }));
     const kmOf = (l) => { let k = 0; for (let i = 1; i < l.stops.length; i++) k += R.distM(D.stops[l.stops[i - 1]], D.stops[l.stops[i]]); return k / 1000; };
-    $("#lineCards").innerHTML = D.lines.map((l) => {
+    const feederStops = new Set(FEEDERS.flatMap((l) => l.stops));
+    $("#lineCards").innerHTML = D.lines.filter((l) => l.mode !== "Feeder bus").map((l) => {
       const fare = l.fareByKm ? "Rs " + l.fareByKm[0][1] + "–" + l.fareByKm[l.fareByKm.length - 1][1] : "Rs " + l.fare;
       const first = D.stops[l.stops[0]].name, last = D.stops[l.stops[l.stops.length - 1]].name;
       return `<button type="button" class="linecard" data-line="${l.id}" style="--lc:${l.color}">
-        <span class="lc-bar"></span><span class="lc-mode">${esc(l.mode)}${/^F/.test(l.id) ? " · sample" : ""}</span>
+        <span class="lc-bar"></span><span class="lc-mode">${esc(l.mode)}</span>
         <span class="lc-name">${esc(l.short)}</span><span class="lc-ends">${esc(first)} – ${esc(last)}</span>
         <span class="lc-facts"><span><b>${l.stops.length}</b> stops</span><span><b>${kmOf(l).toFixed(0)}</b> km</span><span><b>${fare}</b></span>${l.hours ? `<span><b>${esc(l.hours)}</b></span>` : ""}</span>
         <span class="dest-go">View on map</span></button>`;
-    }).join("");
-    $$("#lineCards .linecard").forEach((b) => (b.onclick = () => { S.filters.lines = new Set([b.dataset.line]); renderFilters(); go("explore"); setTimeout(() => focusLine(b.dataset.line), 120); }));
+    }).join("") + (FEEDERS.length ? `<button type="button" class="linecard" data-line="feeders" style="--lc:${FEEDERS[0].color}">
+        <span class="lc-bar"></span><span class="lc-mode">Feeder bus (Speedo)</span>
+        <span class="lc-name">Feeder routes</span><span class="lc-ends">${esc(FEEDERS.map((l) => l.short).join(", "))}</span>
+        <span class="lc-facts"><span><b>${FEEDERS.length}</b> routes</span><span><b>${feederStops.size}</b> stops</span>${FEEDERS[0].hours ? `<span><b>${esc(FEEDERS[0].hours)}</b></span>` : ""}</span>
+        <span class="dest-go">View on map</span></button>` : "");
+    $$("#lineCards .linecard").forEach((b) => (b.onclick = () => { S.filters.lines = new Set(b.dataset.line === "feeders" ? FEEDERS.map((l) => l.id) : [b.dataset.line]); renderFilters(); go("explore"); setTimeout(() => (b.dataset.line === "feeders" ? focusLines(FEEDERS.map((l) => l.id)) : focusLine(b.dataset.line)), 120); }));
   }
   $("#btnPasteHelp").onclick = () => { F.to.input.focus(); toast("Copy a link from Google Maps (Share, Copy link) or coordinates, then paste into Start or Destination."); };
   function renderPlanExtras() {
@@ -608,13 +617,13 @@
     o.legs.forEach((l, i) => {
       if (l.type === "walk") {
         const toDest = i === o.legs.length - 1;
-        html += `<li class="walk"><span class="node"></span><div class="k">Walk</div><div class="t">Walk ${fmtDist(l.walk)} to ${esc(toDest ? d.to.label : l.to + " station")}</div><div class="s">About ${fmtMin(l.time)}</div></li>`;
+        html += `<li class="walk"><span class="node"></span><div class="k">Walk</div><div class="t">Walk ${fmtDist(l.walk)} to ${esc(toDest ? d.to.label : stopLabel(String(l.toId).split(":").pop()))}</div><div class="s">About ${fmtMin(l.time)}</div></li>`;
         clock += l.time * 60000;
       } else {
         rideNo++; clock += l.wait * 60000;
         const n = l.stopsList.length, boardAt = new Date(clock);
         html += `<li style="--leg:${l.color}" class="board"><span class="node"></span><div class="k">${rideNo > 1 ? "Transfer" : "Board"}</div><div class="t">${rideNo > 1 ? "Change to " : "Board "}<span class="line-badge" style="background:${l.color}">${esc(l.lineShort)}</span>towards ${esc(l.towards)}</div>
-          <div class="s">At ${esc(l.from)} station · wait about ${fmtMin(l.wait)} · Rs ${l.fare}${l.km ? " for " + l.km.toFixed(1) + " km" : ""}</div>${isCard ? "" : hoursWarning(l.hours, boardAt)}</li>
+          <div class="s">At ${esc(l.fromId ? stopLabel(l.fromId) : l.from + " station")} · wait about ${fmtMin(l.wait)} · Rs ${l.fare}${l.km ? " for " + l.km.toFixed(1) + " km" : ""}</div>${isCard ? "" : hoursWarning(l.hours, boardAt)}</li>
           <li style="--leg:${l.color}" class="ride"><span class="node"></span><div class="k">Ride</div><div class="t">Get off at ${esc(l.to)}</div><div class="s">${n} ${n === 1 ? "stop" : "stops"} · about ${fmtMin(l.time)}</div>
           ${n > 1 ? `<details class="stops"><summary>Show ${n} stops</summary><ol>${l.stopsList.map((sid) => `<li>${esc(D.stops[sid].name)}</li>`).join("")}</ol></details>` : ""}</li>`;
         clock += l.time * 60000;
@@ -714,18 +723,19 @@
     const closedStops = new Set(), closedLines = new Set();
     activeAlertList().forEach((a) => (a.type === "stop" ? closedStops : closedLines).add(a.target));
     const FL = S.filters, showAll = !document.body.classList.contains("onmap") || view0() === "explore";
-    D.lines.forEach((l) => {
+    D.lines.slice().sort((a, b) => (b.mode === "Feeder bus") - (a.mode === "Feeder bus")).forEach((l) => {
       if (showAll && !FL.lines.has(l.id)) return;
+      const fdr = l.mode === "Feeder bus";
       const ll = l.stops.map((s) => [D.stops[s].lat, D.stops[s].lng]);
-      L.polyline(ll, { color: "#fff", weight: 8, opacity: 0.9, interactive: false }).addTo(netLayer);
-      L.polyline(ll, { color: l.color, weight: 5, opacity: closedLines.has(l.id) ? 0.35 : 0.95, dashArray: closedLines.has(l.id) ? "6 8" : null }).addTo(netLayer).bindTooltip(l.name + (closedLines.has(l.id) ? " (suspended)" : ""), { sticky: true });
+      L.polyline(ll, { color: "#fff", weight: fdr ? 5 : 8, opacity: 0.9, interactive: false }).addTo(netLayer);
+      L.polyline(ll, { color: l.color, weight: fdr ? 3 : 5, opacity: closedLines.has(l.id) ? 0.35 : 0.95, dashArray: closedLines.has(l.id) ? "6 8" : null }).addTo(netLayer).bindTooltip(l.name + (closedLines.has(l.id) ? " (suspended)" : ""), { sticky: true });
     });
     Object.entries(D.stops).forEach(([id, s]) => {
       if (showAll && (!FL.stations || !lineNamesAt(id).some((n) => D.lines.some((l) => l.short === n && FL.lines.has(l.id))))) return;
-      const closed = closedStops.has(id);
-      pickable(L.circleMarker([s.lat, s.lng], { radius: 5.5, color: closed ? "#B42318" : "#16181D", fillColor: closed ? "#FDE7E5" : "#fff", fillOpacity: 1, weight: closed ? 3 : 2 }), { label: s.name + " station", lat: s.lat, lng: s.lng, kind: "Station", ur: s.ur })
+      const closed = closedStops.has(id), small = s.type === "stop", lbl = stopLabel(id);
+      pickable(L.circleMarker([s.lat, s.lng], { radius: small ? 3.5 : 5.5, color: closed ? "#B42318" : "#16181D", fillColor: closed ? "#FDE7E5" : "#fff", fillOpacity: 1, weight: closed ? 3 : small ? 1.5 : 2 }), { label: lbl, lat: s.lat, lng: s.lng, kind: small ? "Bus stop" : "Station", ur: s.ur })
         .addTo(netLayer).bindTooltip(s.name + (closed ? " (closed)" : ""))
-        .bindPopup(() => popupFor(s.name + " station", lineNamesAt(id).join(" · "), s.ur, { label: s.name + " station", lat: s.lat, lng: s.lng, kind: "Station" }, closed), popOpts());
+        .bindPopup(() => popupFor(lbl, lineNamesAt(id).join(" · ") + (s.coord === "estimated" ? " · position estimated" : ""), s.ur, { label: lbl, lat: s.lat, lng: s.lng, kind: small ? "Bus stop" : "Station" }, closed), popOpts());
     });
     if (!showAll || FL.landmarks) D.landmarks.forEach((l) => pickable(L.circleMarker([l.lat, l.lng], { radius: 5, color: "#0E7490", fillColor: "#fff", fillOpacity: 1, weight: 2.5 }), { label: l.name, lat: l.lat, lng: l.lng, kind: "Landmark", ur: l.ur })
       .addTo(netLayer).bindTooltip(l.name).bindPopup(() => popupFor(l.name, "Landmark", l.ur, { label: l.name, lat: l.lat, lng: l.lng, kind: "Landmark" }), popOpts()));
@@ -815,13 +825,17 @@
   /* ---------- explore: filters + find ---------- */
   function renderFilters() {
     const FL = S.filters;
-    $("#filters").innerHTML = D.lines.map((l) => `<button type="button" class="fchip" data-fl="${l.id}" aria-pressed="${FL.lines.has(l.id)}" style="--lc:${l.color}"><i></i>${esc(l.short)}</button>`).join("")
+    const feederOn = FEEDERS.some((l) => FL.lines.has(l.id));
+    $("#filters").innerHTML = D.lines.filter((l) => l.mode !== "Feeder bus").map((l) => `<button type="button" class="fchip" data-fl="${l.id}" aria-pressed="${FL.lines.has(l.id)}" style="--lc:${l.color}"><i></i>${esc(l.short)}</button>`).join("")
+      + (FEEDERS.length ? `<button type="button" class="fchip" data-fg="feeders" aria-pressed="${feederOn}" style="--lc:${FEEDERS[0].color}"><i></i>Feeder routes (${FEEDERS.length})</button>` : "")
       + `<button type="button" class="fchip" data-fk="stations" aria-pressed="${FL.stations}"><i class="st"></i>Stations</button><button type="button" class="fchip" data-fk="landmarks" aria-pressed="${FL.landmarks}"><i class="lm"></i>Landmarks</button>`
       + `<button type="button" class="linkbtn small" id="fAll">Show all</button>`;
     $$("#filters [data-fl]").forEach((b) => (b.onclick = () => { const id = b.dataset.fl; FL.lines.has(id) ? FL.lines.delete(id) : FL.lines.add(id); renderFilters(); drawNetwork(); }));
     $$("#filters [data-fk]").forEach((b) => (b.onclick = () => { FL[b.dataset.fk] = !FL[b.dataset.fk]; renderFilters(); drawNetwork(); }));
+    $$("#filters [data-fg]").forEach((b) => (b.onclick = () => { const on = FEEDERS.some((l) => FL.lines.has(l.id)); FEEDERS.forEach((l) => (on ? FL.lines.delete(l.id) : FL.lines.add(l.id))); renderFilters(); drawNetwork(); }));
     $("#fAll").onclick = () => { FL.lines = new Set(D.lines.map((l) => l.id)); FL.stations = FL.landmarks = true; renderFilters(); drawNetwork(); if (homeMap) homeMap.fitBounds(Object.values(D.stops).map((s) => [s.lat, s.lng]), { padding: [40, 40] }); };
   }
+  function focusLines(ids) { if (homeMap) homeMap.fitBounds(D.lines.filter((l) => ids.includes(l.id)).flatMap((l) => l.stops.map((s) => [D.stops[s].lat, D.stops[s].lng])), { padding: [40, 40] }); }
   function focusLine(id) { const l = D.lines.find((x) => x.id === id); if (homeMap && l) homeMap.fitBounds(l.stops.map((s) => [D.stops[s].lat, D.stops[s].lng]), { padding: [60, 60] }); }
   (function exploreSearch() {
     const inp = $("#exSearch"), list = $("#exList"); let items = [], act = -1;
@@ -873,8 +887,8 @@
     let k = 0;
     o.legs.forEach((l, idx) => {
       k++;
-      if (l.type === "walk") parts.push(`Step ${k}. Walk ${fmtDist(l.walk)} to ${idx === o.legs.length - 1 ? to.label : l.to + " station"}, about ${fmtMin(l.time)}.`);
-      else parts.push(`Step ${k}. At ${l.from} station, board the ${l.lineShort} towards ${l.towards}. Ride ${l.stopsList.length} ${l.stopsList.length === 1 ? "stop" : "stops"} and get off at ${l.to}. Fare Rs ${l.fare}.`);
+      if (l.type === "walk") parts.push(`Step ${k}. Walk ${fmtDist(l.walk)} to ${idx === o.legs.length - 1 ? to.label : stopLabel(String(l.toId).split(":").pop())}, about ${fmtMin(l.time)}.`);
+      else parts.push(`Step ${k}. At ${stopLabel(l.fromId)}, board the ${l.mode === "Feeder bus" ? "feeder bus " : ""}${l.lineShort} towards ${l.towards}. Ride ${l.stopsList.length} ${l.stopsList.length === 1 ? "stop" : "stops"} and get off at ${l.to}. Fare Rs ${l.fare}.`);
     });
     parts.push(`You arrive at ${to.label}.`);
     return parts.join("\n");

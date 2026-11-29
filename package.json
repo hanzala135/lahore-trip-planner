@@ -5,7 +5,7 @@
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
-    "test": "node server/test.js",
+    "test": "node server/test.js && node server/data-test.js",
     "test:e2e": "playwright test",
     "test:all": "npm test && playwright test"
   },
