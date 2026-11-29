@@ -505,3 +505,10 @@ button.skip{border:0;font:inherit;font-weight:700;cursor:pointer;top:0}
 #dlgAssist .seg{margin:.8rem 0 .2rem}
 @media (max-width:900px){.ghost-btn .lbl{display:none}.assist-cmds{grid-template-columns:1fr 1fr}.menu{position:fixed;right:8px;top:calc(var(--top) + 4px)}}
 .assist-say{font-size:1.02rem;max-height:38vh;overflow:auto}
+
+/* service ON/OFF status on alerts */
+.svc{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.02em;padding:.1rem .45rem;border-radius:6px;white-space:nowrap;vertical-align:1px}
+.svc.off{background:#B91C1C;color:#fff}
+.svc.on{background:#15803D;color:#fff}
+.svc-line{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.3rem 0 .25rem;font-size:.9rem;font-weight:600}
+.alert-off strong,.alert-off .fine{opacity:.55}

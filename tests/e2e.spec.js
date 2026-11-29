@@ -102,7 +102,11 @@ test("UF4 Disruption: route avoids closed Anarkali and says Rerouted", async ({ 
 
 test("STN-3 Alerts: switching an alert off removes the banner", async ({ page }) => {
   await page.click("#alertBanner a"); // home alerts preview links to the alerts page
+  await expect(page.locator('[data-svc="A1"]')).toContainText("Service OFF");
+  await expect(page.locator('[data-svc="A2"]')).toContainText("Service ON");
   await page.locator('input[data-aid="A1"]').uncheck();
+  await expect(page.locator('[data-svc="A1"]')).toContainText("Service ON");
+  await expect(page.locator('[data-svc="A1"]')).toContainText("switched on at");
   await page.click(".bottomnav [data-nav=home]");
   await expect(page.locator("#alertBanner")).not.toContainText("Anarkali");
   await expect(page.locator("#alertBanner")).toContainText("No active");

@@ -447,14 +447,26 @@
   const activeAlertList = () => D.alerts.filter((a) => S.activeAlerts.has(a.id));
   function renderAlertBanner() {
     const act = activeAlertList();
-    const html = act.map((a) => `<div class="alert" role="status"><span class="alert-dot" aria-hidden="true"></span><div><strong>${esc(a.title)}</strong> <span class="fine">Sample alert.</span> <a href="#alerts">Details</a></div></div>`).join("");
+    const html = act.map((a) => `<div class="alert" role="status"><span class="alert-dot" aria-hidden="true"></span><div>${svcBadge(a, true)} <strong>${esc(a.title)}</strong> <span class="fine">Sample alert.</span> <a href="#alerts">Details</a></div></div>`).join("");
     $("#alertBanner").innerHTML = html || `<div class="alert ok"><span class="alert-dot" aria-hidden="true"></span><div><strong>No active service alerts.</strong> <a href="#alerts">View all</a></div></div>`;
     $("#planAlert").innerHTML = html;
     const c = $("#alertCount"); c.hidden = !act.length; c.textContent = act.length; c.setAttribute("aria-label", act.length + " active");
   }
+  // Service status shown with each alert: an active alert means the service is OFF, otherwise it is ON.
+  const alertTimes = store.get("alertTimes", {});
+  const svcWhat = (a) => a.type === "line" ? "Route " + a.target : (D.stops[a.target] || {}).name || "Station";
+  const svcNow = (a, off) => a.type === "line" ? (off ? "Not running now" : "Running normally") : (off ? "Closed now. Trains do not stop here" : "Open. Trains stop as normal");
+  function svcBadge(a, off) {
+    return `<span class="svc ${off ? "off" : "on"}">${off ? "Service OFF" : "Service ON"}</span>`;
+  }
+  function svcStatus(a) {
+    const off = S.activeAlerts.has(a.id), t = alertTimes[a.id];
+    const when = t ? ` (switched ${off ? "off" : "on"} at ${fmtClock(new Date(t))})` : "";
+    return `<div class="svc-line" data-svc="${a.id}">${svcBadge(a, off)} <span>${esc(svcWhat(a))}: ${svcNow(a, off)}${when}</span></div>`;
+  }
   function renderAlerts() {
-    $("#alertsList").innerHTML = D.alerts.map((a) => `<li><div><strong>${esc(a.title)}</strong><br><span class="fine">${esc(a.text)}</span></div>
-      <label class="switch"><input type="checkbox" data-aid="${a.id}" ${S.activeAlerts.has(a.id) ? "checked" : ""}> Active</label></li>`).join("");
+    $("#alertsList").innerHTML = D.alerts.map((a) => `<li class="${S.activeAlerts.has(a.id) ? "" : "alert-off"}"><div><strong>${esc(a.title)}</strong>${svcStatus(a)}<span class="fine">${esc(a.text)}</span></div>
+      <label class="switch"><input type="checkbox" data-aid="${a.id}" ${S.activeAlerts.has(a.id) ? "checked" : ""}> Alert active</label></li>`).join("");
     $$("#alertsList input").forEach((cb) => (cb.onchange = async () => {
       const id = cb.dataset.aid, on = cb.checked;
       if (API.on) {
@@ -463,8 +475,11 @@
       }
       on ? S.activeAlerts.add(id) : S.activeAlerts.delete(id);
       store.set("alerts", Array.from(S.activeAlerts)); renderAlertBanner(); drawNetwork();
+      alertTimes[id] = Date.now(); store.set("alertTimes", alertTimes);
+      const a = D.alerts.find((x) => x.id === id), box = $(`[data-svc="${id}"]`);
+      if (a && box) { box.outerHTML = svcStatus(a); cb.closest("li").classList.toggle("alert-off", !on); }
       S.plan = null;
-      toast(on ? "Sample alert switched on" : "Sample alert switched off");
+      toast(on ? "Sample alert on: " + svcWhat(a) + " service is OFF" : "Sample alert off: " + svcWhat(a) + " service is ON");
     }));
   }
 
