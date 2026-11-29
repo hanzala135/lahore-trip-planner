@@ -20,7 +20,7 @@
   </div>
 </header>
 
-<div class="sample-strip" role="note"><strong>Prototype:</strong> <span id="dataNote"></span> <a href="#help-data">Why?</a></div>
+<div class="sample-strip" role="note"><strong>Prototype:</strong> <span id="dataNote"></span> <a href="#help-data">Details</a> · <span id="apiStatus">Checking server…</span></div>
 
 <main id="main" tabindex="-1">
 
@@ -28,6 +28,13 @@
   <section id="view-plan" class="view" aria-labelledby="h-plan">
     <h2 id="h-plan" class="vh">Plan a trip</h2>
     <div id="alertBanner"></div>
+
+    <div class="card mapcard">
+      <div class="maphead"><h3 id="h-homemap">Lahore transport map</h3>
+        <ul class="legend" id="legend" aria-label="Map legend"></ul></div>
+      <div id="homeMap" role="application" aria-label="Map of Lahore public transport. Tap a station, a landmark or any point to set it as From or To. You can also type below."></div>
+      <p class="muted small">Tap a station, a landmark or any point on the map, then choose <b>Set as From</b> or <b>Set as To</b>.</p>
+    </div>
 
     <form id="tripForm" class="card" novalidate>
       <div class="field" data-field="from">
@@ -38,6 +45,7 @@
         </div>
         <ul id="listFrom" class="suggest" role="listbox" aria-label="Suggestions for From" hidden></ul>
         <div class="tools">
+          <button type="button" class="tool" id="btnLocate"><span aria-hidden="true">📍</span> My location</button>
           <button type="button" class="tool" data-map="from"><span aria-hidden="true">🗺️</span> Map</button>
           <button type="button" class="tool" data-voice="from"><span aria-hidden="true">🎤</span> Speak</button>
           <button type="button" class="tool" data-saveplace="from"><span aria-hidden="true">☆</span> Save place</button>
@@ -121,7 +129,8 @@
       <li>Do the same for <b>To</b>.</li>
       <li>Choose what matters most: Fastest, Cheapest or Fewest changes.</li>
       <li>Press <b>Find routes</b>. Open an option to see each step.</li></ol></details>
-    <details><summary>Use the map</summary><p>Press <b>Map</b>, tap the place on the map, then press <b>Use this point</b>. The planner walks you to the nearest stations.</p></details>
+    <details><summary>Use the map</summary><p>On the Plan screen, tap a station, a landmark or any point on the big map, then choose <b>Set as From</b> or <b>Set as To</b>. You can also press <b>Map</b> under a field for a larger map. Grey station circles are open; red ones are closed by an alert. <b>My location</b> uses your phone's GPS for the start point (your browser asks first; the location is not stored).</p></details>
+    <details><summary>Search for an address</summary><p>Type at least 3 letters. Stations and landmarks appear first. Street addresses from OpenStreetMap (free) appear below them after a moment.</p></details>
     <details><summary>Speak a place (Urdu or English)</summary><p>Press <b>Speak</b>, choose اردو or English, then say the place name. Check the result and press <b>Yes, use it</b>. Voice needs Chrome or Edge and internet. Your browser may send the audio to its speech service.</p></details>
     <details><summary>Saved places and offline cards</summary><p>Press <b>Save place</b> under a field to keep it as a one-tap chip. On a route, press <b>Save offline card</b>. Open it later from <b>Saved</b>, even without internet. Deleted items can be undone for 5 seconds.</p></details>
     <details><summary>Service alerts and rerouting</summary><p>Active alerts show at the top of the Plan screen. When a station or line is closed, routes avoid it and say “Rerouted”.</p></details>
@@ -131,7 +140,7 @@
       <li><b>Estimates:</b> station positions on the map, travel speeds and waiting times. Times shown are average waiting time (half the time between vehicles) plus riding and walking time.</li>
       <li><b>Made up:</b> Feeder F1 and F2 are sample routes, added to show transfers.</li>
       <li>Service alerts are samples. There is no live data. Check official sources before you travel.</li></ul></details>
-    <details><summary>Privacy</summary><p>No account and no tracking. Saved places, cards and settings stay in this browser only. Clearing browser data removes them.</p></details>
+    <details><summary>Privacy</summary><p>No account and no tracking. Saved places, cards and settings stay in this browser only. Clearing browser data removes them. Address search sends only the typed text to OpenStreetMap. "My location" is used once and is not stored or sent anywhere except as the start point of your route request.</p></details>
   </section>
 </main>
 

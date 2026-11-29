@@ -1,0 +1,145 @@
+/* Lahore Trip Planner: backend API (Node.js + Express).
+   - Serves the website (static files).
+   - REST API for routing, place search, address lookup, nearest stop and service alerts.
+   - Data store: js/data.js (network data, shared with the frontend) + server/db.json (alert state).
+   No AI, no paid APIs, no login. The only external call is the free OpenStreetMap
+   Nominatim geocoder, used for address search (cached and limited to 1 request/second). */
+const path = require("path");
+const fs = require("fs");
+const vm = require("vm");
+const https = require("https");
+const express = require("express");
+
+const ROOT = path.join(__dirname, "..");
+const PORT = process.env.PORT || 3000;
+const DB_FILE = process.env.TP_DB || path.join(__dirname, "db.json");
+const LAHORE = { minLat: 31.30, maxLat: 31.75, minLng: 74.10, maxLng: 74.60 };
+
+/* ---------- load shared data + router (same files the browser uses) ---------- */
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/data.js"), "utf8"), sandbox);
+const DATA = sandbox.window.TP_DATA;
+const R = require(path.join(ROOT, "js/router.js"));
+
+/* ---------- tiny JSON "database" for alert state ---------- */
+function loadDb() {
+  try { return JSON.parse(fs.readFileSync(DB_FILE, "utf8")); }
+  catch (e) { return { activeAlerts: DATA.alerts.filter((a) => a.activeByDefault).map((a) => a.id), updatedAt: null }; }
+}
+let db = loadDb();
+function saveDb() { db.updatedAt = new Date().toISOString(); fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); }
+
+/* ---------- helpers ---------- */
+const inLahore = (p) => p.lat >= LAHORE.minLat && p.lat <= LAHORE.maxLat && p.lng >= LAHORE.minLng && p.lng <= LAHORE.maxLng;
+function readPoint(q, prefix) {
+  const lat = parseFloat(q[prefix + "Lat"]), lng = parseFloat(q[prefix + "Lng"]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return { error: `${prefix}Lat and ${prefix}Lng must be numbers` };
+  const p = { lat, lng, label: String(q[prefix + "Label"] || (prefix === "from" ? "Start" : "Destination")).slice(0, 120) };
+  if (!inLahore(p)) return { error: `${prefix === "from" ? "Start" : "Destination"} is outside Lahore` };
+  return { point: p };
+}
+const norm = (t) => String(t || "").toLowerCase().replace(/[-_.,()]/g, " ").replace(/\s+/g, " ").trim();
+const lineNamesAt = (sid) => DATA.lines.filter((l) => l.stops.includes(sid)).map((l) => l.short);
+const PLACES = DATA.landmarks.map((l) => ({ id: l.id, label: l.name, ur: l.ur, lat: l.lat, lng: l.lng, kind: "Landmark", keys: [l.name, l.ur].concat(l.aliases || []) }))
+  .concat(Object.entries(DATA.stops).map(([id, s]) => ({ id, label: s.name + " station", ur: s.ur, lat: s.lat, lng: s.lng, kind: lineNamesAt(id).join(", "), keys: [s.name, s.name + " station", s.ur] })));
+function searchPlaces(q) {
+  q = norm(q); if (!q) return [];
+  const out = [];
+  PLACES.forEach((p) => {
+    let best = 0;
+    p.keys.forEach((k) => { const n = norm(k); if (n.startsWith(q)) best = Math.max(best, 3); else if (n.split(" ").some((w) => w.startsWith(q))) best = Math.max(best, 2); else if (n.includes(q)) best = Math.max(best, 1); });
+    if (best) out.push([best, p]);
+  });
+  return out.sort((a, b) => b[0] - a[0] || a[1].label.localeCompare(b[1].label)).slice(0, 7).map(([, p]) => { const { keys, ...rest } = p; return rest; });
+}
+
+/* ---------- Nominatim (OpenStreetMap) address search: cached + rate limited ---------- */
+const geoCache = new Map();
+let lastGeo = 0;
+function nominatim(q) {
+  return new Promise((resolve, reject) => {
+    const params = new URLSearchParams({ q: q + ", Lahore", format: "jsonv2", limit: "5", countrycodes: "pk", bounded: "1",
+      viewbox: `${LAHORE.minLng},${LAHORE.maxLat},${LAHORE.maxLng},${LAHORE.minLat}` });
+    const req = https.get("https://nominatim.openstreetmap.org/search?" + params, { headers: { "User-Agent": "LahoreTripPlanner-StudentPrototype/1.0", "Accept-Language": "en" }, timeout: 8000 }, (res) => {
+      let body = ""; res.on("data", (c) => (body += c));
+      res.on("end", () => { try { resolve(JSON.parse(body)); } catch (e) { reject(new Error("Bad response from address service")); } });
+    });
+    req.on("timeout", () => req.destroy(new Error("Address service timed out")));
+    req.on("error", reject);
+  });
+}
+
+/* ---------- app ---------- */
+const app = express();
+app.use(express.json({ limit: "10kb" }));
+app.disable("x-powered-by");
+
+app.get("/api/health", (req, res) => res.json({ ok: true, service: "lahore-trip-planner", stops: Object.keys(DATA.stops).length, lines: DATA.lines.length, time: new Date().toISOString() }));
+
+app.get("/api/network", (req, res) => res.json({ dataNote: DATA.dataNote, lines: DATA.lines, stops: DATA.stops, landmarks: DATA.landmarks }));
+
+app.get("/api/search", (req, res) => {
+  const q = String(req.query.q || "").slice(0, 80);
+  if (!q.trim()) return res.status(400).json({ error: "Query q is required" });
+  res.json({ results: searchPlaces(q) });
+});
+
+app.get("/api/geocode", async (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 80);
+  if (q.length < 3) return res.status(400).json({ error: "Type at least 3 characters" });
+  const key = norm(q);
+  if (geoCache.has(key)) return res.json({ results: geoCache.get(key), cached: true });
+  const wait = Math.max(0, lastGeo + 1100 - Date.now()); // Nominatim policy: max 1 request per second
+  lastGeo = Date.now() + wait;
+  await new Promise((r) => setTimeout(r, wait));
+  try {
+    const raw = await nominatim(q);
+    const results = raw.map((r) => ({ label: r.name || r.display_name.split(",")[0], address: r.display_name, lat: +r.lat, lng: +r.lon, kind: "Address (OpenStreetMap)" }))
+      .filter((p) => inLahore(p));
+    geoCache.set(key, results);
+    res.json({ results });
+  } catch (e) {
+    res.status(502).json({ error: "Address search is not available right now. Try a landmark or use the map.", detail: e.message });
+  }
+});
+
+app.get("/api/nearest", (req, res) => {
+  const lat = parseFloat(req.query.lat), lng = parseFloat(req.query.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return res.status(400).json({ error: "lat and lng must be numbers" });
+  const near = R.nearestPlace(DATA, { lat, lng });
+  res.json({ name: near.name, distanceM: Math.round(near.d), inLahore: inLahore({ lat, lng }) });
+});
+
+app.get("/api/route", (req, res) => {
+  const a = readPoint(req.query, "from"), b = readPoint(req.query, "to");
+  if (a.error || b.error) return res.status(400).json({ error: a.error || b.error });
+  const pref = ["fastest", "cheapest", "fewest"].includes(req.query.pref) ? req.query.pref : "fastest";
+  if (R.distM(a.point, b.point) < 50) return res.status(400).json({ error: "Start and destination are the same place" });
+  const t0 = process.hrtime.bigint();
+  const result = R.plan(DATA, a.point, b.point, pref, new Set(db.activeAlerts));
+  result.ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  result.source = "server";
+  res.json(result);
+});
+
+app.get("/api/alerts", (req, res) => res.json({ alerts: DATA.alerts.map((a) => ({ ...a, active: db.activeAlerts.includes(a.id) })), updatedAt: db.updatedAt }));
+
+app.patch("/api/alerts/:id", (req, res) => {
+  const a = DATA.alerts.find((x) => x.id === req.params.id);
+  if (!a) return res.status(404).json({ error: "Alert not found" });
+  if (typeof req.body.active !== "boolean") return res.status(400).json({ error: "Body must be { active: true | false }" });
+  db.activeAlerts = db.activeAlerts.filter((id) => id !== a.id);
+  if (req.body.active) db.activeAlerts.push(a.id);
+  saveDb();
+  res.json({ ...a, active: req.body.active });
+});
+
+app.use("/api", (req, res) => res.status(404).json({ error: "Unknown API endpoint" }));
+
+// static website (only the public files)
+["index.html", "sw.js"].forEach((f) => app.get("/" + (f === "index.html" ? "" : f), (req, res) => res.sendFile(path.join(ROOT, f))));
+app.get("/index.html", (req, res) => res.sendFile(path.join(ROOT, "index.html")));
+["css", "js", "vendor"].forEach((d) => app.use("/" + d, express.static(path.join(ROOT, d))));
+
+if (require.main === module) app.listen(PORT, () => console.log(`Lahore Trip Planner running at http://localhost:${PORT}  (API at /api)`));
+module.exports = app;

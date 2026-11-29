@@ -2,13 +2,34 @@
 
 A simple multimodal public transport trip planner for Lahore. It is plain HTML, CSS and JavaScript, with no AI, no MCPs, no paid APIs, no login and no server database.
 
-## How to run (pick one)
+## How to run
 
-**Option 1: double-click.** Open `index.html` in Chrome or Edge. Everything works except offline caching (the service worker needs Option 2).
+**Full version with the backend (recommended for the demo)**
+1. Install Node.js 18 or newer (free, https://nodejs.org).
+2. In this folder run:
+   ```
+   npm install
+   npm start
+   ```
+3. Open http://localhost:3000. The top strip says "✓ Connected to server".
+4. Run the API tests with `npm test` (17 tests).
 
-**Option 2: local server (recommended for the demo).** In this folder run one of:
-- `python -m http.server 8000`, then open http://localhost:8000
-- or in VS Code, install the free "Live Server" extension and click "Go Live"
+**Without the backend.** Open `index.html` directly, or host the folder on GitHub Pages. The app notices there is no server and calculates routes in the browser with the same routing code (the strip says "Running in browser").
+
+## Backend API (Node.js + Express)
+
+| Method | Endpoint | What it does |
+|---|---|---|
+| GET | `/api/health` | Server status |
+| GET | `/api/network` | All lines, stations, landmarks |
+| GET | `/api/search?q=badshahi` | Search stations and landmarks (English or Urdu) |
+| GET | `/api/geocode?q=johar town` | Street address search via OpenStreetMap Nominatim (free; cached; max 1 request/second) |
+| GET | `/api/nearest?lat=..&lng=..` | Nearest station or landmark to a point |
+| GET | `/api/route?fromLat=..&fromLng=..&toLat=..&toLng=..&pref=fastest\|cheapest\|fewest` | Multimodal route options (graph + Dijkstra) |
+| GET | `/api/alerts` | Service alerts and whether they are active |
+| PATCH | `/api/alerts/:id` with `{"active": true}` | Switch a sample alert on or off (stored in `server/db.json`) |
+
+Errors return a clear message with status 400 (bad input, same place, outside Lahore) or 404.
 
 ## What is inside
 
@@ -20,11 +41,17 @@ A simple multimodal public transport trip planner for Lahore. It is plain HTML, 
 | `js/router.js` | Routing "backend": graph + Dijkstra, multimodal with walking and transfers |
 | `js/app.js` | Screens, input (type / map / voice / saved), results, cards, alerts |
 | `sw.js` | Service worker: app and route cards open offline |
+| `server/server.js` | Backend API (Express). Uses the same `js/data.js` and `js/router.js` as the browser |
+| `server/test.js` | Automated API tests (`npm test`) |
+| `server/db.json` | Created on first change: stores which alerts are active |
 | `vendor/leaflet/` | Leaflet map library (free, open source, stored locally) |
 
-## External things used (free)
-- OpenStreetMap map tiles (only for the map picture; needs internet)
-- Browser speech recognition (only for the Speak button; Chrome/Edge, needs internet; the browser may send audio to its speech service)
+## External services and browser features used (all free, no API keys)
+- OpenStreetMap map tiles: the map pictures (needs internet)
+- OpenStreetMap Nominatim: street address search (needs internet; usage policy: light use, max 1 request per second)
+- Browser Geolocation: the "My location" button (browser asks permission; not stored)
+- Browser speech recognition: the Speak button (Chrome/Edge, needs internet; the browser may send audio to its speech service)
+- No Google Maps API: it needs a billing account, and the brief asks us to build the routing ourselves
 
 ## Data honesty
 Station names and order (Orange Line 26, Metro Bus 27) and fares come from public sources (see the top of `js/data.js`). Station positions, speeds and waiting times are **estimates**. Feeder F1 and F2 are **made up**. Alerts are samples. To use real data, edit `js/data.js` only.

@@ -144,3 +144,21 @@ html.hc .toast button{color:#000;border-color:#000}
 @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
 @media (max-width:420px){.seg label{font-size:.82rem}.summary{grid-template-columns:repeat(2,1fr)}}
 @media print{.topbar,.bottomnav,.back,.actions,.sample-strip a{display:none}body{padding:0}}
+
+.mapcard{padding:.7rem;margin-bottom:.9rem}
+.maphead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem .8rem;margin-bottom:.4rem}
+.maphead h3{margin:0}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.2rem .7rem;font-size:.8rem}
+.legend li{display:flex;align-items:center;gap:.3rem}
+.legend i{display:inline-block;width:18px;height:5px;border-radius:3px}
+.legend .lm{width:10px;height:10px;border-radius:2px;background:#0E7490}
+#homeMap{height:clamp(240px,42vh,380px);border-radius:10px;border:1px solid var(--line)}
+.small{font-size:.85rem;margin:.4rem 0 0}
+.pop b{display:block;font-size:1rem}.pop .ur{display:block;margin:0}
+.pop .btns{display:flex;gap:.4rem;margin-top:.5rem}
+.pop button{min-height:40px;padding:.3rem .6rem;border-radius:8px;border:2px solid #0B5D4B;background:#fff;color:#0B5D4B;font-weight:700;cursor:pointer}
+.pop button.go{background:#0B5D4B;color:#fff}
+.pop .closed{color:#B00020;font-weight:700}
+.suggest .group{cursor:default;font-size:.8rem;font-weight:700;color:var(--muted);background:var(--bg);min-height:0;padding:.3rem .75rem}
+.pin-label{background:#0B5D4B;color:#fff;border:0;font-weight:800;padding:2px 6px;border-radius:6px}
+.pin-label.to{background:#146C2E}

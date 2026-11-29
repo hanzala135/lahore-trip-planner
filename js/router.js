@@ -182,6 +182,6 @@
     return best;
   };
 
-  window.TP_ROUTER = R;
+  if (typeof window !== "undefined") window.TP_ROUTER = R;
   if (typeof module !== "undefined") module.exports = R;
 })();

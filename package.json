@@ -1,0 +1,15 @@
+{
+  "name": "lahore-trip-planner",
+  "version": "1.0.0",
+  "description": "Student HCI prototype: multimodal public transport trip planner for Lahore",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node server/test.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "license": "MIT"
+}

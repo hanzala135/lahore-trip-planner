@@ -12,6 +12,23 @@
   const fmtMin = (m) => { m = Math.max(1, Math.round(m)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min"; };
   const fmtDist = (m) => (m < 1000 ? Math.round(m / 10) * 10 + " m" : (m / 1000).toFixed(1) + " km");
   const PREF_LABEL = { fastest: "Fastest", cheapest: "Cheapest", fewest: "Fewest changes" };
+  const inLahore = (p) => p.lat >= 31.30 && p.lat <= 31.75 && p.lng >= 74.10 && p.lng <= 74.60;
+
+  /* ---------- backend API (Node.js server). If it is not running, the app routes in the browser. ---------- */
+  const API = { on: false };
+  async function apiGet(path, opts) {
+    const r = await fetch(path, opts); let j = {};
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(j.error || "Server error " + r.status);
+    return j;
+  }
+  async function detectApi() {
+    if (!location.protocol.startsWith("http")) return;
+    try {
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), 1500);
+      const j = await apiGet("api/health", { signal: c.signal }); clearTimeout(t); API.on = j.ok === true;
+    } catch (e) { API.on = false; }
+  }
 
   /* ---------- state ---------- */
   const S = {
@@ -119,26 +136,56 @@
     f.clear.hidden = !place && !f.input.value;
     clearErr(field); closeList(field);
     if (place && announce) toast((field === "from" ? "From: " : "To: ") + place.label);
+    updateHomePins();
   }
   function clearErr(field) { F[field].err.textContent = ""; F[field].input.removeAttribute("aria-invalid"); }
   function setErr(field, msg) { F[field].err.textContent = msg; F[field].input.setAttribute("aria-invalid", "true"); }
   function closeList(field) { const f = F[field]; f.list.hidden = true; f.input.setAttribute("aria-expanded", "false"); f.input.removeAttribute("aria-activedescendant"); }
 
+  /* geocoding: backend proxy when the server is running, otherwise OpenStreetMap Nominatim directly */
+  const geoCache = new Map();
+  async function geocode(q) {
+    const key = norm(q); if (geoCache.has(key)) return geoCache.get(key);
+    let res = [];
+    if (API.on) res = (await apiGet("api/geocode?q=" + encodeURIComponent(q))).results;
+    else {
+      const u = "https://nominatim.openstreetmap.org/search?" + new URLSearchParams({ q: q + ", Lahore", format: "jsonv2", limit: "5", countrycodes: "pk", bounded: "1", viewbox: "74.10,31.75,74.60,31.30" });
+      const r = await fetch(u, { headers: { "Accept-Language": "en" } });
+      res = (await r.json()).map((x) => ({ label: x.name || x.display_name.split(",")[0], address: x.display_name, lat: +x.lat, lng: +x.lon, kind: "Address (OpenStreetMap)" }));
+    }
+    res = res.filter((p) => inLahore(p)).map((p) => ({ label: p.label, ur: "", lat: p.lat, lng: p.lng, kind: "Address", address: p.address }));
+    geoCache.set(key, res); return res;
+  }
+
   Object.keys(F).forEach((field) => {
-    const f = F[field]; let items = [], active = -1;
+    const f = F[field]; let items = [], active = -1, geoTimer = null, geoState = "idle";
+    const draw = (q) => {
+      const local = items.filter((p) => p.kind !== "Address"), addr = items.filter((p) => p.kind === "Address");
+      let html = "", i = 0;
+      const row = (p) => `<li role="option" id="${field}-opt-${i}" aria-selected="false" data-i="${i++}"><span>${esc(p.label)} <span lang="ur" dir="rtl" class="ur">${esc(p.ur || "")}</span>${p.address ? `<br><span class="kind">${esc(p.address.split(",").slice(1, 3).join(","))}</span>` : ""}</span><span class="kind">${esc(p.kind)}</span></li>`;
+      html += local.map(row).join("");
+      if (addr.length) html += `<li class="group" role="presentation">Addresses (OpenStreetMap)</li>` + addr.map(row).join("");
+      if (geoState === "loading") html += `<li class="group" role="presentation">Searching addresses…</li>`;
+      if (!items.length && geoState !== "loading") html = `<li class="nomatch" role="option" aria-disabled="true">No place found for “${esc(q)}”. Try another name, or use the map.</li>`;
+      f.list.innerHTML = html; f.list.hidden = false; f.input.setAttribute("aria-expanded", "true"); active = -1;
+    };
     const render = () => {
-      const q = f.input.value; items = search(q); active = -1;
-      if (!q.trim()) return closeList(field);
-      f.list.innerHTML = items.length
-        ? items.map((p, i) => `<li role="option" id="${field}-opt-${i}" aria-selected="false" data-i="${i}"><span>${esc(p.label)} <span lang="ur" dir="rtl" class="ur">${esc(p.ur || "")}</span></span><span class="kind">${esc(p.kind)}</span></li>`).join("")
-        : `<li class="nomatch" role="option" aria-disabled="true">No place found for “${esc(q)}”. Try another name, or use Map or Speak.</li>`;
-      f.list.hidden = false; f.input.setAttribute("aria-expanded", "true");
+      const q = f.input.value; clearTimeout(geoTimer);
+      if (!q.trim()) { items = []; return closeList(field); }
+      items = search(q); geoState = q.trim().length >= 3 && items.length < 4 ? "loading" : "idle"; draw(q);
+      if (geoState === "loading") geoTimer = setTimeout(async () => {
+        let extra = [];
+        try { extra = await geocode(q.trim()); } catch (e) { extra = []; }
+        if (f.input.value !== q) return;
+        geoState = "done"; items = items.concat(extra.filter((x) => !items.some((y) => R.distM(x, y) < 80)));
+        draw(q);
+      }, 600);
     };
     const highlight = (i) => {
-      $$("li", f.list).forEach((li, j) => li.setAttribute("aria-selected", String(j === i)));
+      $$("li[data-i]", f.list).forEach((li, j) => li.setAttribute("aria-selected", String(j === i)));
       active = i; if (i >= 0) { f.input.setAttribute("aria-activedescendant", `${field}-opt-${i}`); $(`#${field}-opt-${i}`).scrollIntoView({ block: "nearest" }); }
     };
-    f.input.addEventListener("input", () => { S.sel[field] = null; f.clear.hidden = !f.input.value; clearErr(field); render(); });
+    f.input.addEventListener("input", () => { S.sel[field] = null; f.clear.hidden = !f.input.value; clearErr(field); render(); updateHomePins(); });
     f.input.addEventListener("focus", () => (S.lastField = field));
     f.input.addEventListener("keydown", (e) => {
       if (f.list.hidden || !items.length) { if (e.key === "Escape") closeList(field); return; }
@@ -151,6 +198,23 @@
     f.input.addEventListener("blur", () => setTimeout(() => closeList(field), 150));
     f.clear.onclick = () => { setPlace(field, null); f.input.focus(); };
   });
+
+  /* ---------- "My location" (browser geolocation, free, asks permission) ---------- */
+  $("#btnLocate").onclick = () => {
+    if (!navigator.geolocation) return setErr("from", "Your browser cannot share location. Type a place or tap the map.");
+    const btn = $("#btnLocate"); btn.disabled = true; btn.lastChild.textContent = " Finding you…";
+    navigator.geolocation.getCurrentPosition((pos) => {
+      btn.disabled = false; btn.lastChild.textContent = " My location";
+      const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (!inLahore(p)) return setErr("from", "You seem to be outside Lahore, so we cannot plan from here. Type a place or tap the map.");
+      const n = R.nearestPlace(D, p);
+      setPlace("from", { label: "My location (near " + n.name + ")", lat: p.lat, lng: p.lng, kind: "My location" }, true);
+      if (homeMap) homeMap.setView([p.lat, p.lng], 14);
+    }, (err) => {
+      btn.disabled = false; btn.lastChild.textContent = " My location";
+      setErr("from", err.code === 1 ? "Location permission was blocked. Allow it in your browser, or type a place / tap the map." : "Could not get your location (timed out). Type a place or tap the map.");
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  };
 
   $("#btnSwap").onclick = () => {
     const a = S.sel.from, b = S.sel.to, ta = F.from.input.value, tb = F.to.input.value;
@@ -206,9 +270,14 @@
   function renderAlerts() {
     $("#alertsList").innerHTML = D.alerts.map((a) => `<li><div><strong>${S.activeAlerts.has(a.id) ? "⚠ " : ""}${esc(a.title)}</strong><br><span class="muted">${esc(a.text)}</span></div>
       <label class="switch"><input type="checkbox" data-aid="${a.id}" ${S.activeAlerts.has(a.id) ? "checked" : ""}> Active (demo)</label></li>`).join("");
-    $$("#alertsList input").forEach((cb) => (cb.onchange = () => {
-      cb.checked ? S.activeAlerts.add(cb.dataset.aid) : S.activeAlerts.delete(cb.dataset.aid);
-      store.set("alerts", Array.from(S.activeAlerts)); renderAlertBanner(); renderAlerts();
+    $$("#alertsList input").forEach((cb) => (cb.onchange = async () => {
+      const id = cb.dataset.aid, on = cb.checked;
+      if (API.on) {
+        try { await apiGet("api/alerts/" + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: on }) }); }
+        catch (e) { cb.checked = !on; return toast("Could not update the alert on the server: " + e.message); }
+      }
+      on ? S.activeAlerts.add(id) : S.activeAlerts.delete(id);
+      store.set("alerts", Array.from(S.activeAlerts)); renderAlertBanner(); renderAlerts(); drawNetwork();
       if (S.plan) S.plan = null; // force fresh search
       toast(cb.checked ? "Sample alert switched on" : "Sample alert switched off");
     }));
@@ -243,10 +312,18 @@
     $("#resultsList").innerHTML = `<div class="spinner" aria-hidden="true"></div><p class="muted" style="text-align:center">Finding routes…</p>`;
     $("#resultsLive").textContent = "Finding routes";
     $("#tripSummary").textContent = S.sel.from.label + " → " + S.sel.to.label;
-    setTimeout(() => {
-      const t0 = performance.now();
-      const result = R.plan(D, S.sel.from, S.sel.to, pref, S.activeAlerts);
-      result.ms = Math.round(performance.now() - t0);
+    const local = () => { const t0 = performance.now(); const r = R.plan(D, S.sel.from, S.sel.to, pref, S.activeAlerts); r.ms = Math.round(performance.now() - t0); r.source = "browser"; return r; };
+    setTimeout(async () => {
+      let result;
+      if (API.on) {
+        const q = new URLSearchParams({ fromLat: S.sel.from.lat, fromLng: S.sel.from.lng, fromLabel: S.sel.from.label, toLat: S.sel.to.lat, toLng: S.sel.to.lng, toLabel: S.sel.to.label, pref });
+        try { result = await apiGet("api/route?" + q); result.ms = Math.round(result.ms * 10) / 10; }
+        catch (e) {
+          if (/outside Lahore|same place/i.test(e.message)) { go("plan"); setErr("to", e.message + ". Choose another place."); return F.to.input.focus(); }
+          result = local(); toast("Server not reachable. Route calculated in the browser instead.");
+        }
+      } else result = local();
+      if (!S.plan) return;
       S.plan.result = result;
       renderResults();
     }, 300); // short pause so the "Searching" state is visible (STN feedback)
@@ -276,7 +353,7 @@
         <div class="facts"><span>💰 <b>Rs ${o.totals.fare}</b></span><span>🚶 <b>${fmtDist(o.totals.walk)}</b> walk</span><span>🔁 <b>${o.totals.transfers}</b> ${o.totals.transfers === 1 ? "change" : "changes"}</span></div>
         <div class="chain">${chainHTML(o)}</div></button>`;
     }).join("");
-    html += `<p class="muted">Fares from public sources; times are <strong>estimates</strong>. Route calculated in ${P.result.ms} ms.</p>`;
+    html += `<p class="muted">Fares from public sources; times are <strong>estimates</strong>. Route calculated ${P.result.source === "server" ? "by the server" : "in your browser"} in ${P.result.ms} ms.</p>`;
     $("#resultsList").innerHTML = html;
     $("#resultsLive").textContent = opts.length + (opts.length === 1 ? " route found" : " routes found") + ", sorted by " + PREF_LABEL[P.pref] + ".";
     $$("#resultsList .option").forEach((b) => (b.onclick = () => { S.detail = { option: opts[+b.dataset.i], from: P.from, to: P.to }; go("detail"); }));
@@ -466,7 +543,72 @@
   window.addEventListener("online", updOnline); window.addEventListener("offline", () => { updOnline(); toast("You are offline. Saved route cards still work."); });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+  /* ---------- home map: whole network, tap to set From / To ---------- */
+  let homeMap = null, netLayer = null, pinLayer = null;
+  function popupFor(title, sub, ur, pt, closed) {
+    const el = document.createElement("div"); el.className = "pop";
+    el.innerHTML = `<b>${esc(title)}</b>${ur ? `<span class="ur" lang="ur" dir="rtl">${esc(ur)}</span>` : ""}${sub ? `<span class="muted">${esc(sub)}</span>` : ""}${closed ? `<div class="closed">⚠ Closed by alert</div>` : ""}
+      <div class="btns"><button type="button" class="go" data-set="from">Set as From</button><button type="button" data-set="to">Set as To</button></div>`;
+    $$("button", el).forEach((b) => (b.onclick = () => {
+      setPlace(b.dataset.set, { label: pt.label, lat: pt.lat, lng: pt.lng, kind: pt.kind, ur }, true);
+      homeMap.closePopup();
+      if (S.sel.from && S.sel.to) $("#tripForm .primary").focus();
+    }));
+    return el;
+  }
+  function drawNetwork() {
+    if (!homeMap) return;
+    if (netLayer) netLayer.remove();
+    netLayer = L.layerGroup().addTo(homeMap);
+    const closedStops = new Set(), closedLines = new Set();
+    activeAlertList().forEach((a) => (a.type === "stop" ? closedStops : closedLines).add(a.target));
+    D.lines.forEach((l) => L.polyline(l.stops.map((s) => [D.stops[s].lat, D.stops[s].lng]), { color: l.color, weight: 5, opacity: closedLines.has(l.id) ? 0.3 : 0.9, dashArray: closedLines.has(l.id) ? "6 8" : null }).addTo(netLayer).bindTooltip(l.name + (closedLines.has(l.id) ? " (suspended)" : "")));
+    Object.entries(D.stops).forEach(([id, s]) => {
+      const closed = closedStops.has(id);
+      L.circleMarker([s.lat, s.lng], { radius: 6, color: closed ? "#B00020" : "#111", fillColor: closed ? "#FECACA" : "#fff", fillOpacity: 1, weight: closed ? 3 : 2 })
+        .addTo(netLayer).bindTooltip(s.name + (closed ? " (closed)" : ""))
+        .bindPopup(() => popupFor(s.name + " station", lineNamesAt(id).join(", "), s.ur, { label: s.name + " station", lat: s.lat, lng: s.lng, kind: "Station" }, closed));
+    });
+    D.landmarks.forEach((l) => L.circleMarker([l.lat, l.lng], { radius: 6, color: "#0E7490", fillColor: "#67E8F9", fillOpacity: 1, weight: 2 })
+      .addTo(netLayer).bindTooltip(l.name).bindPopup(() => popupFor(l.name, "Landmark", l.ur, { label: l.name, lat: l.lat, lng: l.lng, kind: "Landmark" })));
+  }
+  function updateHomePins() {
+    if (!homeMap) return;
+    if (pinLayer) pinLayer.remove();
+    pinLayer = L.layerGroup().addTo(homeMap);
+    [["from", "From"], ["to", "To"]].forEach(([f, t]) => {
+      const p = S.sel[f]; if (!p) return;
+      L.marker([p.lat, p.lng], { title: t + ": " + p.label, alt: t }).addTo(pinLayer).bindTooltip(t, { permanent: true, direction: "top", offset: [-15, -12], className: "pin-label" + (f === "to" ? " to" : "") });
+    });
+    const pts = ["from", "to"].filter((f) => S.sel[f]).map((f) => [S.sel[f].lat, S.sel[f].lng]);
+    if (pts.length === 2) homeMap.fitBounds(pts, { padding: [40, 40], maxZoom: 14 });
+  }
+  function initHomeMap() {
+    $("#legend").innerHTML = D.lines.map((l) => `<li><i style="background:${l.color}"></i>${esc(l.short)}</li>`).join("") + `<li><i class="lm"></i>Landmark</li>`;
+    if (!window.L) { $("#homeMap").outerHTML = `<p class="muted">The map could not load. You can still type places below.</p>`; return; }
+    homeMap = L.map("homeMap", { scrollWheelZoom: false, tap: true }).setView([31.53, 74.33], 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(homeMap);
+    drawNetwork();
+    homeMap.on("click", (e) => {
+      const pt = { lat: e.latlng.lat, lng: e.latlng.lng };
+      if (!inLahore(pt)) return L.popup().setLatLng(e.latlng).setContent("This point is outside Lahore.").openOn(homeMap);
+      const n = R.nearestPlace(D, pt);
+      L.popup().setLatLng(e.latlng).setContent(popupFor("Point on map", "Near " + n.name + " (" + fmtDist(n.d) + ")", "", { label: "Map point near " + n.name, lat: pt.lat, lng: pt.lng, kind: "Map point" })).openOn(homeMap);
+    });
+  }
+  window.addEventListener("hashchange", () => { if ((location.hash || "#plan") === "#plan" && homeMap) setTimeout(() => homeMap.invalidateSize(), 50); });
+
   /* ---------- start ---------- */
   $("#dataNote").textContent = D.dataNote;
-  applySettings(); updOnline(); renderPlanExtras(); route();
+  applySettings(); updOnline(); initHomeMap(); renderPlanExtras(); route();
+  detectApi().then(async () => {
+    $("#apiStatus").textContent = API.on ? "✓ Connected to server" : "Running in browser (no server)";
+    if (API.on) {
+      try {
+        const j = await apiGet("api/alerts");
+        S.activeAlerts = new Set(j.alerts.filter((a) => a.active).map((a) => a.id));
+        renderAlertBanner(); drawNetwork(); if (location.hash === "#alerts") renderAlerts();
+      } catch (e) {}
+    }
+  });
 })();
