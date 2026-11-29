@@ -175,8 +175,11 @@ test("Voice: dialog opens with language choice or unsupported message", async ({
 });
 
 test("Accessibility: text size and high contrast toggles", async ({ page }) => {
+  await page.click("#btnA11y");
+  await expect(page.locator("#a11yMenu")).toBeVisible();
   await page.click("#btnText");
   await expect(page.locator("html")).toHaveClass(/t2/);
+  await expect(page.locator("#textSizeVal")).toHaveText("Large");
   await page.click("#btnContrast");
   await expect(page.locator("html")).toHaveClass(/hc/);
   await expect(page.locator("#btnContrast")).toHaveAttribute("aria-pressed", "true");
@@ -184,7 +187,9 @@ test("Accessibility: text size and high contrast toggles", async ({ page }) => {
 
 test("Accessibility: skip link and labelled inputs", async ({ page }) => {
   await page.keyboard.press("Tab");
-  await expect(page.locator(".skip")).toBeFocused();
+  await expect(page.locator("a.skip")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#skipVoice")).toBeFocused();
   await expect(page.getByLabel(/^From/)).toBeVisible();
   await expect(page.getByLabel(/^To/)).toBeVisible();
 });
@@ -228,9 +233,13 @@ test("Paste: a location outside Lahore gives a clear reason", async ({ page }) =
 });
 
 test("Theme: cycles System, Light, Dark", async ({ page }) => {
-  await page.click("#btnTheme"); await expect(page.locator("html")).toHaveAttribute("data-themepref", "light");
-  await page.click("#btnTheme"); await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.click("#btnTheme"); await expect(page.locator("html")).toHaveAttribute("data-themepref", "system");
+  // one button, two states: Light and Dark (no separate "System" step)
+  const start = await page.locator("html").getAttribute("data-theme");
+  const other = start === "dark" ? "light" : "dark";
+  await page.click("#btnTheme"); await expect(page.locator("html")).toHaveAttribute("data-theme", other);
+  await expect(page.locator("#btnTheme")).toHaveAttribute("aria-pressed", String(other === "dark"));
+  await page.click("#btnTheme"); await expect(page.locator("html")).toHaveAttribute("data-theme", start);
+  await expect(page.locator(".top-actions button.ghost-btn")).toHaveCount(3); // Voice, Theme, Accessibility
 });
 
 test("Results drawer: select a route, collapse, open journey, back and close", async ({ page }) => {
@@ -291,6 +300,38 @@ test.describe("Desktop", () => {
     const d = await page.locator("#view-detail").boundingBox();
     expect(d.width).toBeLessThan(480); // a floating drawer, not a split layout
   });
+});
+
+test("Voice assistant: a typed trip gets a spoken-style route reply and commands work", async ({ page }) => {
+  await page.keyboard.press("Alt+v");
+  await expect(page.locator("#dlgAssist")).toBeVisible();
+  await expect(page.locator("#assistSay")).toContainText("Where do you want to go");
+  await page.fill("#assistInput", "from Liberty to Badshahi Mosque");
+  await page.click("#assistForm button[type=submit]");
+  await expect(page.locator("#assistSay")).toContainText("Route 1 of", { timeout: 15000 });
+  await expect(page.locator("#assistSay")).toContainText("Step 1");
+  await expect(page.locator("#assistSay")).toContainText("You arrive at Badshahi Mosque");
+  await expect(page.locator("#assistCmds")).toBeVisible();
+  await page.click("[data-cmd=save]");
+  await expect(page.locator("#assistSay")).toContainText("Saved");
+  await page.fill("#assistInput", "stop"); await page.click("#assistForm button[type=submit]");
+  await expect(page.locator("#dlgAssist")).toBeHidden();
+});
+
+test("Voice assistant: destination only, then asks for the start", async ({ page }) => {
+  await page.click("#btnVoice");
+  await page.fill("#assistInput", "take me to Minar-e-Pakistan");
+  await page.click("#assistForm button[type=submit]");
+  await expect(page.locator("#assistSay")).toContainText("Where are you starting from");
+  await page.fill("#assistInput", "UET Lahore");
+  await page.click("#assistForm button[type=submit]");
+  await expect(page.locator("#assistSay")).toContainText("Route 1 of", { timeout: 15000 });
+});
+
+test("Journey details: read steps aloud button", async ({ page }) => {
+  await pick(page, "from", "liberty"); await pick(page, "to", "badshahi"); await find(page);
+  await page.locator(".option .opt-open").first().click();
+  await expect(page.locator("#btnReadAloud")).toBeVisible();
 });
 
 test("Offline: banner explains, and routes still work on the device", async ({ page, context }) => {

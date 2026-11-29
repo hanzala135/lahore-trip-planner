@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system · Lahore Trip Planner</title>
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // follow the same theme rule as the app (device setting unless the user chose one)
+  (function () { var t = null; try { t = JSON.parse(localStorage.getItem("tp_theme")); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t; })();
+</script>
+<style>
+  .ds{max-width:1200px;margin:0 auto;padding:2rem 1.5rem 4rem}
+  .ds h1{font-size:2rem;letter-spacing:-.03em;margin:0 0 .3rem}
+  .ds h2{font-size:1.2rem;margin:2.2rem 0 .8rem;padding-top:1rem;border-top:1px solid var(--line)}
+  .sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem}
+  .swatch{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+  .swatch i{display:block;height:64px}
+  .swatch div{padding:.5rem .6rem;font-size:.82rem}
+  .swatch b{display:block}
+  .row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+  .type p{margin:.3rem 0}
+  .demo{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+</style>
+</head>
+<body>
+<main class="ds">
+  <h1>Lahore Trip Planner: design system</h1>
+  <p class="fine">Colours, type and components used by the prototype. Generated from the live CSS, so it always matches the app. Light and dark themes share these tokens.</p>
+
+  <h2>Colour tokens</h2>
+  <div class="sw-grid">
+    <div class="swatch"><i style="background:var(--brand)"></i><div><b>Brand</b>--brand · buttons, active</div></div>
+    <div class="swatch"><i style="background:var(--brand-2)"></i><div><b>Brand 2</b>--brand-2 · links, focus of selection</div></div>
+    <div class="swatch"><i style="background:var(--brand-soft)"></i><div><b>Brand soft</b>--brand-soft · tags, hover</div></div>
+    <div class="swatch"><i style="background:var(--topbg)"></i><div><b>Top bar</b>--topbg</div></div>
+    <div class="swatch"><i style="background:var(--bg)"></i><div><b>Background</b>--bg</div></div>
+    <div class="swatch"><i style="background:var(--surface)"></i><div><b>Surface</b>--surface · cards, sheets</div></div>
+    <div class="swatch"><i style="background:var(--ink)"></i><div><b>Ink</b>--ink · main text</div></div>
+    <div class="swatch"><i style="background:var(--muted)"></i><div><b>Muted</b>--muted · secondary text</div></div>
+    <div class="swatch"><i style="background:var(--line)"></i><div><b>Line</b>--line · borders</div></div>
+    <div class="swatch"><i style="background:var(--warn-bg);border-bottom:6px solid var(--warn-line)"></i><div><b>Warning</b>--warn-bg / --warn-line · alerts</div></div>
+    <div class="swatch"><i style="background:var(--err)"></i><div><b>Error</b>--err</div></div>
+    <div class="swatch"><i style="background:var(--focus)"></i><div><b>Focus ring</b>--focus · 3px outline</div></div>
+  </div>
+  <h2>Transit line colours (always shown with the line name)</h2>
+  <div class="row">
+    <span class="pill" style="background:#C2410C">Orange Line</span>
+    <span class="pill" style="background:#B91C1C">Metro Bus</span>
+    <span class="pill" style="background:#1D4ED8">Feeder F1 (sample)</span>
+    <span class="pill" style="background:#047857">Feeder F2 (sample)</span>
+    <span class="pill walk">Walk 380 m</span>
+  </div>
+
+  <h2>Type scale (Inter / system UI; Urdu in Noto Nastaliq)</h2>
+  <div class="type demo">
+    <p style="font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1.1">Hero 48 / 800</p>
+    <p style="font-size:1.5rem;font-weight:700;letter-spacing:-.02em">Page title 24 / 700</p>
+    <p style="font-size:1.35rem;font-weight:700">Section 21.6 / 700</p>
+    <p style="font-size:1rem">Body 16 / 400. Line height 1.5. Minimum size for reading text.</p>
+    <p class="fine">Fine print 13.6 / 400 · muted</p>
+    <p lang="ur" dir="rtl" style="font-size:1.2rem">لاہور سفر پلانر · اورنج لائن</p>
+  </div>
+
+  <h2>Buttons and controls (minimum target 44 × 44 px)</h2>
+  <div class="row">
+    <button class="primary" style="width:auto">Find routes</button>
+    <button class="secondary">Share route</button>
+    <button class="navbtn">Back</button>
+    <button class="linkbtn">Use my location</button>
+    <button class="chip">Saved place</button>
+    <button class="fchip" aria-pressed="true" style="--lc:#C2410C"><i></i>Orange Line</button>
+    <button class="fchip" aria-pressed="false" style="--lc:#B91C1C"><i></i>Metro Bus</button>
+  </div>
+  <div class="row" style="margin-top:1rem">
+    <div class="seg" style="width:420px"><input type="radio" name="x" id="x1" checked><label for="x1">Fastest</label><input type="radio" name="x" id="x2"><label for="x2">Cheapest</label><input type="radio" name="x" id="x3"><label for="x3">Fewest changes</label></div>
+    <input type="text" placeholder="Destination: place or address" style="max-width:360px">
+  </div>
+
+  <h2>Cards and messages</h2>
+  <div class="cols">
+    <div class="option active"><div class="opt-select"><div class="row1"><span class="optno">Option 1</span><span class="dur">47 min</span><span class="arr">Arrive about 2:00 PM</span></div><div class="tags"><span class="tag">Fastest</span></div><div class="chain"><span class="pill" style="background:#1D4ED8">Feeder F1</span><span class="sep">›</span><span class="pill" style="background:#B91C1C">Metro Bus</span><span class="sep">›</span><span class="pill walk">Walk 380 m</span></div><div class="facts"><span><b>Rs 50</b> fare</span><span><b>380 m</b> walk</span><span><b>1</b> change</span></div></div><button class="opt-open">View journey</button></div>
+    <div>
+      <div class="alert"><span class="alert-dot"></span><div><strong>Anarkali station closed (Orange Line)</strong> <span class="fine">Sample alert.</span> <a href="#">Details</a></div></div>
+      <div class="notice"><strong>Rerouted</strong> to avoid: Anarkali (sample alert)</div>
+      <p class="error">Choose a starting place: type and pick from the list, or choose on the map.</p>
+    </div>
+    <button class="dest"><span class="dest-name">Badshahi Mosque</span><span class="dest-ur" lang="ur" dir="rtl">بادشاہی مسجد</span><span class="dest-sub">Nearest station: Azadi Chowk, 380 m</span><span class="dest-go">Plan a trip here</span></button>
+  </div>
+
+  <h2>Spacing, shape and motion</h2>
+  <div class="demo fine">
+    Spacing steps 4 · 8 · 12 · 16 · 24 · 40 px. Radius: inputs 10 px, cards 12–14 px, floating panels 16–18 px, chips fully round.
+    Floating surfaces use a soft shadow and sit over the map (no fixed sidebar). Motion 160–350 ms ease-out; all motion is switched off when the device asks for reduced motion.
+  </div>
+</main>
+</body>
+</html>

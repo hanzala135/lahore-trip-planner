@@ -71,3 +71,11 @@ Errors return a clear message with status 400 (bad input, same place, outside La
 
 ## Data honesty
 Station names and order (Orange Line 26, Metro Bus 27) and fares come from public sources (see the top of `js/data.js`). Station positions, speeds and waiting times are **estimates**. Feeder F1 and F2 are **made up**. Alerts are samples. To use real data, edit `js/data.js` only.
+
+## Voice assistant (accessibility)
+
+Press **Alt+V**, the **Voice** button, or the second skip link to open it. Say a trip such as "from Liberty to Badshahi Mosque" (English or Urdu), or type it. The best route is read aloud step by step with the browser's built-in speech (Web Speech API; no AI service and no extra API). Commands: repeat, next, save, new trip, stop. "Spoken replies" can be switched off in the Accessibility menu.
+
+## Design files
+
+`node tools/export-svg.js design-export` (with the server running) exports every screen as an editable SVG plus a PNG, in light/dark and desktop/mobile. Import the SVGs into Figma or Penpot. `design-system.html` shows the colour tokens, type scale and components.

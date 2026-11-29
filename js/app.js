@@ -26,7 +26,7 @@
     sel: { from: null, to: null }, lastField: "from",
     savedPlaces: store.get("places", []), savedCards: store.get("cards", []),
     activeAlerts: new Set(store.get("alerts", D.alerts.filter((a) => a.activeByDefault).map((a) => a.id))),
-    textSize: store.get("textSize", 1), hc: store.get("hc", false),
+    textSize: store.get("textSize", 1), hc: store.get("hc", false), speak: store.get("speak", true),
     plan: null, detail: null, activeOpt: 0,
     filters: { lines: new Set(D.lines.map((l) => l.id)), stations: true, landmarks: true }, sheetOpen: true
   };
@@ -98,20 +98,23 @@
     h.classList.remove("t2", "t3"); if (S.textSize > 1) h.classList.add("t" + S.textSize);
     h.classList.toggle("hc", S.hc);
     $("#btnContrast").setAttribute("aria-pressed", String(S.hc));
+    $("#textSizeVal").textContent = SIZES[S.textSize];
     $("#btnText").setAttribute("aria-label", "Text size: " + SIZES[S.textSize] + ". Press to change.");
+    $("#btnSpeakReplies").setAttribute("aria-pressed", String(S.speak));
   }
   /* theme: System / Light / Dark (dark = charcoal greys) */
   const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
-  let themePref = store.get("theme", "system");
+  /* one toggle: Light or Dark. Until the user chooses, follow the device setting. */
+  let themePref = store.get("theme", null); if (themePref === "system") themePref = null;
   function applyTheme() {
-    const h = document.documentElement, resolved = themePref === "system" ? (darkMq.matches ? "dark" : "light") : themePref;
-    h.dataset.theme = resolved; h.dataset.themepref = themePref;
-    $("#btnTheme").setAttribute("aria-label", "Theme: " + themePref + ". Press to change.");
-    $("#btnTheme").title = "Theme: " + themePref[0].toUpperCase() + themePref.slice(1);
+    const h = document.documentElement, resolved = themePref || (darkMq.matches ? "dark" : "light");
+    h.dataset.theme = resolved; h.dataset.themepref = resolved;
+    const b = $("#btnTheme"); b.setAttribute("aria-pressed", String(resolved === "dark"));
+    b.title = resolved === "dark" ? "Switch to light mode" : "Switch to dark mode";
     $('meta[name="theme-color"]').setAttribute("content", resolved === "dark" ? "#17201D" : "#0B4F3F");
   }
   darkMq.addEventListener ? darkMq.addEventListener("change", applyTheme) : darkMq.addListener(applyTheme);
-  $("#btnTheme").onclick = () => { themePref = { system: "light", light: "dark", dark: "system" }[themePref]; store.set("theme", themePref); applyTheme(); toast("Theme: " + themePref[0].toUpperCase() + themePref.slice(1)); };
+  $("#btnTheme").onclick = () => { themePref = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; store.set("theme", themePref); applyTheme(); toast(themePref === "dark" ? "Dark mode" : "Light mode"); };
   applyTheme();
 
   /* thin progress bar while waiting for the network */
@@ -120,6 +123,14 @@
   const busyOff = () => { busy = Math.max(0, busy - 1); if (!busy) $("#progress").hidden = true; };
 
   $("#btnText").onclick = () => { S.textSize = (S.textSize % 3) + 1; store.set("textSize", S.textSize); applySettings(); toast("Text size: " + SIZES[S.textSize]); };
+  $("#btnSpeakReplies").onclick = () => { S.speak = !S.speak; store.set("speak", S.speak); applySettings(); if (!S.speak && window.speechSynthesis) speechSynthesis.cancel(); toast(S.speak ? "Spoken replies on" : "Spoken replies off"); };
+  /* accessibility menu */
+  const menuBtn = $("#btnA11y"), menu = $("#a11yMenu");
+  const setMenu = (open, focusBtn) => { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", String(open)); if (open) $("#btnText").focus(); else if (focusBtn) menuBtn.focus(); };
+  menuBtn.onclick = (e) => { e.stopPropagation(); setMenu(menu.hidden); };
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false, true); });
+  document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== menuBtn) setMenu(false); });
+  $(".menu-link", menu).onclick = () => setMenu(false);
   $("#btnContrast").onclick = () => { S.hc = !S.hc; store.set("hc", S.hc); applySettings(); toast(S.hc ? "High contrast on" : "High contrast off"); };
 
   /* ---------- views (hash routing; browser Back works) ---------- */
@@ -339,21 +350,22 @@
   };
 
   /* ---------- my location ---------- */
-  function locate(field, then) {
-    if (!navigator.geolocation) return setErr(field, "Your browser cannot share location. Type a place or choose on the map.");
-    if (!window.isSecureContext) return setErr(field, "Location only works on a secure (https) page. Type a place or choose on the map.");
+  function locate(field, then, onErr) {
+    const fail = (f, msg) => { setErr(f, msg); if (onErr) onErr(msg); };
+    if (!navigator.geolocation) return fail(field, "Your browser cannot share location. Type a place or choose on the map.");
+    if (!window.isSecureContext) return fail(field, "Location only works on a secure (https) page. Type a place or choose on the map.");
     const btn = $("#btnLocate"); btn.disabled = true; btn.textContent = "Finding you…";
     navigator.geolocation.getCurrentPosition((pos) => {
       btn.disabled = false; btn.textContent = "Use my location";
       const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      if (!inLahore(p)) return setErr(field, "You seem to be outside Lahore, so we cannot plan from here. Type a place or choose on the map.");
+      if (!inLahore(p)) return fail(field, "You seem to be outside Lahore, so we cannot plan from here. Type a place or choose on the map.");
       const n = R.nearestPlace(D, p);
       setPlace(field, { label: "My location (near " + n.name + ")", lat: p.lat, lng: p.lng, kind: "My location" }, true);
       if (homeMap) homeMap.setView([p.lat, p.lng], 15);
       if (then) then();
     }, (err) => {
       btn.disabled = false; btn.textContent = "Use my location";
-      setErr(field, err.code === 1 ? "Location permission was blocked. Allow location for this site in your browser settings, or type a place."
+      fail(field, err.code === 1 ? "Location permission was blocked. Allow location for this site in your browser settings, or type a place."
         : err.code === 2 ? "Your device could not find its position (GPS or network location is off). Type a place or choose on the map."
         : "Finding your location took too long. Move to an open area and try again, or type a place.");
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
@@ -493,6 +505,7 @@
       if (!S.plan) return;
       S.plan.result = result; S.activeOpt = 0;
       renderResults();
+      if (S.onResult) { const f = S.onResult; S.onResult = null; f(result); }
       if (thenOpen != null && result.options[thenOpen]) openOption(thenOpen);
     }, 250);
   }
@@ -615,6 +628,7 @@
       html += already ? `<button class="secondary" id="btnSavedGo">Saved. View in Saved</button>` : `<button class="primary" id="btnSaveCard">Save offline card</button>`;
       html += `<button class="secondary" id="btnShareRoute">Share route</button><button class="secondary" id="btnPrint">Print</button>`;
     }
+    html += `<button class="secondary" id="btnReadAloud" style="grid-column:1/-1">Read steps aloud</button>`;
     html += `</div><p class="fine">Times are estimates. Check station notices before you travel.</p>`;
     $("#detailBody").innerHTML = html;
 
@@ -625,6 +639,7 @@
     };
     if ($("#btnSavedGo")) $("#btnSavedGo").onclick = () => go("saved");
     if ($("#btnPrint")) $("#btnPrint").onclick = () => window.print();
+    $("#btnReadAloud").onclick = () => { if (!speak(routeSpeech(o, d.from, d.to, null, null), null, true)) toast("Your browser cannot read aloud. Your screen reader can read the steps above."); };
     if ($("#btnDelCard")) $("#btnDelCard").onclick = () => { deleteCard(d.cardId); go("saved"); };
     $("#btnShareRoute").onclick = () => {
       const steps = o.legs.map((l) => l.type === "walk" ? "Walk " + fmtDist(l.walk) + " to " + l.to : "Take " + l.lineShort + " towards " + l.towards + " from " + l.from + " to " + l.to).join("; ");
@@ -833,6 +848,148 @@
   /* first-visit onboarding */
   if (!store.get("welcomed", false)) $("#welcome").hidden = false;
   $("#welcomeClose").onclick = () => { $("#welcome").hidden = true; store.set("welcomed", true); };
+
+  /* ---------- voice assistant: speak a trip, hear the route (for blind and low-vision users) ---------- */
+  const TTS = window.speechSynthesis;
+  function speak(text, then, force, keepText) {
+    const say = $("#assistSay"); if ($("#dlgAssist").open && !keepText) say.textContent = text;
+    if (!TTS || (!S.speak && !force)) { if (then) setTimeout(then, 300); return false; }
+    TTS.cancel();
+    const spoken = text.replace(/Rs /g, "rupees ").replace(/(\d) km\b/g, "$1 kilometres").replace(/(\d) m\b/g, "$1 metres").replace(/(\d) min\b/g, "$1 minutes").replace(/\bh (\d)/g, "hour $1");
+    // short sentences: Chrome cuts off long utterances after about 15 seconds
+    const chunks = spoken.split(/\n|(?<=[.?!])\s+/).map((c) => c.trim()).filter(Boolean);
+    const token = (speak.token = (speak.token || 0) + 1);
+    $("#aMic").classList.add("speaking"); $("#aState").textContent = "Speaking…";
+    chunks.forEach((c, i) => {
+      const u = new SpeechSynthesisUtterance(c); u.lang = "en-US"; u.rate = 0.95;
+      if (i === chunks.length - 1) u.onend = u.onerror = () => { if (token !== speak.token) return; $("#aMic").classList.remove("speaking"); $("#aState").textContent = "Ready"; if (then) then(); };
+      TTS.speak(u);
+    });
+    return true;
+  }
+  function routeSpeech(o, from, to, i, n) {
+    const t = o.totals, parts = [];
+    parts.push((i != null ? `Route ${i + 1} of ${n}. ` : "") + `${fmtMin(t.time)}, fare Rs ${t.fare}, ${fmtDist(t.walk)} walking, ${t.transfers === 0 ? "no changes" : t.transfers + (t.transfers === 1 ? " change" : " changes")}.`);
+    let k = 0;
+    o.legs.forEach((l, idx) => {
+      k++;
+      if (l.type === "walk") parts.push(`Step ${k}. Walk ${fmtDist(l.walk)} to ${idx === o.legs.length - 1 ? to.label : l.to + " station"}, about ${fmtMin(l.time)}.`);
+      else parts.push(`Step ${k}. At ${l.from} station, board the ${l.lineShort} towards ${l.towards}. Ride ${l.stopsList.length} ${l.stopsList.length === 1 ? "stop" : "stops"} and get off at ${l.to}. Fare Rs ${l.fare}.`);
+    });
+    parts.push(`You arrive at ${to.label}.`);
+    return parts.join("\n");
+  }
+  const A = { step: "trip", opt: 0, lang: "en-US", rec: null, pendingTo: null };
+  function findPlace(t) { t = String(t || "").replace(/^(the|a)\s+/i, "").replace(/[.?!،۔]+$/, "").trim(); return t ? voiceMatch(t) : null; }
+  const isHere = (t) => /\b(my location|current location|here|where i am)\b|میرا مقام|یہاں/i.test(t);
+  function parseTrip(text) {
+    const t = text.trim().replace(/^(please\s+)?(i want to go|i need to go|i want to get|how do i get|how can i get|take me|get me|go|directions|route|show me the way)\s+(to\s+)?/i, "");
+    const m = t.match(/^(?:from\s+)?(.+?)\s+(?:to|till|until)\s+(.+)$/i) || t.match(/^(.+?)\s+سے\s+(.+?)(?:\s+تک)?(?:\s+جانا ہے|\s+جانا)?$/);
+    if (m) return { from: m[1], to: m[2] };
+    const u = t.match(/^(.+?)\s+(?:جانا ہے|جانا|تک)$/);
+    return { to: u ? u[1] : t };
+  }
+  function assistOpen() {
+    const d = $("#dlgAssist"); if (!d.open) d.showModal();
+    A.step = "trip"; A.pendingTo = null; $("#assistCmds").hidden = true; $("#assistHeard").textContent = "";
+    const intro = "Where do you want to go? Say, for example: from Liberty to Badshahi Mosque." + (SR ? "" : " Voice input is not supported in this browser, so please type your trip below.");
+    speak(intro, () => { if (SR && d.open) listen(); });
+    if (!SR) $("#assistInput").focus(); else $("#aMic").focus();
+  }
+  const stopListening = () => { const r = A.rec; A.rec = null; if (r) { try { r.abort(); } catch (e) {} } stopMic(); };
+  function listen(manual) {
+    if (!SR || (A.micBlocked && !manual)) { $("#assistInput").focus(); return; }
+    if (TTS) TTS.cancel();
+    try {
+      stopListening();
+      const r = new SR(); A.rec = r; r.lang = A.lang; r.interimResults = false; r.maxAlternatives = 3;
+      let got = false;
+      $("#aMic").classList.add("on"); $("#aState").textContent = "Listening…";
+      r.onresult = (e) => { if (A.rec !== r) return; got = true; A.rec = null; handle(Array.from(e.results[0]).map((a) => a.transcript)); };
+      r.onerror = (e) => { if (A.rec !== r) return; got = true; A.rec = null; stopMic(); if (e.error === "not-allowed") A.micBlocked = true;
+        const msg = e.error === "not-allowed" ? "The microphone is blocked. Allow the microphone, or type your answer." : e.error === "no-speech" ? "I did not hear anything. Press the microphone button and try again." : "Sorry, I did not catch that. Press the microphone button to try again.";
+        speak(msg, null, false, true); $("#aState").textContent = msg; };
+      r.onend = () => { if (A.rec === r) A.rec = null; else if (got) return; stopMic(); if (!got) $("#aState").textContent = "Press the microphone to talk"; };
+      r.start();
+    } catch (e) { stopMic(); speak("Voice input could not start. Please type your trip."); }
+  }
+  const stopMic = () => { $("#aMic").classList.remove("on"); if ($("#aState").textContent === "Listening…") $("#aState").textContent = "Ready"; };
+  function cmdOf(t) {
+    t = t.toLowerCase().trim();
+    if (/^(next|another|other|next route|اگلا|دوسرا)/.test(t)) return "next";
+    if (/^(repeat|again|say again|دوبارہ|پھر)/.test(t)) return "repeat";
+    if (/^(save|save card|محفوظ)/.test(t)) return "save";
+    if (/^(new|new trip|start over|نیا)/.test(t)) return "new";
+    if (/^(stop|close|cancel|exit|بند|بس)/.test(t)) return "stop";
+    return null;
+  }
+  function handle(alts) {
+    const heard = alts[0];
+    $("#assistHeard").textContent = "You said: “" + heard + "”";
+    if (A.step === "route") { const c = alts.map(cmdOf).find(Boolean); if (c) return command(c); }
+    if (A.step === "from") {
+      if (isHere(heard)) return useHere();
+      const p = alts.map(findPlace).find(Boolean);
+      if (!p) return speak(`I could not find ${heard}. Say the name of a station or landmark, or say my location.`, listen);
+      setPlace("from", p); return plan(A.pendingTo);
+    }
+    let trip = null;
+    for (const a of alts) {
+      const q = parseTrip(a), to = findPlace(q.to), from = q.from ? (isHere(q.from) ? "here" : findPlace(q.from)) : null;
+      if (to && (!q.from || from)) { trip = { to, from }; break; }
+      if (!trip && to) trip = { to, from: null, missed: q.from };
+    }
+    if (!trip) return speak(`Sorry, I could not find a place in “${heard}”. Try a station or landmark name, like Minar-e-Pakistan.`, listen);
+    setPlace("to", trip.to);
+    if (trip.from === "here") return (A.pendingTo = trip.to, useHere());
+    if (trip.from) { setPlace("from", trip.from); return plan(trip.to); }
+    A.pendingTo = trip.to; A.step = "from";
+    speak(`Going to ${trip.to.label}.${trip.missed ? ` I could not find ${trip.missed}.` : ""} Where are you starting from? Say a place, or say my location.`, listen);
+  }
+  function useHere() {
+    speak("Finding your location.");
+    locate("from", () => plan(A.pendingTo || S.sel.to), (msg) => { A.step = "from"; speak(msg + " Say a starting place instead.", listen); });
+  }
+  function plan(to) {
+    if (!S.sel.from || !to) return;
+    if (R.distM(S.sel.from, to) < 50) { A.step = "trip"; return speak("The start and destination are the same place. Please say a different trip.", listen); }
+    A.step = "searching"; speak("Finding routes from " + S.sel.from.label + " to " + to.label + ".");
+    S.onResult = (res) => {
+      if (!$("#dlgAssist").open) return;
+      if (!res.options.length) { A.step = "trip"; return speak("Sorry, I could not find a public transport route for this trip. Try a nearby landmark or station.", listen); }
+      A.step = "route"; A.opt = 0; $("#assistCmds").hidden = false; sayOption(true);
+    };
+    runSearch($('input[name="pref"]:checked').value);
+  }
+  function sayOption(first) {
+    const P = S.plan, o = P.result.options[A.opt], n = P.result.options.length;
+    $$("#resultsList .opt-select")[A.opt] && $$("#resultsList .opt-select")[A.opt].click();
+    const pre = first ? `I found ${n} ${n === 1 ? "route" : "routes"}. ${P.result.rerouted.length ? "Routes avoid a closed station because of a service alert. " : ""}` : "";
+    speak(pre + routeSpeech(o, P.from, P.to, A.opt, n) + "\nSay repeat, next, save, new trip, or stop.", listen);
+  }
+  function command(c) {
+    const P = S.plan;
+    if (c === "repeat") return sayOption(false);
+    if (c === "next") { const n = P.result.options.length; if (n < 2) return speak("There is only one route for this trip. Say repeat, save, new trip, or stop.", listen); A.opt = (A.opt + 1) % n; return sayOption(false); }
+    if (c === "save") {
+      const o = P.result.options[A.opt];
+      if (!S.savedCards.find((x) => x.option.signature === o.signature && x.from.label === P.from.label && x.to.label === P.to.label)) { S.savedCards.unshift({ id: "c" + Date.now(), savedAt: Date.now(), from: P.from, to: P.to, option: o, pref: P.pref }); store.set("cards", S.savedCards); }
+      return speak("Saved. You can open it later from Saved, even offline. Say repeat, next, new trip, or stop.", listen);
+    }
+    if (c === "new") return assistOpen();
+    if (c === "stop") { if (TTS) TTS.cancel(); return $("#dlgAssist").close(); }
+  }
+  $("#aMic").onclick = () => listen(true);
+  $("#assistInput").addEventListener("input", stopListening);
+  $$("[data-cmd]").forEach((b) => (b.onclick = () => command(b.dataset.cmd)));
+  $$('input[name="alang"]').forEach((r) => (r.onchange = () => (A.lang = r.value)));
+  $("#assistForm").addEventListener("submit", (e) => {
+    e.preventDefault(); stopListening(); const v = $("#assistInput").value.trim(); if (!v) return;
+    $("#assistInput").value = ""; const c = A.step === "route" && cmdOf(v); c ? command(c) : handle([v]);
+  });
+  $("#dlgAssist").addEventListener("close", () => { stopListening(); if (TTS) TTS.cancel(); S.onResult = null; stopMic(); });
+  ["#btnVoice", "#btnVoice2", "#btnVoice3", "#skipVoice"].forEach((id) => ($(id).onclick = () => { menu.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); assistOpen(); }));
+  document.addEventListener("keydown", (e) => { if (e.altKey && (e.key === "v" || e.key === "V" || e.code === "KeyV")) { e.preventDefault(); assistOpen(); } });
 
   /* ---------- voice (STN-2) ---------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;

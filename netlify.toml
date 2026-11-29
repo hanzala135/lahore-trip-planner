@@ -1,6 +1,6 @@
 # Netlify: hosts the website (static files) AND the backend API (Netlify Function).
 [build]
-  command = "mkdir -p dist && cp -r index.html 404.html sw.js css js vendor dist/"
+  command = "mkdir -p dist && cp -r index.html 404.html sw.js design-system.html css js vendor dist/"
   publish = "dist"
   functions = "netlify/functions"
 

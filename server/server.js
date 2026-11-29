@@ -173,7 +173,7 @@ app.patch("/api/alerts/:id", (req, res) => {
 app.use("/api", (req, res) => res.status(404).json({ error: "Unknown API endpoint" }));
 
 // static website (only the public files)
-["index.html", "sw.js"].forEach((f) => app.get("/" + (f === "index.html" ? "" : f), (req, res) => res.sendFile(path.join(ROOT, f))));
+["index.html", "sw.js", "design-system.html"].forEach((f) => app.get("/" + (f === "index.html" ? "" : f), (req, res) => res.sendFile(path.join(ROOT, f))));
 app.get("/index.html", (req, res) => res.sendFile(path.join(ROOT, "index.html")));
 ["css", "js", "vendor"].forEach((d) => app.use("/" + d, express.static(path.join(ROOT, d))));
 app.use((req, res) => res.status(404).sendFile(path.join(ROOT, "404.html")));
