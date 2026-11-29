@@ -77,10 +77,10 @@ window.TP_DATA = {
   // speedKmh = average speed incl. stops (estimate); headwayMin = minutes between vehicles;
   // fare = flat fare per boarding (Rs), or fareByKm = [[up to km, Rs], ...] for distance-based fares
   lines: [
-    { id: "OL", name: "Orange Line Metro Train", short: "Orange Line", mode: "Train", color: "#C2410C", speedKmh: 34, headwayMin: 8, fare: 35,
+    { id: "OL", name: "Orange Line Metro Train", short: "Orange Line", mode: "Train", color: "#C2410C", speedKmh: 31, headwayMin: 8, fare: 35,
       fareByKm: [[4, 25], [8, 30], [12, 35], [16, 40], [999, 45]], hours: "06:00–22:00", official: true, source: "https://pma.punjab.gov.pk/lahore_orange_line_metro_train_system",
       stops: ''' + js(OL) + ''' },
-    { id: "MB", name: "Metro Bus (Shahdara – Gajjumata)", short: "Metro Bus", mode: "Bus", color: "#B91C1C", speedKmh: 26, headwayMin: 3, fare: 30, hours: "06:00–22:00", official: true, source: "https://pma.punjab.gov.pk/lahore_metrobus_system",
+    { id: "MB", name: "Metro Bus (Shahdara – Gajjumata)", short: "Metro Bus", mode: "Bus", color: "#B91C1C", speedKmh: 25, headwayMin: 3, fare: 30, hours: "06:00–22:00", official: true, source: "https://pma.punjab.gov.pk/lahore_metrobus_system",
       stops: ''' + js(MB) + ''' },
 ''' + ",\n".join(feeder_lines) + '''
   ],

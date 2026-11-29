@@ -116,6 +116,23 @@ t("Speedo to Orange Line: Bahria Town to Railway Station uses Route 27 then Oran
 t("Metrobus to Orange Line: Gajjumata to Shalamar Garden", () => { const o = trip("GJM", "SHG"); assert.ok(has(o, "MB", "OL"), JSON.stringify(o)); });
 t("Electro: Babu Sabu to Minhaj University uses two bus routes (FRT11 and Electro)", () => { const o = trip("Babu Sabu", "Minhaj University"); assert.ok(has(o, "FRT11", "ELC"), JSON.stringify(o)); });
 t("three bus routes and the trunk lines: Rana Town to Bahria Town", () => { const o = trip("Rana Town", "Bahria Town", "fewest"); assert.ok(has(o, "FRT03", "OL", "R27"), JSON.stringify(o)); });
+// Regression checks from the Google Maps benchmark (benchmark/ROUTE_BENCHMARK_REPORT.md)
+const tripPts = (a, b) => R.plan(D, { lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }, "fastest", active).options;
+t("benchmark T01: Thokar Niaz Baig to Kalma Chowk takes FRT08 along Canal Road, not an Orange Line + Metro Bus detour", () => {
+  const o = tripPts([31.4734, 74.2417], [31.5043, 74.3317]); assert.deepEqual(ridesOf(o[0]), ["FRT08"], JSON.stringify(o.map(ridesOf)));
+});
+t("benchmark T27: Jail Road to Johar Town is FRT15 + FRT08 (no trip north to Anarkali and back)", () => {
+  const o = tripPts([31.5385, 74.3375], [31.4670, 74.2660]); assert.deepEqual(ridesOf(o[0]), ["FRT15", "FRT08"], JSON.stringify(o.map(ridesOf)));
+});
+t("benchmark T29: Shad Bagh boards FRT05 near Shad Bagh (first walk under 1 km)", () => {
+  const o = tripPts([31.5990, 74.3380], [31.5110, 74.3450]); assert.ok(ridesOf(o[0])[0] === "FRT05" && o[0].legs[0].walk < 1000, JSON.stringify(o[0].legs.map((l) => l.line || Math.round(l.walk))));
+});
+t("ride times are not double-counted: speeds already include stops", () => {
+  assert.equal(D.settings.dwellMinPerStop, 0);
+  // Ali Town to Islam Park: Google Maps timetable 48 min for 24 stops; allow +-20%
+  const o = tripPts([D.stops.ALI.lat, D.stops.ALI.lng], [D.stops.ISP.lat, D.stops.ISP.lng]); const ride = o[0].legs.find((l) => l.type === "ride");
+  assert.ok(ride.time > 38 && ride.time < 58, "Orange Line ride " + Math.round(ride.time) + " min");
+});
 t("a ride follows the published stop order (no skipped stops)", () => {
   const r = R.plan(D, pt(stopAt("Daewoo Terminal")), pt(stopAt("Liberty Chowk")), "fastest", active);
   r.options[0].legs.filter((l) => l.type === "ride").forEach((leg) => {

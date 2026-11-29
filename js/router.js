@@ -61,7 +61,10 @@
   };
 
   const COST = {
-    fastest: (e) => e.time + e.board * 1,          // tiny boarding penalty avoids pointless hops
+    // each boarding counts 5 extra minutes when ranking (not shown to the user): a change of vehicle
+    // costs effort and risk, so a direct bus beats a 2-change detour that is 1-2 minutes faster on paper
+    // walking minutes also count 1.5x when ranking: people avoid a long walk to save a minute
+    fastest: (e) => e.time + e.board * 5 + (e.kind === "walk" ? e.time * 0.5 : 0),
     cheapest: (e) => e.fare * 10 + e.time,          // fare dominates, time breaks ties
     fewest: (e) => e.board * 60 + e.time            // each boarding counts like 60 minutes
   };

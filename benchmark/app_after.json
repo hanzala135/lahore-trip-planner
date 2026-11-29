@@ -1,0 +1,1520 @@
+[
+ {
+  "id": "T01",
+  "best": {
+   "lines": [
+    "FRT08"
+   ],
+   "rides": [
+    {
+     "line": "FRT08",
+     "from": "Thokar Niaz Baig",
+     "to": "Kalma Chowk",
+     "stops": 16
+    }
+   ],
+   "walkM": 0,
+   "walks": [],
+   "timeMin": 47,
+   "transfers": 0,
+   "fare": 20
+  },
+  "others": []
+ },
+ {
+  "id": "T02",
+  "best": {
+   "lines": [
+    "FRT08",
+    "FRT15"
+   ],
+   "rides": [
+    {
+     "line": "FRT08",
+     "from": "Doctor Hospital",
+     "to": "Kalma Chowk",
+     "stops": 9
+    },
+    {
+     "line": "FRT15",
+     "from": "Kalma Chowk",
+     "to": "Punjab Institute of Cardiology",
+     "stops": 8
+    }
+   ],
+   "walkM": 256,
+   "walks": [
+    256
+   ],
+   "timeMin": 57,
+   "transfers": 1,
+   "fare": 40
+  },
+  "others": [
+   {
+    "lines": [
+     "FRT08"
+    ],
+    "rides": [
+     {
+      "line": "FRT08",
+      "from": "Doctor Hospital",
+      "to": "Canal",
+      "stops": 11
+     }
+    ],
+    "walkM": 3372,
+    "walks": [
+     3372
+    ],
+    "timeMin": 77,
+    "transfers": 0,
+    "fare": 20
+   },
+   {
+    "lines": [
+     "MB"
+    ],
+    "rides": [
+     {
+      "line": "MB",
+      "from": "Qainchi",
+      "to": "Ichhra",
+      "stops": 7
+     }
+    ],
+    "walkM": 10738,
+    "walks": [
+     8609,
+     2129
+    ],
+    "timeMin": 164,
+    "transfers": 0,
+    "fare": 30
+   }
+  ]
+ },
+ {
+  "id": "T03",
+  "others": []
+ },
+ {
+  "id": "T04",
+  "others": []
+ },
+ {
+  "id": "T05",
+  "best": {
+   "lines": [
+    "FRT08",
+    "FRT15"
+   ],
+   "rides": [
+    {
+     "line": "FRT08",
+     "from": "Kot Hanjarwal",
+     "to": "Kalma Chowk",
+     "stops": 12
+    },
+    {
+     "line": "FRT15",
+     "from": "Kalma Chowk",
+     "to": "Hafeez Center",
+     "stops": 1
+    }
+   ],
+   "walkM": 1361,
+   "walks": [
+    931,
+    430
+   ],
+   "timeMin": 61,
+   "transfers": 1,
+   "fare": 40
+  },
+  "others": [
+   {
+    "lines": [
+     "FRT08"
+    ],
+    "rides": [
+     {
+      "line": "FRT08",
+      "from": "Kot Hanjarwal",
+      "to": "Kalma Chowk",
+      "stops": 12
+     }
+    ],
+    "walkM": 2763,
+    "walks": [
+     931,
+     1832
+    ],
+    "timeMin": 69,
+    "transfers": 0,
+    "fare": 20
+   }
+  ]
+ },
+ {
+  "id": "T06",
+  "best": {
+   "lines": [
+    "FRT11",
+    "OL"
+   ],
+   "rides": [
+    {
+     "line": "FRT11",
+     "from": "Bhekewal Morr",
+     "to": "Chowk Yateem Khana",
+     "stops": 9
+    },
+    {
+     "line": "OL",
+     "from": "Bund Road",
+     "to": "Railway Station",
+     "stops": 7
+    }
+   ],
+   "walkM": 2303,
+   "walks": [
+    1446,
+    40,
+    817
+   ],
+   "timeMin": 65,
+   "transfers": 1,
+   "fare": 50
+  },
+  "others": [
+   {
+    "lines": [
+     "ELC"
+    ],
+    "rides": [
+     {
+      "line": "ELC",
+      "from": "Gate No.4",
+      "to": "Railway Station",
+      "stops": 23
+     }
+    ],
+    "walkM": 2281,
+    "walks": [
+     1464,
+     817
+    ],
+    "timeMin": 75,
+    "transfers": 0,
+    "fare": 20
+   },
+   {
+    "lines": [
+     "OL"
+    ],
+    "rides": [
+     {
+      "line": "OL",
+      "from": "Salahudin Road",
+      "to": "Railway Station",
+      "stops": 8
+     }
+    ],
+    "walkM": 5023,
+    "walks": [
+     4206,
+     817
+    ],
+    "timeMin": 86,
+    "transfers": 0,
+    "fare": 30
+   }
+  ]
+ },
+ {
+  "id": "T07",
+  "others": []
+ },
+ {
+  "id": "T08",
+  "best": {
+   "lines": [
+    "FRT16",
+    "OL",
+    "MB"
+   ],
+   "rides": [
+    {
+     "line": "FRT16",
+     "from": "Ayub Chowk",
+     "to": "Thokar Niaz Baig",
+     "stops": 5
+    },
+    {
+     "line": "OL",
+     "from": "Thokar Niaz Baig",
+     "to": "Anarkali",
+     "stops": 12
+    },
+    {
+     "line": "MB",
+     "from": "MAO College",
+     "to": "Bhatti Chowk",
+     "stops": 3
+    }
+   ],
+   "walkM": 859,
+   "walks": [
+    333,
+    258,
+    268
+   ],
+   "timeMin": 61,
+   "transfers": 2,
+   "fare": 85
+  },
+  "others": [
+   {
+    "lines": [
+     "OL"
+    ],
+    "rides": [
+     {
+      "line": "OL",
+      "from": "Ali Town",
+      "to": "GPO",
+      "stops": 14
+     }
+    ],
+    "walkM": 4969,
+    "walks": [
+     2790,
+     2179
+    ],
+    "timeMin": 97,
+    "transfers": 0,
+    "fare": 40
+   },
+   {
+    "lines": [
+     "FRT16",
+     "ELC",
+     "FRT15"
+    ],
+    "rides": [
+     {
+      "line": "FRT16",
+      "from": "Ayub Chowk",
+      "to": "Shouq Chowk",
+      "stops": 11
+     },
+     {
+      "line": "ELC",
+      "from": "Shouq Chowk",
+      "to": "Mazang",
+      "stops": 14
+     },
+     {
+      "line": "FRT15",
+      "from": "Mazang",
+      "to": "Bhatti Chowk",
+      "stops": 8
+     }
+    ],
+    "walkM": 601,
+    "walks": [
+     333,
+     268
+    ],
+    "timeMin": 98,
+    "transfers": 2,
+    "fare": 60
+   }
+  ]
+ },
+ {
+  "id": "T09",
+  "best": {
+   "lines": [
+    "FRT16"
+   ],
+   "rides": [
+    {
+     "line": "FRT16",
+     "from": "Wapda Town Gate 1 Stop 2",
+     "to": "Kalma Chowk",
+     "stops": 22
+    }
+   ],
+   "walkM": 681,
+   "walks": [
+    681
+   ],
+   "timeMin": 55,
+   "transfers": 0,
+   "fare": 20
+  },
+  "others": []
+ },
+ {
+  "id": "T10",
+  "best": {
+   "lines": [
+    "FRT16",
+    "MB",
+    "OL"
+   ],
+   "rides": [
+    {
+     "line": "FRT16",
+     "from": "Girls College E-Block",
+     "to": "Kalma Chowk",
+     "stops": 5
+    },
+    {
+     "line": "MB",
+     "from": "Kalma Chowk",
+     "to": "MAO College",
+     "stops": 7
+    },
+    {
+     "line": "OL",
+     "from": "Anarkali",
+     "to": "Sultanpura",
+     "stops": 4
+    }
+   ],
+   "walkM": 1332,
+   "walks": [
+    397,
+    258,
+    677
+   ],
+   "timeMin": 63,
+   "transfers": 2,
+   "fare": 80
+  },
+  "others": [
+   {
+    "lines": [
+     "ELC"
+    ],
+    "rides": [
+     {
+      "line": "ELC",
+      "from": "Gate No.4",
+      "to": "Railway Station",
+      "stops": 23
+     }
+    ],
+    "walkM": 4605,
+    "walks": [
+     2154,
+     2451
+    ],
+    "timeMin": 106,
+    "transfers": 0,
+    "fare": 20
+   },
+   {
+    "lines": [
+     "FRT16",
+     "ELC"
+    ],
+    "rides": [
+     {
+      "line": "FRT16",
+      "from": "Girls College E-Block",
+      "to": "Canal",
+      "stops": 7
+     },
+     {
+      "line": "ELC",
+      "from": "Rahman Pura",
+      "to": "Railway Station",
+      "stops": 18
+     }
+    ],
+    "walkM": 3310,
+    "walks": [
+     397,
+     462,
+     2451
+    ],
+    "timeMin": 99,
+    "transfers": 1,
+    "fare": 40
+   }
+  ]
+ },
+ {
+  "id": "T11",
+  "best": {
+   "lines": [
+    "ELC"
+   ],
+   "rides": [
+    {
+     "line": "ELC",
+     "from": "Akbar Chowk",
+     "to": "Railway Station",
+     "stops": 29
+    }
+   ],
+   "walkM": 817,
+   "walks": [
+    817
+   ],
+   "timeMin": 68,
+   "transfers": 0,
+   "fare": 20
+  },
+  "others": []
+ },
+ {
+  "id": "T12",
+  "best": {
+   "lines": [
+    "FRT15",
+    "MB"
+   ],
+   "rides": [
+    {
+     "line": "FRT15",
+     "from": "Punjab Institute of Cardiology",
+     "to": "Qartaba Chowk",
+     "stops": 5
+    },
+    {
+     "line": "MB",
+     "from": "Qartaba Chowk",
+     "to": "Shahdara",
+     "stops": 9
+    }
+   ],
+   "walkM": 608,
+   "walks": [
+    608
+   ],
+   "timeMin": 43,
+   "transfers": 1,
+   "fare": 50
+  },
+  "others": [
+   {
+    "lines": [
+     "MB"
+    ],
+    "rides": [
+     {
+      "line": "MB",
+      "from": "Shama",
+      "to": "Shahdara",
+      "stops": 10
+     }
+    ],
+    "walkM": 2379,
+    "walks": [
+     2379
+    ],
+    "timeMin": 55,
+    "transfers": 0,
+    "fare": 30
+   },
+   {
+    "lines": [
+     "FRT03"
+    ],
+    "rides": [
+     {
+      "line": "FRT03",
+      "from": "Railway Station",
+      "to": "Shahdara",
+      "stops": 12
+     }
+    ],
+    "walkM": 4521,
+    "walks": [
+     4521
+    ],
+    "timeMin": 92,
+    "transfers": 0,
+    "fare": 20
+   },
+   {
+    "lines": [
+     "FRT15",
+     "FRT18"
+    ],
+    "rides": [
+     {
+      "line": "FRT15",
+      "from": "Punjab Institute of Cardiology",
+      "to": "Bhatti Chowk",
+      "stops": 12
+     },
+     {
+      "line": "FRT18",
+      "from": "Bhatti Chowk",
+      "to": "Shahdara",
+      "stops": 7
+     }
+    ],
+    "walkM": 608,
+    "walks": [
+     608
+    ],
+    "timeMin": 58,
+    "transfers": 1,
+    "fare": 40
+   }
+  ]
+ },
+ {
+  "id": "T13",
+  "best": {
+   "lines": [
+    "ELC",
+    "MB"
+   ],
+   "rides": [
+    {
+     "line": "ELC",
+     "from": "Charing Cross",
+     "to": "Mazang",
+     "stops": 4
+    },
+    {
+     "line": "MB",
+     "from": "Qartaba Chowk",
+     "to": "Gajjumata",
+     "stops": 17
+    }
+   ],
+   "walkM": 20,
+   "walks": [
+    20
+   ],
+   "timeMin": 54,
+   "transfers": 1,
+   "fare": 50
+  },
+  "others": [
+   {
+    "lines": [
+     "MB"
+    ],
+    "rides": [
+     {
+      "line": "MB",
+      "from": "Qartaba Chowk",
+      "to": "Gajjumata",
+      "stops": 17
+     }
+    ],
+    "walkM": 1881,
+    "walks": [
+     1881
+    ],
+    "timeMin": 68,
+    "transfers": 0,
+    "fare": 30
+   },
+   {
+    "lines": [
+     "ELC",
+     "FRT07",
+     "FRT14"
+    ],
+    "rides": [
+     {
+      "line": "ELC",
+      "from": "Charing Cross",
+      "to": "Pindi Stop",
+      "stops": 25
+     },
+     {
+      "line": "FRT07",
+      "from": "Pindi Stop",
+      "to": "Chungi Amar Sidhu",
+      "stops": 9
+     },
+     {
+      "line": "FRT14",
+      "from": "Chungi Amar Sidhu",
+      "to": "Gajjumata",
+      "stops": 10
+     }
+    ],
+    "walkM": 0,
+    "walks": [],
+    "timeMin": 100,
+    "transfers": 2,
+    "fare": 60
+   }
+  ]
+ },
+ {
+  "id": "T14",
+  "best": {
+   "lines": [
+    "OL",
+    "FRT15"
+   ],
+   "rides": [
+    {
+     "line": "OL",
+     "from": "UET",
+     "to": "Anarkali",
+     "stops": 5
+    },
+    {
+     "line": "FRT15",
+     "from": "Anarkali",
+     "to": "Hafeez Center",
+     "stops": 14
+    }
+   ],
+   "walkM": 1400,
+   "walks": [
+    970,
+    430
+   ],
+   "timeMin": 69,
+   "transfers": 1,
+   "fare": 50
+  },
+  "others": []
+ },
+ {
+  "id": "T15",
+  "best": {
+   "lines": [
+    "OL",
+    "FRT08"
+   ],
+   "rides": [
+    {
+     "line": "OL",
+     "from": "Shalamar Gardens",
+     "to": "Canal View",
+     "stops": 18
+    },
+    {
+     "line": "FRT08",
+     "from": "Canal View Gate 1",
+     "to": "Mughal Eye Hospital",
+     "stops": 1
+    }
+   ],
+   "walkM": 1369,
+   "walks": [
+    463,
+    906
+   ],
+   "timeMin": 68,
+   "transfers": 1,
+   "fare": 65
+  },
+  "others": [
+   {
+    "lines": [
+     "OL"
+    ],
+    "rides": [
+     {
+      "line": "OL",
+      "from": "Shalamar Gardens",
+      "to": "Ali Town",
+      "stops": 20
+     }
+    ],
+    "walkM": 3125,
+    "walks": [
+     463,
+     2662
+    ],
+    "timeMin": 85,
+    "transfers": 0,
+    "fare": 45
+   }
+  ]
+ },
+ {
+  "id": "T16",
+  "best": {
+   "lines": [
+    "MB",
+    "FRT16"
+   ],
+   "rides": [
+    {
+     "line": "MB",
+     "from": "Shahdara",
+     "to": "Kalma Chowk",
+     "stops": 14
+    },
+    {
+     "line": "FRT16",
+     "from": "Kalma Chowk",
+     "to": "Girls College E-Block",
+     "stops": 5
+    }
+   ],
+   "walkM": 397,
+   "walks": [
+    397
+   ],
+   "timeMin": 53,
+   "transfers": 1,
+   "fare": 50
+  },
+  "others": [
+   {
+    "lines": [
+     "MB"
+    ],
+    "rides": [
+     {
+      "line": "MB",
+      "from": "Shahdara",
+      "to": "Naseerabad",
+      "stops": 16
+     }
+    ],
+    "walkM": 1716,
+    "walks": [
+     1716
+    ],
+    "timeMin": 61,
+    "transfers": 0,
+    "fare": 30
+   },
+   {
+    "lines": [
+     "FRT18",
+     "FRT15",
+     "FRT16"
+    ],
+    "rides": [
+     {
+      "line": "FRT18",
+      "from": "Shahdara",
+      "to": "Bhatti Chowk",
+      "stops": 7
+     },
+     {
+      "line": "FRT15",
+      "from": "Bhatti Chowk",
+      "to": "Kalma Chowk",
+      "stops": 20
+     },
+     {
+      "line": "FRT16",
+      "from": "Kalma Chowk",
+      "to": "Girls College E-Block",
+      "stops": 5
+     }
+    ],
+    "walkM": 397,
+    "walks": [
+     397
+    ],
+    "timeMin": 92,
+    "transfers": 2,
+    "fare": 60
+   }
+  ]
+ },
+ {
+  "id": "T17",
+  "best": {
+   "lines": [
+    "MB",
+    "ELC"
+   ],
+   "rides": [
+    {
+     "line": "MB",
+     "from": "Bhatti Chowk",
+     "to": "Ichhra",
+     "stops": 7
+    },
+    {
+     "line": "ELC",
+     "from": "Ichhra",
+     "to": "Akbar Chowk",
+     "stops": 13
+    }
+   ],
+   "walkM": 65,
+   "walks": [
+    65
+   ],
+   "timeMin": 48,
+   "transfers": 1,
+   "fare": 50
+  },
+  "others": [
+   {
+    "lines": [
+     "MB"
+    ],
+    "rides": [
+     {
+      "line": "MB",
+      "from": "Bhatti Chowk",
+      "to": "Kalma Chowk",
+      "stops": 10
+     }
+    ],
+    "walkM": 6059,
+    "walks": [
+     65,
+     5994
+    ],
+    "timeMin": 104,
+    "transfers": 0,
+    "fare": 30
+   },
+   {
+    "lines": [
+     "FRT15"
+    ],
+    "rides": [
+     {
+      "line": "FRT15",
+      "from": "Bhatti Chowk",
+      "to": "Kalma Chowk",
+      "stops": 20
+     }
+    ],
+    "walkM": 6059,
+    "walks": [
+     65,
+     5994
+    ],
+    "timeMin": 131,
+    "transfers": 0,
+    "fare": 20
+   },
+   {
+    "lines": [
+     "FRT15",
+     "ELC"
+    ],
+    "rides": [
+     {
+      "line": "FRT15",
+      "from": "Bhatti Chowk",
+      "to": "Mazang",
+      "stops": 8
+     },
+     {
+      "line": "ELC",
+      "from": "Mazang",
+      "to": "Akbar Chowk",
+      "stops": 15
+     }
+    ],
+    "walkM": 65,
+    "walks": [
+     65
+    ],
+    "timeMin": 60,
+    "transfers": 1,
+    "fare": 40
+   }
+  ]
+ },
+ {
+  "id": "T18",
+  "best": {
+   "lines": [
+    "FRT11"
+   ],
+   "rides": [
+    {
+     "line": "FRT11",
+     "from": "Babu Sabu",
+     "to": "Main Market-2",
+     "stops": 23
+    }
+   ],
+   "walkM": 0,
+   "walks": [],
+   "timeMin": 48,
+   "transfers": 0,
+   "fare": 20
+  },
+  "others": []
+ },
+ {
+  "id": "T19",
+  "best": {
+   "lines": [
+    "OL"
+   ],
+   "rides": [
+    {
+     "line": "OL",
+     "from": "Samanabad",
+     "to": "Ali Town",
+     "stops": 10
+    }
+   ],
+   "walkM": 280,
+   "walks": [
+    280
+   ],
+   "timeMin": 27,
+   "transfers": 0,
+   "fare": 35
+  },
+  "others": [
+   {
+    "lines": [
+     "FRT11",
+     "FRT08"
+    ],
+    "rides": [
+     {
+      "line": "FRT11",
+      "from": "Chowk Yateem Khana",
+      "to": "Campus Pull",
+      "stops": 12
+     },
+     {
+      "line": "FRT08",
+      "from": "Campus Pull",
+      "to": "Judicial Colony",
+      "stops": 13
+     }
+    ],
+    "walkM": 1835,
+    "walks": [
+     1339,
+     496
+    ],
+    "timeMin": 87,
+    "transfers": 1,
+    "fare": 40
+   }
+  ]
+ },
+ {
+  "id": "T20",
+  "best": {
+   "lines": [
+    "OL",
+    "MB"
+   ],
+   "rides": [
+    {
+     "line": "OL",
+     "from": "Salahudin Road",
+     "to": "Anarkali",
+     "stops": 5
+    },
+    {
+     "line": "MB",
+     "from": "MAO College",
+     "to": "Ichhra",
+     "stops": 4
+    }
+   ],
+   "walkM": 1574,
+   "walks": [
+    1051,
+    258,
+    265
+   ],
+   "timeMin": 45,
+   "transfers": 1,
+   "fare": 60
+  },
+  "others": [
+   {
+    "lines": [
+     "FRT10"
+    ],
+    "rides": [
+     {
+      "line": "FRT10",
+      "from": "Raza Block",
+      "to": "Ichhra",
+      "stops": 12
+     }
+    ],
+    "walkM": 1715,
+    "walks": [
+     1450,
+     265
+    ],
+    "timeMin": 55,
+    "transfers": 0,
+    "fare": 20
+   }
+  ]
+ },
+ {
+  "id": "T21",
+  "best": {
+   "lines": [
+    "MB",
+    "OL"
+   ],
+   "rides": [
+    {
+     "line": "MB",
+     "from": "Gajjumata",
+     "to": "MAO College",
+     "stops": 19
+    },
+    {
+     "line": "OL",
+     "from": "Anarkali",
+     "to": "Dera Gujran",
+     "stops": 12
+    }
+   ],
+   "walkM": 258,
+   "walks": [
+    258
+   ],
+   "timeMin": 78,
+   "transfers": 1,
+   "fare": 70
+  },
+  "others": []
+ },
+ {
+  "id": "T22",
+  "best": {
+   "lines": [
+    "OL"
+   ],
+   "rides": [
+    {
+     "line": "OL",
+     "from": "Ali Town",
+     "to": "Islam Park",
+     "stops": 24
+    }
+   ],
+   "walkM": 0,
+   "walks": [],
+   "timeMin": 51,
+   "transfers": 0,
+   "fare": 45
+  },
+  "others": []
+ },
+ {
+  "id": "T23",
+  "best": {
+   "lines": [
+    "FRT14",
+    "MB",
+    "FRT15"
+   ],
+   "rides": [
+    {
+     "line": "FRT14",
+     "from": "Sector C (Y-Block)",
+     "to": "Ghazi Chowk",
+     "stops": 4
+    },
+    {
+     "line": "MB",
+     "from": "Ghazi Chowk",
+     "to": "Qartaba Chowk",
+     "stops": 10
+    },
+    {
+     "line": "FRT15",
+     "from": "Qartaba Chowk",
+     "to": "Punjab Institute of Cardiology",
+     "stops": 5
+    }
+   ],
+   "walkM": 2700,
+   "walks": [
+    2444,
+    256
+   ],
+   "timeMin": 100,
+   "transfers": 2,
+   "fare": 70
+  },
+  "others": [
+   {
+    "lines": [
+     "FRT14",
+     "FRT12"
+    ],
+    "rides": [
+     {
+      "line": "FRT14",
+      "from": "Defence Chowk",
+      "to": "R.A Bazar",
+      "stops": 8
+     },
+     {
+      "line": "FRT12",
+      "from": "R.A Bazar",
+      "to": "Canal Bridge",
+      "stops": 10
+     }
+    ],
+    "walkM": 4003,
+    "walks": [
+     2397,
+     1606
+    ],
+    "timeMin": 105,
+    "transfers": 1,
+    "fare": 40
+   },
+   {
+    "lines": [
+     "FRT14",
+     "FRT15"
+    ],
+    "rides": [
+     {
+      "line": "FRT14",
+      "from": "Defence Chowk",
+      "to": "R.A Bazar",
+      "stops": 8
+     },
+     {
+      "line": "FRT15",
+      "from": "R.A Bazar",
+      "to": "Punjab Institute of Cardiology",
+      "stops": 15
+     }
+    ],
+    "walkM": 2653,
+    "walks": [
+     2397,
+     256
+    ],
+    "timeMin": 107,
+    "transfers": 1,
+    "fare": 40
+   }
+  ]
+ },
+ {
+  "id": "T24",
+  "best": {
+   "lines": [
+    "FRT12"
+   ],
+   "rides": [
+    {
+     "line": "FRT12",
+     "from": "R.A Bazar",
+     "to": "GPO",
+     "stops": 18
+    }
+   ],
+   "walkM": 301,
+   "walks": [
+    301
+   ],
+   "timeMin": 49,
+   "transfers": 0,
+   "fare": 20
+  },
+  "others": []
+ },
+ {
+  "id": "T25",
+  "others": []
+ },
+ {
+  "id": "T26",
+  "best": {
+   "lines": [
+    "FRT08"
+   ],
+   "rides": [
+    {
+     "line": "FRT08",
+     "from": "Canal View Gate 1",
+     "to": "Jinnah Hospital",
+     "stops": 7
+    }
+   ],
+   "walkM": 1257,
+   "walks": [
+    1257
+   ],
+   "timeMin": 41,
+   "transfers": 0,
+   "fare": 20
+  },
+  "others": [
+   {
+    "lines": [
+     "OL"
+    ],
+    "rides": [
+     {
+      "line": "OL",
+      "from": "Canal View",
+      "to": "Salahudin Road",
+      "stops": 6
+     }
+    ],
+    "walkM": 4940,
+    "walks": [
+     4940
+    ],
+    "timeMin": 81,
+    "transfers": 0,
+    "fare": 30
+   }
+  ]
+ },
+ {
+  "id": "T27",
+  "best": {
+   "lines": [
+    "FRT15",
+    "FRT08"
+   ],
+   "rides": [
+    {
+     "line": "FRT15",
+     "from": "Punjab Institute of Cardiology",
+     "to": "Kalma Chowk",
+     "stops": 8
+    },
+    {
+     "line": "FRT08",
+     "from": "Kalma Chowk",
+     "to": "Kot Hanjarwal",
+     "stops": 12
+    }
+   ],
+   "walkM": 1187,
+   "walks": [
+    256,
+    931
+   ],
+   "timeMin": 76,
+   "transfers": 1,
+   "fare": 40
+  },
+  "others": [
+   {
+    "lines": [
+     "FRT08"
+    ],
+    "rides": [
+     {
+      "line": "FRT08",
+      "from": "Canal",
+      "to": "Kot Hanjarwal",
+      "stops": 14
+     }
+    ],
+    "walkM": 4303,
+    "walks": [
+     3372,
+     931
+    ],
+    "timeMin": 95,
+    "transfers": 0,
+    "fare": 20
+   },
+   {
+    "lines": [
+     "OL"
+    ],
+    "rides": [
+     {
+      "line": "OL",
+      "from": "Railway Station",
+      "to": "Ali Town",
+      "stops": 16
+     }
+    ],
+    "walkM": 8838,
+    "walks": [
+     6176,
+     2662
+    ],
+    "timeMin": 152,
+    "transfers": 0,
+    "fare": 40
+   }
+  ]
+ },
+ {
+  "id": "T28",
+  "best": {
+   "lines": [
+    "ELC"
+   ],
+   "rides": [
+    {
+     "line": "ELC",
+     "from": "Ravi Chowk",
+     "to": "Campus Pull",
+     "stops": 5
+    }
+   ],
+   "walkM": 842,
+   "walks": [
+    271,
+    571
+   ],
+   "timeMin": 26,
+   "transfers": 0,
+   "fare": 20
+  },
+  "others": [
+   {
+    "lines": [],
+    "rides": [],
+    "walkM": 3657,
+    "walks": [
+     3657
+    ],
+    "timeMin": 49,
+    "transfers": 0,
+    "fare": 0
+   }
+  ]
+ },
+ {
+  "id": "T29",
+  "best": {
+   "lines": [
+    "FRT05",
+    "MB",
+    "FRT15"
+   ],
+   "rides": [
+    {
+     "line": "FRT05",
+     "from": "Shadbagh Underpass",
+     "to": "Bhatti Chowk",
+     "stops": 11
+    },
+    {
+     "line": "MB",
+     "from": "Bhatti Chowk",
+     "to": "Kalma Chowk",
+     "stops": 10
+    },
+    {
+     "line": "FRT15",
+     "from": "Kalma Chowk",
+     "to": "Hafeez Center",
+     "stops": 1
+    }
+   ],
+   "walkM": 499,
+   "walks": [
+    69,
+    430
+   ],
+   "timeMin": 66,
+   "transfers": 2,
+   "fare": 70
+  },
+  "others": [
+   {
+    "lines": [
+     "FRT05",
+     "MB"
+    ],
+    "rides": [
+     {
+      "line": "FRT05",
+      "from": "Shadbagh Underpass",
+      "to": "Bhatti Chowk",
+      "stops": 11
+     },
+     {
+      "line": "MB",
+      "from": "Bhatti Chowk",
+      "to": "Gaddafi Stadium",
+      "stops": 9
+     }
+    ],
+    "walkM": 2004,
+    "walks": [
+     69,
+     1935
+    ],
+    "timeMin": 72,
+    "transfers": 1,
+    "fare": 50
+   },
+   {
+    "lines": [
+     "FRT05",
+     "FRT15"
+    ],
+    "rides": [
+     {
+      "line": "FRT05",
+      "from": "Shadbagh Underpass",
+      "to": "Bhatti Chowk",
+      "stops": 11
+     },
+     {
+      "line": "FRT15",
+      "from": "Bhatti Chowk",
+      "to": "Hafeez Center",
+      "stops": 19
+     }
+    ],
+    "walkM": 499,
+    "walks": [
+     69,
+     430
+    ],
+    "timeMin": 77,
+    "transfers": 1,
+    "fare": 40
+   }
+  ]
+ },
+ {
+  "id": "T30",
+  "best": {
+   "lines": [
+    "R27",
+    "FRT08"
+   ],
+   "rides": [
+    {
+     "line": "R27",
+     "from": "Jubilee Town",
+     "to": "Thokar Niaz Baig",
+     "stops": 14
+    },
+    {
+     "line": "FRT08",
+     "from": "Thokar Niaz Baig",
+     "to": "Kalma Chowk",
+     "stops": 16
+    }
+   ],
+   "walkM": 0,
+   "walks": [],
+   "timeMin": 82,
+   "transfers": 1,
+   "fare": 40
+  },
+  "others": []
+ }
+]

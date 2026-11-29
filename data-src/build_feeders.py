@@ -77,6 +77,13 @@ for sid, p in STATION.items(): pos[("station", sid)] = p; how[("station", sid)] 
 rt = raw["official_station_coordinates"]["feeder_terminal"]["Rana Town"]
 pos[("stop", "Rana Town")] = tuple(rt); how[("stop", "Rana Town")] = "official"
 
+# Map matches chosen by hand where the automatic choice was shown to be wrong.
+# FRT05: the chain picked the nearest "Shad Bagh" match (31.5841, 74.3301), 1.7 km south of Shad Bagh.
+# The route benchmark (benchmark/google_raw.md, T29) shows the Rajput Park stop about 800 m on foot
+# from Shad Bagh main road, which only fits the Shad Bagh match at 31.5995, 74.3380.
+PREFER = {("stop", "Shadbagh Underpass"): (31.5995, 74.3380)}
+for k, v in PREFER.items(): pos[k] = v; how[k] = "osm"
+
 def cands(key):
     q = query_of(key[1])
     if not q and key[1].lower() not in {k.lower() for k in geo.get("_alternates", {})}: return []
@@ -179,7 +186,7 @@ for n, r in enumerate(routes):
     pma = r["confidence"] is None
     label = ("Feeder " + r["id"]) if pma else r["short"]
     line = {"id": r["id"], "name": label + ": " + r["name"], "short": r["short"], "mode": r["mode"], "color": PALETTE[n % len(PALETTE)],
-            "speedKmh": 16, "headwayMin": 12 if r["id"] != "ELC" else 9, "fare": 20, "hours": "06:00–23:00", "official": pma, "source": r["source"], "stops": ids}
+            "speedKmh": 17.5, "headwayMin": 12 if r["id"] != "ELC" else 9, "fare": 20, "hours": "06:00–23:00", "official": pma, "source": r["source"], "stops": ids}
     if not pma: line["confidence"] = r["confidence"]; line["color"] = {"R27": "#C2410C", "ELC": "#0891B2"}.get(r["id"], line["color"])
     lines.append(line)
     inventory.append({"system": r["system"], "confidence": r["confidence"] or "high: official PMA route page", "source2": r["source2"], "id": r["id"], "name": r["name"], "start": r["published"][0], "end": r["published"][-1],
