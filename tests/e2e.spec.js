@@ -375,3 +375,25 @@ test("Coverage: Electro electric bus is searchable and used in trips", async ({ 
   await pick(page, "from", "New Garden Town"); await pick(page, "to", "Hamdard Chowk"); await find(page);
   await expect(page.locator("#resultsList")).toContainText("Electro");
 });
+
+test("Travel by: best mix shows mixed routes plus single-kind alternatives", async ({ page }) => {
+  await pick(page, "from", "liberty chowk"); await pick(page, "to", "lahore railway"); await find(page);
+  await expect(page.locator("#resultsList")).toContainText("Mix:");
+  await expect(page.locator("#resultsList")).toContainText("Speedo/e-bus only");
+});
+
+test("Travel by: Speedo only, chosen in the form, uses no train or Metro Bus", async ({ page }) => {
+  await pick(page, "from", "liberty chowk"); await pick(page, "to", "lahore railway");
+  await page.click('label[for="oBus"]'); await find(page);
+  await expect(page.locator(".option").first()).toBeVisible();
+  for (const o of await page.locator(".option").all()) { await expect(o).not.toContainText("Orange Line"); await expect(o).not.toContainText("Metro Bus"); }
+  await expect(page.locator("#tbPref")).toContainText("Speedo & e-bus only");
+});
+
+test("Travel by: switching to Orange Line only in the results re-plans the trip", async ({ page }) => {
+  await pick(page, "from", "Thokar Niaz Baig"); await pick(page, "to", "Lahore Railway Station"); await find(page);
+  await expect(page.locator(".option").first()).toBeVisible();
+  await page.click('label[for="rTrain"]');
+  await expect(page.locator("#resultsList .tag", { hasText: "Orange Line only" }).first()).toBeVisible();
+  for (const o of await page.locator(".option").all()) await expect(o.locator(".chain")).not.toContainText("FRT");
+});

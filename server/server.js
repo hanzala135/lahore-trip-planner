@@ -156,7 +156,8 @@ app.get("/api/route", (req, res) => {
   const pref = ["fastest", "cheapest", "fewest"].includes(req.query.pref) ? req.query.pref : "fastest";
   if (R.distM(a.point, b.point) < 50) return res.status(400).json({ error: "Start and destination are the same place" });
   const t0 = process.hrtime.bigint();
-  const result = R.plan(DATA, a.point, b.point, pref, new Set(db.activeAlerts));
+  const only = ["train", "metro", "bus"].includes(req.query.only) ? req.query.only : "any";
+  const result = R.plan(DATA, a.point, b.point, pref, new Set(db.activeAlerts), only);
   result.ms = Number(process.hrtime.bigint() - t0) / 1e6;
   result.source = "server";
   res.json(result);

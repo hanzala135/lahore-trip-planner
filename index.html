@@ -146,6 +146,12 @@
     </div>
     <div id="sheetBody" class="sheet-body">
       <div id="resultsLive" class="vh" aria-live="polite"></div>
+      <div class="seg small" role="radiogroup" aria-label="Travel by">
+        <input type="radio" name="only2" id="rAny" value="any"><label for="rAny">Best mix</label>
+        <input type="radio" name="only2" id="rTrain" value="train"><label for="rTrain">Orange Line</label>
+        <input type="radio" name="only2" id="rMetro" value="metro"><label for="rMetro">Metro Bus</label>
+        <input type="radio" name="only2" id="rBus" value="bus"><label for="rBus">Speedo &amp; e-bus</label>
+      </div>
       <div id="resultsList"></div>
     </div>
   </section>
@@ -373,6 +379,15 @@
           <input type="radio" name="pref" id="pFast" value="fastest" checked><label for="pFast">Fastest</label>
           <input type="radio" name="pref" id="pCheap" value="cheapest"><label for="pCheap">Cheapest</label>
           <input type="radio" name="pref" id="pFew" value="fewest"><label for="pFew">Fewest changes</label>
+        </div>
+      </fieldset>
+      <fieldset class="prefs">
+        <legend>Travel by</legend>
+        <div class="seg">
+          <input type="radio" name="only" id="oAny" value="any" checked><label for="oAny">Best mix</label>
+          <input type="radio" name="only" id="oTrain" value="train"><label for="oTrain">Orange Line</label>
+          <input type="radio" name="only" id="oMetro" value="metro"><label for="oMetro">Metro Bus</label>
+          <input type="radio" name="only" id="oBus" value="bus"><label for="oBus">Speedo &amp; e-bus</label>
         </div>
       </fieldset>
       <button type="submit" class="primary">Find routes</button>

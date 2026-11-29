@@ -13,6 +13,10 @@
   const fmtDist = (m) => (m < 1000 ? Math.round(m / 10) * 10 + " m" : (m / 1000).toFixed(1) + " km");
   const fmtClock = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const PREF_LABEL = { fastest: "Fastest", cheapest: "Cheapest", fewest: "Fewest changes" };
+  const ONLY_LABEL = { any: "Best mix", train: "Orange Line only", metro: "Metro Bus only", bus: "Speedo & e-bus only" };
+  const GROUP_NAME = { train: "Orange Line", metro: "Metro Bus", bus: "Speedo/e-bus" };
+  const ONLYS = ["any", "train", "metro", "bus"];
+  const onlyNow = () => { const r = $('input[name="only"]:checked'); return r ? r.value : "any"; };
   const inLahore = (p) => p.lat >= 31.30 && p.lat <= 31.75 && p.lng >= 74.10 && p.lng <= 74.60;
   const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
   const ICON = {
@@ -150,7 +154,7 @@
   }
   function renderTripBar() {
     const p = view0() === "detail" && S.detail ? S.detail : S.plan; if (!p) return;
-    $("#tbFrom").textContent = p.from.label; $("#tbTo").textContent = p.to.label; $("#tbPref").textContent = PREF_LABEL[p.pref] || "";
+    $("#tbFrom").textContent = p.from.label; $("#tbTo").textContent = p.to.label; $("#tbPref").textContent = (PREF_LABEL[p.pref] || "") + (p.only && p.only !== "any" ? " · " + ONLY_LABEL[p.only] : "");
   }
   const view0 = () => (location.hash.slice(1) || "home");
   function show(view) {
@@ -489,17 +493,18 @@
     runSearch($('input[name="pref"]:checked').value);
   });
 
-  function runSearch(pref, thenOpen) {
-    S.plan = { from: S.sel.from, to: S.sel.to, pref, result: null };
+  function runSearch(pref, thenOpen, only) {
+    only = ONLYS.includes(only) ? only : onlyNow();
+    S.plan = { from: S.sel.from, to: S.sel.to, pref, only, result: null };
     go("results");
     $("#resultsList").innerHTML = `<p class="fine" aria-hidden="true">Finding routes…</p>` + `<div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>`.repeat(3);
     $("#resultsLive").textContent = "Finding routes";
     $("#tripSummary").textContent = "Searching…";
-    const local = () => { const t0 = performance.now(); const r = R.plan(D, S.sel.from, S.sel.to, pref, S.activeAlerts); r.ms = Math.round(performance.now() - t0); r.source = "browser"; return r; };
+    const local = () => { const t0 = performance.now(); const r = R.plan(D, S.sel.from, S.sel.to, pref, S.activeAlerts, only); r.ms = Math.round(performance.now() - t0); r.source = "browser"; return r; };
     setTimeout(async () => {
       let result;
       if (API.on && navigator.onLine) {
-        const q = new URLSearchParams({ fromLat: S.sel.from.lat, fromLng: S.sel.from.lng, fromLabel: S.sel.from.label, toLat: S.sel.to.lat, toLng: S.sel.to.lng, toLabel: S.sel.to.label, pref });
+        const q = new URLSearchParams({ fromLat: S.sel.from.lat, fromLng: S.sel.from.lng, fromLabel: S.sel.from.label, toLat: S.sel.to.lat, toLng: S.sel.to.lng, toLabel: S.sel.to.label, pref, only });
         const ctl = new AbortController();
         const slowT = setTimeout(() => { const el = $("#resultsList"); if (el && !S.plan.result) el.insertAdjacentHTML("afterbegin", `<p class="slow" role="status">Slow connection. Still waiting for the server…</p>`); }, 4000);
         const stopT = setTimeout(() => ctl.abort(), 12000);
@@ -525,13 +530,14 @@
   function renderResults() {
     const P = S.plan, opts = P.result.options;
     $$('input[name="sort"]').forEach((r) => (r.checked = r.value === P.pref));
+    $$('input[name="only2"]').forEach((r) => (r.checked = r.value === (P.only || "any")));
     $("#tripSummary").textContent = P.from.label + " to " + P.to.label;
     renderTripBar();
     let html = "";
     if (P.result.offline) html += `<div class="notice">You are offline. This route was calculated on your device using saved network data.</div>`;
     if (P.result.rerouted.length) html += `<div class="notice" role="status"><strong>Rerouted</strong> to avoid: ${P.result.rerouted.map(esc).join(", ")} (sample alert)</div>`;
     if (!opts.length) {
-      html += `<div class="notice"><strong>No route found.</strong> We could not find a public transport route between these places${activeAlertList().length ? ", possibly because of an active service alert" : ""}. Try a nearby landmark or station, or check <a href="#alerts">alerts</a>.</div><button class="primary" id="btnChange">Change trip</button>`;
+      html += `<div class="notice"><strong>No route found.</strong> We could not find a public transport route between these places${P.only && P.only !== "any" ? " using " + ONLY_LABEL[P.only].replace(" only", "") + " alone. Try “Best mix”, or check alerts" : ""}${activeAlertList().length ? ", possibly because of an active service alert" : ""}. Try a nearby landmark or station, or check <a href="#alerts">alerts</a>.</div><button class="primary" id="btnChange">Change trip</button>`;
       $("#resultsList").innerHTML = html; $("#resultsLive").textContent = "No route found.";
       $("#btnChange").onclick = () => { go("plan"); F.to.input.focus(); };
       clearRoute(); return;
@@ -540,6 +546,8 @@
     const now = new Date();
     html += opts.map((o, i) => {
       const tags = []; if (o.totals.time === minT) tags.push("Fastest"); if (o.totals.fare === minF) tags.push("Cheapest"); if (o.totals.transfers === minX) tags.push("Fewest changes");
+      const u = o.uses || [];
+      if (o.alt) tags.push("Alternative: " + GROUP_NAME[o.alt] + " only"); else if (u.length === 1) tags.push(GROUP_NAME[u[0]] + " only"); else if (u.length > 1) tags.push("Mix: " + u.map((g) => GROUP_NAME[g]).join(" + "));
       const arrive = fmtClock(new Date(now.getTime() + o.totals.time * 60000));
       return `<div class="option${i === S.activeOpt ? " active" : ""}" style="animation-delay:${i * 70}ms" data-i="${i}">
         <button type="button" class="opt-select" data-i="${i}" aria-pressed="${i === S.activeOpt}" aria-label="Option ${i + 1}: ${fmtMin(o.totals.time)}, ${o.totals.fare} rupees, walk ${fmtDist(o.totals.walk)}, ${o.totals.transfers} changes. Show on map.">
@@ -563,14 +571,20 @@
     drawRoute(opts[S.activeOpt] || opts[0], P.from, P.to, true);
   }
   function openOption(i) { S.activeOpt = i; S.detail = { option: S.plan.result.options[i], from: S.plan.from, to: S.plan.to, pref: S.plan.pref, index: i }; go("detail"); }
+  $$('input[name="only2"]').forEach((r) => (r.onchange = () => {
+    if (!S.plan) return;
+    $$('input[name="only"]').forEach((x) => (x.checked = x.value === r.value));
+    S.sel.from = S.plan.from; S.sel.to = S.plan.to; runSearch(S.plan.pref, null, r.value);
+  }));
   $$('input[name="sort"]').forEach((r) => (r.onchange = () => {
     if (!S.plan || !S.plan.result) return; S.plan.pref = r.value; R.sortOptions(S.plan.result.options, r.value); S.activeOpt = 0;
     $$('input[name="pref"]').forEach((p) => (p.checked = p.value === r.value)); renderResults();
   }));
 
   /* ---------- share ---------- */
-  function shareUrl(from, to, pref, opt) {
+  function shareUrl(from, to, pref, opt, only) {
     const q = new URLSearchParams({ from: from.lat.toFixed(5) + "," + from.lng.toFixed(5), fn: from.label, to: to.lat.toFixed(5) + "," + to.lng.toFixed(5), tn: to.label, pref: pref || "fastest" });
+    if (only && only !== "any") q.set("only", only);
     if (opt != null) q.set("opt", opt);
     return location.origin + location.pathname + "?" + q.toString() + "#results";
   }
@@ -579,7 +593,7 @@
     try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it in WhatsApp, SMS or email."); }
     catch (e) { toast("Your browser blocked copying. Copy the link from the box that opens."); window.prompt("Copy this link:", url); }
   }
-  $("#btnShareTrip").onclick = () => { const P = S.plan; if (P) share("Trip: " + P.from.label + " to " + P.to.label, "Public transport routes from " + P.from.label + " to " + P.to.label + " (Lahore Trip Planner)", shareUrl(P.from, P.to, P.pref)); };
+  $("#btnShareTrip").onclick = () => { const P = S.plan; if (P) share("Trip: " + P.from.label + " to " + P.to.label, "Public transport routes from " + P.from.label + " to " + P.to.label + " (Lahore Trip Planner)", shareUrl(P.from, P.to, P.pref, null, P.only)); };
   function readSharedTrip() {
     const q = new URLSearchParams(location.search);
     const pt = (v, l) => { if (!v) return null; const [lat, lng] = v.split(",").map(Number); const p = { lat, lng, label: (l || "Shared place").slice(0, 120), kind: "Shared" }; return Number.isFinite(lat) && Number.isFinite(lng) && inLahore(p) ? p : null; };
@@ -589,8 +603,10 @@
     const pref = ["fastest", "cheapest", "fewest"].includes(q.get("pref")) ? q.get("pref") : "fastest";
     setPlace("from", a); setPlace("to", b);
     $$('input[name="pref"]').forEach((p) => (p.checked = p.value === pref));
+    const only = ONLYS.includes(q.get("only")) ? q.get("only") : "any";
+    $$('input[name="only"]').forEach((p) => (p.checked = p.value === only));
     const opt = q.get("opt") != null ? parseInt(q.get("opt"), 10) : null;
-    runSearch(pref, Number.isFinite(opt) ? opt : null);
+    runSearch(pref, Number.isFinite(opt) ? opt : null, only);
     return true;
   }
 

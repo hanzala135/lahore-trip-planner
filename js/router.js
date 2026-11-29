@@ -141,9 +141,23 @@
     return { closed, used };
   };
 
-  /* Main entry. Returns { options:[...], rerouted:[alert titles] } */
-  R.plan = function (data, origin, dest, pref, activeAlertIds) {
-    const { closed, used } = R.closedFromAlerts(data, activeAlertIds);
+  /* Travel-by groups: Orange Line = "train", Metro Bus = "metro", Speedo / feeder / Electro = "bus". */
+  R.GROUPS = ["train", "metro", "bus"];
+  R.groupOf = (l) => (l.mode === "Train" ? "train" : l.mode === "Bus" ? "metro" : "bus");
+  // closed set that also shuts every line outside one group
+  const restrict = (data, closed, only) => {
+    if (!R.GROUPS.includes(only)) return closed;
+    const lines = new Set(closed.lines); data.lines.forEach((l) => { if (R.groupOf(l) !== only) lines.add(l.id); });
+    return { stops: closed.stops, lines };
+  };
+  const usesOf = (data, opt) => [...new Set(opt.legs.filter((l) => l.type === "ride").map((l) => R.groupOf(data.lines.find((x) => x.id === l.line))))];
+
+  /* Main entry. Returns { options:[...], rerouted:[alert titles] }.
+     only: "train" | "metro" | "bus" uses that kind of transport alone; anything else = best mix,
+     plus the best single-kind alternative for each kind (marked opt.alt) when it differs. */
+  R.plan = function (data, origin, dest, pref, activeAlertIds, only) {
+    const { closed: alertClosed, used } = R.closedFromAlerts(data, activeAlertIds);
+    const closed = restrict(data, alertClosed, only);
     const g = R.buildGraph(data, origin, dest, closed);
     const seen = new Set(), options = [];
     [pref, "fastest", "cheapest", "fewest"].forEach((p) => {
@@ -154,18 +168,32 @@
       seen.add(opt.signature); opt.foundBy = p; options.push(opt);
     });
     R.sortOptions(options, pref);
+    // two options that ride the same lines in the same order look identical to a person: keep the better one
+    const chain = (o) => o.legs.filter((l) => l.type === "ride").map((l) => l.line).join("+") || "walk";
+    const chains = new Set();
+    const main = options.filter((o) => !chains.has(chain(o)) && chains.add(chain(o))).slice(0, 3), alts = [];
+    if (!R.GROUPS.includes(only)) {
+      R.GROUPS.forEach((grp) => {
+        const path = dijkstra(R.buildGraph(data, origin, dest, restrict(data, alertClosed, grp)), pref);
+        if (!path) return;
+        const opt = toLegs(data, path, origin.label, dest.label);
+        if (seen.has(opt.signature) || chains.has(chain(opt)) || !opt.legs.some((l) => l.type === "ride")) return;
+        seen.add(opt.signature); chains.add(chain(opt)); opt.foundBy = pref; opt.alt = grp; alts.push(opt);
+      });
+    }
+    main.concat(alts).forEach((o) => (o.uses = usesOf(data, o)));
 
     // Reroute check: would the normal (no-disruption) best route use a closed stop or line?
     let rerouted = [];
     if (used.length) {
-      const free = dijkstra(R.buildGraph(data, origin, dest, { stops: new Set(), lines: new Set() }), pref);
+      const free = dijkstra(R.buildGraph(data, origin, dest, restrict(data, { stops: new Set(), lines: new Set() }, only)), pref);
       if (free) {
         const touched = new Set();
         free.forEach((e) => { if (e.line) touched.add("L:" + e.line); if (e.stop && (e.kind === "board" || e.kind === "alight")) touched.add("S:" + e.stop); });
         rerouted = used.filter((a) => touched.has((a.type === "stop" ? "S:" : "L:") + a.target)).map((a) => a.title);
       }
     }
-    return { options: options.slice(0, 3), rerouted };
+    return { options: main.concat(alts), rerouted, only: R.GROUPS.includes(only) ? only : "any" };
   };
 
   R.sortOptions = function (options, pref) {
