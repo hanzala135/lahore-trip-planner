@@ -5,11 +5,19 @@
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
-    "test": "node server/test.js"
+    "test": "node server/test.js",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && playwright test"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "serverless-http": "^3.2.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
 }

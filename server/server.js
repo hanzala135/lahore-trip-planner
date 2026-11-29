@@ -27,7 +27,10 @@ function loadDb() {
   catch (e) { return { activeAlerts: DATA.alerts.filter((a) => a.activeByDefault).map((a) => a.id), updatedAt: null }; }
 }
 let db = loadDb();
-function saveDb() { db.updatedAt = new Date().toISOString(); fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); }
+function saveDb() {
+  db.updatedAt = new Date().toISOString();
+  try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) { console.warn("Could not save alert state:", e.message); }
+}
 
 /* ---------- helpers ---------- */
 const inLahore = (p) => p.lat >= LAHORE.minLat && p.lat <= LAHORE.maxLat && p.lng >= LAHORE.minLng && p.lng <= LAHORE.maxLng;
@@ -71,6 +74,12 @@ function nominatim(q) {
 
 /* ---------- app ---------- */
 const app = express();
+// On Netlify the function may receive "/.netlify/functions/api/route"; map it back to "/api/route"
+app.use((req, res, next) => {
+  const pre = "/.netlify/functions/api";
+  if (req.url.startsWith(pre)) req.url = "/api" + (req.url.slice(pre.length) || "/");
+  next();
+});
 app.use(express.json({ limit: "10kb" }));
 app.disable("x-powered-by");
 

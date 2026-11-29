@@ -14,6 +14,18 @@ A simple multimodal public transport trip planner for Lahore. It is plain HTML, 
 3. Open http://localhost:3000. The top strip says "✓ Connected to server".
 4. Run the API tests with `npm test` (17 tests).
 
+**Automated tests**
+- API tests: `npm test` (17 tests)
+- Browser (Playwright) tests: first time `npx playwright install chromium`, then `npm run test:e2e` (18 tests, one per user flow / STN path). Report: `npx playwright show-report`.
+- Against the live site: `BASE_URL=https://YOUR-SITE.netlify.app npx playwright test`
+
+**Deploy to Netlify (website + backend together, free)**
+1. Log in at https://app.netlify.com (free, sign in with GitHub).
+2. "Add new site" → "Import an existing project" → GitHub → pick `lahore-trip-planner`.
+3. Leave the settings as they are (they come from `netlify.toml`) and click Deploy.
+4. The site and the API (`/api/...`) are live at the `*.netlify.app` link. The strip says "✓ Connected to server".
+Note: on Netlify the alert on/off state is kept in temporary storage, so it can reset to the default.
+
 **Without the backend.** Open `index.html` directly, or host the folder on GitHub Pages. The app notices there is no server and calculates routes in the browser with the same routing code (the strip says "Running in browser").
 
 ## Backend API (Node.js + Express)
@@ -44,6 +56,8 @@ Errors return a clear message with status 400 (bad input, same place, outside La
 | `server/server.js` | Backend API (Express). Uses the same `js/data.js` and `js/router.js` as the browser |
 | `server/test.js` | Automated API tests (`npm test`) |
 | `server/db.json` | Created on first change: stores which alerts are active |
+| `netlify.toml`, `netlify/functions/api.js` | Netlify hosting: website + backend as a serverless function |
+| `tests/e2e.spec.js`, `playwright.config.js` | Playwright browser tests |
 | `vendor/leaflet/` | Leaflet map library (free, open source, stored locally) |
 
 ## External services and browser features used (all free, no API keys)

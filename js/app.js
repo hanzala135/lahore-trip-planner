@@ -100,11 +100,15 @@
 
   /* ---------- views / navigation (hash based, so browser Back works) ---------- */
   const VIEWS = ["plan", "results", "detail", "saved", "alerts", "help"];
+  let firstShow = true;
   function show(view) {
     VIEWS.forEach((v) => ($("#view-" + v).hidden = v !== view));
     const navKey = view === "detail" && S.detail && S.detail.cardId ? "saved" : ["results", "detail"].includes(view) ? "plan" : view;
     $$(".bottomnav a").forEach((a) => (a.dataset.nav === navKey ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-    const h = $("#view-" + view + " h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    // move focus to the new screen's heading (screen readers announce it), but not on first page load,
+    // so the "Skip to main content" link stays the first Tab stop
+    const h = $("#view-" + view + " h2"); if (h && !firstShow) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    firstShow = false;
     window.scrollTo(0, 0);
   }
   function route() {

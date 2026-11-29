@@ -1,0 +1,159 @@
+/* End-to-end usability flow tests. Each test follows one user flow / STN path from the design docs.
+   UF = user flow, STN = state transition network (Design_Flows_STN.md). */
+const { test, expect } = require("@playwright/test");
+
+const pick = async (page, field, text) => {
+  await page.fill(field === "from" ? "#inFrom" : "#inTo", text);
+  await page.locator(`#list${field === "from" ? "From" : "To"} li[data-i]`).first().click();
+};
+const find = (page) => page.click("#tripForm button[type=submit]");
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+});
+
+test("STN-1 Home: page loads with map, form and alerts", async ({ page }) => {
+  await expect(page.locator("h1")).toContainText("Lahore Trip Planner");
+  await expect(page.locator("#homeMap")).toBeVisible();
+  await expect(page.locator("#alertBanner")).toContainText("Anarkali");
+  await expect(page.locator(".bottomnav a")).toHaveCount(4);
+});
+
+test("STN-1 Backend is connected (or browser fallback works)", async ({ page }) => {
+  await expect(page.locator("#apiStatus")).toHaveText(/Connected to server|Running in browser/);
+});
+
+test("STN-1 InputError: empty From/To shows errors and moves focus (H5, H9)", async ({ page }) => {
+  await find(page);
+  await expect(page.locator("#errFrom")).toContainText("Choose a starting place");
+  await expect(page.locator("#inFrom")).toBeFocused();
+  await expect(page.locator("#inFrom")).toHaveAttribute("aria-invalid", "true");
+});
+
+test("STN-1 NoMatch: unknown text shows a helpful message", async ({ page }) => {
+  await page.fill("#inTo", "qqqq");
+  await expect(page.locator("#listTo")).toContainText(/No place found|Searching addresses/);
+});
+
+test("STN-1 Same place error", async ({ page }) => {
+  await pick(page, "from", "badshahi"); await pick(page, "to", "badshahi");
+  await find(page);
+  await expect(page.locator("#errTo")).toContainText("same place");
+});
+
+test("UF2 Visitor: cheapest route to a landmark, keyboard only", async ({ page }) => {
+  await page.fill("#inFrom", "liberty"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
+  await page.fill("#inTo", "badshahi"); await page.keyboard.press("Enter");
+  await page.click("label[for=pCheap]"); await find(page);
+  await expect(page.locator("#resultsLive")).toContainText("sorted by Cheapest");
+  const fares = await page.locator(".option .facts b").allTextContents();
+  const rs = fares.filter((t) => t.startsWith("Rs")).map((t) => +t.replace("Rs ", ""));
+  expect(rs[0]).toBe(Math.min(...rs));
+});
+
+test("UF3 Elderly: fewest changes is sorted first", async ({ page }) => {
+  await pick(page, "from", "punjab university"); await pick(page, "to", "shalimar");
+  await page.click("label[for=pFew]"); await find(page);
+  await expect(page.locator(".option").first()).toContainText("Fewest changes");
+});
+
+test("UF5 Fare shown on every option and in details with steps", async ({ page }) => {
+  await pick(page, "from", "liberty"); await pick(page, "to", "badshahi"); await find(page);
+  for (const o of await page.locator(".option").all()) await expect(o).toContainText("Rs");
+  await page.locator(".option").first().click();
+  await expect(page.locator(".summary")).toContainText("fare");
+  await expect(page.locator(".steps")).toContainText("Board");
+  await expect(page.locator(".steps")).toContainText("Arrive at");
+});
+
+test("UF4 Disruption: route avoids closed Anarkali and says Rerouted", async ({ page }) => {
+  await pick(page, "from", "model town park"); await pick(page, "to", "lahore railway"); await find(page);
+  await expect(page.locator(".notice")).toContainText("Rerouted");
+  for (const o of await page.locator(".option").all()) await expect(o).not.toContainText("Anarkali");
+  await page.locator(".option").first().click();
+  await expect(page.locator(".steps")).not.toContainText("Anarkali");
+});
+
+test("STN-3 Alerts: switching an alert off removes the banner", async ({ page }) => {
+  await page.click("[data-nav=alerts]");
+  await page.locator('input[data-aid="A1"]').uncheck();
+  await page.click("[data-nav=plan]");
+  await expect(page.locator("#alertBanner")).not.toContainText("Anarkali");
+  await page.click("[data-nav=alerts]"); await page.locator('input[data-aid="A1"]').check(); // restore
+});
+
+test("UF1 Student: save place, use chip, save offline card, undo", async ({ page }) => {
+  await pick(page, "from", "model town park");
+  await page.click("[data-saveplace=from]"); await page.fill("#saveName", "Home"); await page.click("#saveForm button[type=submit]");
+  await expect(page.locator(".chip")).toContainText("Home");
+  await page.click("[data-clear=from]"); await page.locator(".chip").click();
+  await expect(page.locator("#inFrom")).toHaveValue(/Home/);
+  await pick(page, "to", "uet lahore"); await find(page);
+  await page.locator(".option").first().click();
+  await page.click("#btnSaveCard");
+  await expect(page.locator("#toast")).toContainText("saved");
+  await page.locator("#toast button").click(); // Undo (H3)
+  await expect(page.locator("#btnSaveCard")).toBeVisible();
+  await page.click("#btnSaveCard");
+  await page.click("[data-nav=saved]");
+  await expect(page.locator("#savedCards li")).toHaveCount(1);
+  await page.locator("[data-openc]").click();
+  await expect(page.locator("#h-detail")).toHaveText("Offline route card");
+});
+
+test("STN-3 Delete saved place with Undo", async ({ page }) => {
+  await pick(page, "from", "uet lahore");
+  await page.click("[data-saveplace=from]"); await page.fill("#saveName", "Campus"); await page.click("#saveForm button[type=submit]");
+  await page.click("[data-nav=saved]");
+  await page.locator("[data-delp]").click();
+  await expect(page.locator("#savedPlaces")).toContainText("No saved places");
+  await page.locator("#toast button").click();
+  await expect(page.locator("#savedPlaces")).toContainText("Campus");
+});
+
+test("Map: tap the home map and set From", async ({ page }) => {
+  const box = await page.locator("#homeMap").boundingBox();
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.55);
+  await page.locator(".pop button[data-set=from]").click();
+  await expect(page.locator("#inFrom")).toHaveValue(/Map point near/);
+});
+
+test("Map dialog: pick destination and cancel/confirm", async ({ page }) => {
+  await page.click("[data-map=to]");
+  await expect(page.locator("#mapUse")).toBeDisabled();
+  const box = await page.locator("#map").boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator("#mapUse")).toBeEnabled();
+  await page.click("#mapUse");
+  await expect(page.locator("#inTo")).toHaveValue(/Map point near/);
+});
+
+test("Voice: dialog opens with language choice or unsupported message", async ({ page }) => {
+  await page.click("[data-voice=to]");
+  await expect(page.locator("#voiceBody")).toContainText(/Urdu|not supported/);
+  await page.keyboard.press("Escape");
+});
+
+test("Accessibility: text size and high contrast toggles", async ({ page }) => {
+  await page.click("#btnText");
+  await expect(page.locator("html")).toHaveClass(/t2/);
+  await page.click("#btnContrast");
+  await expect(page.locator("html")).toHaveClass(/hc/);
+  await expect(page.locator("#btnContrast")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Accessibility: skip link and labelled inputs", async ({ page }) => {
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip")).toBeFocused();
+  await expect(page.getByLabel(/^From/)).toBeVisible();
+  await expect(page.getByLabel(/^To/)).toBeVisible();
+});
+
+test("Swap From and To", async ({ page }) => {
+  await pick(page, "from", "liberty"); await pick(page, "to", "badshahi");
+  await page.click("#btnSwap");
+  await expect(page.locator("#inFrom")).toHaveValue("Badshahi Mosque");
+  await expect(page.locator("#inTo")).toHaveValue(/Liberty/);
+});
