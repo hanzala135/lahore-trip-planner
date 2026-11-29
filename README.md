@@ -16,7 +16,7 @@ A simple multimodal public transport trip planner for Lahore. It is plain HTML, 
 
 **Automated tests**
 - API tests: `npm test` (17 tests)
-- Browser (Playwright) tests: first time `npx playwright install chromium`, then `npm run test:e2e` (20 tests, one per user flow / STN path). Report: `npx playwright show-report`.
+- Browser (Playwright) tests: first time `npx playwright install chromium`, then `npm run test:e2e` (26 tests, one per user flow / STN path). Report: `npx playwright show-report`.
 - Against the live site: `BASE_URL=https://YOUR-SITE.netlify.app npx playwright test`
 
 **Deploy to Netlify (website + backend together, free)**
@@ -36,6 +36,7 @@ Note: on Netlify the alert on/off state is kept in temporary storage, so it can 
 | GET | `/api/network` | All lines, stations, landmarks |
 | GET | `/api/search?q=badshahi` | Search stations and landmarks (English or Urdu) |
 | GET | `/api/geocode?q=johar town` | Street address search via OpenStreetMap Nominatim (free; cached; max 1 request/second) |
+| GET | `/api/resolve-link?url=https://maps.app.goo.gl/...` | Opens a Google Maps short link and returns the full link (only map hosts allowed) |
 | GET | `/api/nearest?lat=..&lng=..` | Nearest station or landmark to a point |
 | GET | `/api/route?fromLat=..&fromLng=..&toLat=..&toLng=..&pref=fastest\|cheapest\|fewest` | Multimodal route options (graph + Dijkstra) |
 | GET | `/api/alerts` | Service alerts and whether they are active |

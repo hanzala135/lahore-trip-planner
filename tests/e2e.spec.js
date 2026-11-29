@@ -88,8 +88,8 @@ test("STN-3 Alerts: switching an alert off removes the banner", async ({ page })
 test("UF1 Student: save place, use chip, save offline card, undo", async ({ page }) => {
   await pick(page, "from", "model town park");
   await page.click("[data-saveplace=from]"); await page.fill("#saveName", "Home"); await page.click("#saveForm button[type=submit]");
-  await expect(page.locator(".chip")).toContainText("Home");
-  await page.click("[data-clear=from]"); await page.locator(".chip").click();
+  await expect(page.locator("#savedChips .chip")).toContainText("Home");
+  await page.click("[data-clear=from]"); await page.locator("#savedChips .chip").click();
   await expect(page.locator("#inFrom")).toHaveValue(/Home/);
   await pick(page, "to", "uet lahore"); await find(page);
   await page.locator(".option").first().click();
@@ -146,6 +146,7 @@ test("Help pages: FAQ, How to use and in-app 404", async ({ page }) => {
 });
 
 test("Voice: dialog opens with language choice or unsupported message", async ({ page }) => {
+  await page.click("#moreOpts summary");
   await page.click("[data-voice=to]");
   await expect(page.locator("#voiceBody")).toContainText(/Urdu|not supported/);
   await page.keyboard.press("Escape");
@@ -171,4 +172,55 @@ test("Swap From and To", async ({ page }) => {
   await page.click("#btnSwap");
   await expect(page.locator("#inFrom")).toHaveValue("Badshahi Mosque");
   await expect(page.locator("#inTo")).toHaveValue(/Liberty/);
+});
+
+test("Navigation: Back and Home buttons on inner pages", async ({ page }) => {
+  await expect(page.locator("#pagebar")).toBeHidden();
+  await page.click(".bottomnav [data-nav=help]");
+  await page.click("a[href='#faq']");
+  await expect(page.locator("#pagebar")).toBeVisible();
+  await page.click("#navBack");
+  await expect(page.locator("#h-help")).toBeVisible();
+  await page.click("#navHome");
+  await expect(page.locator("#h-plan")).toBeVisible();
+});
+
+test("Paste: coordinates and a Google Maps link are accepted", async ({ page }) => {
+  await page.fill("#inTo", "31.5880, 74.3100");
+  await expect(page.locator("#listTo")).toContainText("Pasted location");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#inTo")).toHaveValue(/Pasted location/);
+  await page.fill("#inFrom", "https://www.google.com/maps/place/X/@31.51,74.34,17z/data=!3m1!4b1!3d31.5110!4d74.3450");
+  await expect(page.locator("#listFrom")).toContainText("Pasted location");
+  await page.keyboard.press("Enter");
+  await find(page);
+  await expect(page.locator("#resultsLive")).toContainText("found");
+});
+
+test("Paste: a location outside Lahore gives a clear reason", async ({ page }) => {
+  await page.fill("#inTo", "24.8607, 67.0011");
+  await expect(page.locator("#listTo")).toContainText("outside Lahore");
+  await page.fill("#inTo", "https://example.com/page");
+  await expect(page.locator("#listTo")).toContainText("no location");
+});
+
+test("Theme: cycles System, Light, Dark", async ({ page }) => {
+  await page.click("#btnTheme"); await expect(page.locator("html")).toHaveAttribute("data-themepref", "light");
+  await page.click("#btnTheme"); await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.click("#btnTheme"); await expect(page.locator("html")).toHaveAttribute("data-themepref", "system");
+});
+
+test("Full map: panel hides and shows", async ({ page }) => {
+  await page.click("#btnPanel");
+  await expect(page.locator("#btnPanel")).toHaveText("Show panel");
+  await page.click("#btnPanel");
+  await expect(page.locator("#btnPanel")).toHaveText("Full map");
+});
+
+test("Offline: banner explains, and routes still work on the device", async ({ page, context }) => {
+  await context.setOffline(true);
+  await expect(page.locator("#netBanner")).toContainText("You are offline");
+  await pick(page, "from", "model town park"); await pick(page, "to", "uet lahore"); await find(page);
+  await expect(page.locator("#resultsList")).toContainText("calculated on your device");
+  await context.setOffline(false);
 });

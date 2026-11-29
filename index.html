@@ -26,6 +26,11 @@
   </nav>
   <div class="top-actions">
     <span id="offlineBadge" class="badge" hidden>Offline</span>
+    <button id="btnTheme" class="ghost-btn" aria-label="Theme: system">
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="i-auto" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 20h7M12 16.5V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
     <button id="btnText" class="ghost-btn" aria-label="Text size">Aa</button>
     <button id="btnContrast" class="ghost-btn" aria-pressed="false" aria-label="High contrast">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
@@ -33,8 +38,14 @@
   </div>
 </header>
 
+<div id="progress" class="progress" aria-hidden="true" hidden><span></span></div>
+<div id="netBanner" class="netbanner" role="status" hidden></div>
 <div class="shell" id="shell">
 <main id="main" tabindex="-1" class="panel">
+  <div class="pagebar" id="pagebar" hidden>
+    <button type="button" class="navbtn" id="navBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+    <button type="button" class="navbtn" id="navHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home</button>
+  </div>
 
   <!-- ===== W1 PLAN ===== -->
   <section id="view-plan" class="view" aria-labelledby="h-plan">
@@ -69,12 +80,20 @@
       <p id="errFrom" class="error" role="alert"></p>
       <p id="errTo" class="error" role="alert"></p>
 
+      <p class="hint">Tip: you can paste a Google Maps link or coordinates such as <span class="mono">31.5204, 74.3587</span>.</p>
       <div class="tools">
         <button type="button" class="linkbtn" id="btnLocate">Use my location</button>
-        <button type="button" class="linkbtn" data-map="from">Choose start on map</button>
         <button type="button" class="linkbtn" data-map="to">Choose destination on map</button>
-        <button type="button" class="linkbtn" data-voice="to">Speak destination</button>
       </div>
+      <details class="more" id="moreOpts">
+        <summary>More options</summary>
+        <div class="tools">
+          <button type="button" class="linkbtn" data-map="from">Choose start on map</button>
+          <button type="button" class="linkbtn" data-voice="to">Speak destination</button>
+          <button type="button" class="linkbtn" data-voice="from">Speak start</button>
+          <button type="button" class="linkbtn" id="btnPasteHelp">How to paste a link</button>
+        </div>
+      </details>
 
       <fieldset class="prefs">
         <legend>Route preference</legend>
@@ -87,6 +106,11 @@
       <button type="submit" class="primary">Find routes</button>
     </form>
 
+    <div class="block" id="popularBlock">
+      <h3>Popular destinations</h3>
+      <div id="popular" class="chips" aria-label="Popular destinations"></div>
+    </div>
+
     <div class="block" id="savedBlock">
       <div class="block-head"><h3>Saved places</h3>
         <span class="saveas">Save:
@@ -95,17 +119,17 @@
       <div id="savedChips" class="chips" aria-label="Saved places"></div>
     </div>
 
-    <div class="block">
-      <h3>Network</h3>
+    <details class="block fold">
+      <summary>Network map key and data</summary>
       <ul class="legend" id="legend" aria-label="Map legend"></ul>
       <p class="fine" id="dataNote"></p>
       <p class="fine"><span id="apiStatus">Checking server…</span> · <a href="#data">About the data</a></p>
-    </div>
+    </details>
   </section>
 
   <!-- ===== W7/W8/W9 RESULTS ===== -->
   <section id="view-results" class="view" aria-labelledby="h-results" hidden>
-    <div class="viewbar"><button class="back" data-go="plan" aria-label="Back to search">Back</button><h2 id="h-results" class="title sm">Routes</h2>
+    <div class="viewbar"><h2 id="h-results" class="title sm">Routes</h2>
       <button class="linkbtn share-btn" id="btnShareTrip">Share</button></div>
     <p id="tripSummary" class="trip"></p>
     <div class="seg small" role="radiogroup" aria-label="Sort routes by">
@@ -119,7 +143,7 @@
 
   <!-- ===== W10 DETAIL / W14 CARD ===== -->
   <section id="view-detail" class="view" aria-labelledby="h-detail" hidden>
-    <div class="viewbar"><button class="back" id="detailBack">Back</button><h2 id="h-detail" class="title sm">Route details</h2></div>
+    <div class="viewbar"><h2 id="h-detail" class="title sm">Route details</h2></div>
     <div id="detailBody"></div>
   </section>
 
@@ -188,6 +212,9 @@
     <details><summary>Voice input does not work.</summary><p>Voice needs Chrome or Edge, an internet connection and microphone permission. If it still fails, type the place.</p></details>
     <details><summary>“My location” does not work.</summary><p>Allow location in your browser. It only works inside Lahore. You can always tap the map instead.</p></details>
     <details><summary>A place I typed is not found.</summary><p>Try a nearby landmark or station, check the spelling, or choose the point on the map.</p></details>
+    <details><summary>Can I paste a Google Maps link or coordinates?</summary><p>Yes. Paste a Google Maps or OpenStreetMap link, or coordinates such as 31.5204, 74.3587, into Start or Destination. Short links (maps.app.goo.gl) need an internet connection to open. If the place is outside Lahore you will be told, because the planner only covers Lahore.</p></details>
+    <details><summary>Does the map work offline?</summary><p>Map areas you have already looked at are kept on your device and show without internet. You can also plan trips between stations and landmarks offline. Downloading the whole city map in advance is not offered, because the free OpenStreetMap service does not allow bulk downloads.</p></details>
+    <details><summary>How do I switch to dark mode?</summary><p>Press the theme button in the top bar. It switches between System, Light and Dark.</p></details>
     <details><summary>Do I need an account?</summary><p>No. There is no login. Your saved places stay on your device.</p></details>
   </section>
 
@@ -247,6 +274,8 @@
 
 <div class="mapwrap" id="mapwrap">
   <div id="homeMap" role="application" aria-label="Map of Lahore public transport. Drag to move, scroll or pinch to zoom. Tap a station, landmark or point to set it as start or destination."></div>
+  <button type="button" id="btnPanel" class="panelbtn" aria-pressed="false">Full map</button>
+  <div id="mapStatus" class="mapstatus" role="status" hidden></div>
   <div id="pickHint" class="pickhint" role="status" hidden><span id="pickText">Tap the map to choose a point</span> <button type="button" id="pickCancel">Cancel</button></div>
 </div>
 </div>

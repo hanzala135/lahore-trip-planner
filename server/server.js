@@ -112,6 +112,33 @@ app.get("/api/geocode", async (req, res) => {
   }
 });
 
+/* Resolve short map links (e.g. maps.app.goo.gl/...) to the full URL that contains the coordinates.
+   Only well-known map link hosts are allowed, and at most 5 redirects are followed. */
+const SHORT_HOSTS = new Set(["maps.app.goo.gl", "goo.gl", "g.co", "maps.google.com", "www.google.com", "google.com", "www.google.com.pk", "google.com.pk"]);
+function headOnce(u) {
+  return new Promise((resolve, reject) => {
+    const req = https.request(u, { method: "GET", headers: { "User-Agent": "Mozilla/5.0 (LahoreTripPlanner-StudentPrototype)" }, timeout: 8000 }, (res) => { res.resume(); resolve({ status: res.statusCode, location: res.headers.location }); });
+    req.on("timeout", () => req.destroy(new Error("The link took too long to open")));
+    req.on("error", reject); req.end();
+  });
+}
+app.get("/api/resolve-link", async (req, res) => {
+  let u;
+  try { u = new URL(String(req.query.url || "")); } catch (e) { return res.status(400).json({ error: "That is not a valid link" }); }
+  if (u.protocol !== "https:" || !SHORT_HOSTS.has(u.hostname)) return res.status(400).json({ error: "Only Google Maps short links can be opened here" });
+  try {
+    for (let i = 0; i < 5; i++) {
+      const r = await headOnce(u.toString());
+      if (r.status >= 300 && r.status < 400 && r.location) {
+        u = new URL(r.location, u);
+        if (/[@!]|[?&](q|ll|query|center)=/.test(decodeURIComponent(u.toString())) && /-?\d+\.\d+/.test(u.toString())) break;
+        if (!SHORT_HOSTS.has(u.hostname)) break;
+      } else break;
+    }
+    res.json({ url: u.toString() });
+  } catch (e) { res.status(502).json({ error: "The short link could not be opened: " + e.message }); }
+});
+
 app.get("/api/nearest", (req, res) => {
   const lat = parseFloat(req.query.lat), lng = parseFloat(req.query.lng);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return res.status(400).json({ error: "lat and lng must be numbers" });
