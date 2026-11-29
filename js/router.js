@@ -109,6 +109,14 @@
         // direction = last stop of the line in travel direction
         const st = lineById[leg.line].stops, i0 = st.indexOf(leg.fromId), i1 = st.indexOf(leg.toId);
         leg.towards = data.stops[i1 > i0 ? st[st.length - 1] : st[0]].name;
+        leg.hours = lineById[leg.line].hours || null;
+        // distance-based fare (e.g. Orange Line): measure the ride along the stops
+        const fb = lineById[leg.line].fareByKm;
+        if (fb) {
+          let km = 0, prev = data.stops[leg.fromId];
+          leg.stopsList.forEach((sid) => { km += R.distM(prev, data.stops[sid]) / 1000; prev = data.stops[sid]; });
+          leg.km = km; leg.fare = (fb.find((b) => km <= b[0]) || fb[fb.length - 1])[1];
+        }
       }
     });
     // drop zero-length walks (e.g. the start point is the station itself)

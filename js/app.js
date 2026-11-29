@@ -276,7 +276,7 @@
         <div class="facts"><span>💰 <b>Rs ${o.totals.fare}</b></span><span>🚶 <b>${fmtDist(o.totals.walk)}</b> walk</span><span>🔁 <b>${o.totals.transfers}</b> ${o.totals.transfers === 1 ? "change" : "changes"}</span></div>
         <div class="chain">${chainHTML(o)}</div></button>`;
     }).join("");
-    html += `<p class="muted">Times and fares are estimates from <strong>sample data</strong>. Route calculated in ${P.result.ms} ms.</p>`;
+    html += `<p class="muted">Fares from public sources; times are <strong>estimates</strong>. Route calculated in ${P.result.ms} ms.</p>`;
     $("#resultsList").innerHTML = html;
     $("#resultsLive").textContent = opts.length + (opts.length === 1 ? " route found" : " routes found") + ", sorted by " + PREF_LABEL[P.pref] + ".";
     $$("#resultsList .option").forEach((b) => (b.onclick = () => { S.detail = { option: opts[+b.dataset.i], from: P.from, to: P.to }; go("detail"); }));
@@ -294,7 +294,7 @@
     let html = "";
     if (isCard) html += `<div class="notice"><strong>Saved copy</strong> from ${new Date(d.savedAt).toLocaleString()}. Works offline. Alerts and times may have changed since then.</div>`;
     html += `<p><strong>${esc(d.from.label)}</strong> → <strong>${esc(d.to.label)}</strong></p>`;
-    html += `<div class="summary"><div><b>${fmtMin(t.time)}</b><span>total time</span></div><div><b>Rs ${t.fare}</b><span>fare (sample)</span></div><div><b>${fmtDist(t.walk)}</b><span>walking</span></div><div><b>${t.transfers}</b><span>${t.transfers === 1 ? "change" : "changes"}</span></div></div>`;
+    html += `<div class="summary"><div><b>${fmtMin(t.time)}</b><span>total time</span></div><div><b>Rs ${t.fare}</b><span>fare</span></div><div><b>${fmtDist(t.walk)}</b><span>walking</span></div><div><b>${t.transfers}</b><span>${t.transfers === 1 ? "change" : "changes"}</span></div></div>`;
     if (!isCard && navigator.onLine && window.L) html += `<div id="detailMap" role="img" aria-label="Map of this route. The steps below describe the same route."></div>`;
     html += `<ol class="steps">`;
     let rideNo = 0;
@@ -306,7 +306,7 @@
         rideNo++;
         const n = l.stopsList.length;
         html += `<li style="--leg:${l.color}"><span class="dot" aria-hidden="true">${l.mode === "Train" ? "🚆" : "🚌"}</span><div class="title">${rideNo > 1 ? "Change: " : ""}Board ${esc(l.lineName)} towards ${esc(l.towards)}</div>
-          <div class="sub">At ${esc(l.from)} station · wait about ${fmtMin(l.wait)} · fare Rs ${l.fare} (sample)</div></li>
+          <div class="sub">At ${esc(l.from)} station · wait about ${fmtMin(l.wait)} (estimate) · fare Rs ${l.fare}${l.km ? " for about " + l.km.toFixed(1) + " km" : ""}${l.hours ? " · runs " + esc(l.hours) : ""}</div></li>
           <li style="--leg:${l.color}"><span class="dot" aria-hidden="true">⏏</span><div class="title">Get off at ${esc(l.to)}</div><div class="sub">${n} ${n === 1 ? "stop" : "stops"} · about ${fmtMin(l.time)}</div></li>`;
       }
     });
@@ -383,7 +383,7 @@
     $("#mapNearest").textContent = "";
     const dlg = $("#dlgMap"); dlg.showModal();
     if (!window.L) { $("#mapHint").textContent = "The map could not load. Please type the place instead."; return; }
-    $("#mapHint").textContent = navigator.onLine ? "Tap the map to drop a pin. Coloured lines are transport lines (sample)." : "You are offline, so map images may not load. You can still tap, or type the place instead.";
+    $("#mapHint").textContent = navigator.onLine ? "Tap the map to drop a pin. Coloured lines are transport lines (station positions are approximate)." : "You are offline, so map images may not load. You can still tap, or type the place instead.";
     if (!pickMap) {
       pickMap = L.map("map").setView([31.535, 74.32], 12);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(pickMap);

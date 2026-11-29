@@ -27,4 +27,4 @@ A simple multimodal public transport trip planner for Lahore. It is plain HTML, 
 - Browser speech recognition (only for the Speak button; Chrome/Edge, needs internet; the browser may send audio to its speech service)
 
 ## Data honesty
-Line names are real, but stops are a small subset, and coordinates, times and fares are **sample values that have not been checked**. Feeder F1 and F2 are made up. To use real data, edit `js/data.js` only.
+Station names and order (Orange Line 26, Metro Bus 27) and fares come from public sources (see the top of `js/data.js`). Station positions, speeds and waiting times are **estimates**. Feeder F1 and F2 are **made up**. Alerts are samples. To use real data, edit `js/data.js` only.
