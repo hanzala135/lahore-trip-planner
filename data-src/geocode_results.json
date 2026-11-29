@@ -1500,6 +1500,241 @@
 74.4958
 ]
 ]
+},
+"Jinnah Bus Terminal": {
+"query": "Jinnah Bus Terminal, Lahore",
+"results": [
+[
+31.46656,
+74.22568
+]
+]
+},
+"Eden Canal Villas": {
+"query": "Eden Canal Villas, Lahore",
+"results": [
+[
+31.45894,
+74.23073
+]
+]
+},
+"Muhafiz Town Market": {
+"query": "Muhafiz Town, Lahore",
+"results": [
+[
+31.45357,
+74.21594
+]
+]
+},
+"Rajput Town": {
+"query": "Rajput Town, Lahore",
+"results": [
+[
+31.45136,
+74.21559
+]
+]
+},
+"Green Fort 2": {
+"query": "Green Fort 2, Lahore",
+"results": [
+[
+31.49377,
+74.36935
+]
+]
+},
+"P&D Society": {
+"query": "P&D Society, Lahore",
+"results": [
+[
+31.42767,
+74.19244
+]
+]
+},
+"NESPAK Society": {
+"query": "NESPAK Society, Lahore",
+"results": [
+[
+31.42217,
+74.18853
+]
+]
+},
+"Izmir Town": {
+"query": "Izmir Town, Lahore",
+"results": [
+[
+31.41111,
+74.17703
+],
+[
+31.42135,
+74.1803
+],
+[
+31.41957,
+74.19959
+],
+[
+31.42136,
+74.18458
+]
+]
+},
+"Jubilee Town": {
+"query": "Jubilee Town, Lahore",
+"results": [
+[
+31.41825,
+74.18393
+],
+[
+31.40716,
+74.1899
+]
+]
+},
+"Mian Chowk": {
+"query": "Mian Chowk, Lahore",
+"results": [
+[
+31.43063,
+74.30507
+]
+]
+},
+"Indus Hospital": {
+"query": "Indus Hospital, Lahore",
+"results": [
+[
+31.24059,
+74.21282
+]
+]
+},
+"Canal Garden": {
+"query": "Canal Garden, Lahore",
+"results": [
+[
+31.51953,
+74.32668
+],
+[
+31.50386,
+74.31198
+],
+[
+31.49444,
+74.30295
+],
+[
+31.51566,
+74.32209
+]
+]
+},
+"Bahria Town": {
+"query": "Bahria Town, Lahore",
+"results": [
+[
+31.38136,
+74.18635
+],
+[
+31.35285,
+74.16834
+],
+[
+31.37603,
+74.16531
+],
+[
+31.38988,
+74.16868
+]
+]
+},
+"Bagh Jinnah": {
+"query": "Bagh-e-Jinnah, Lahore",
+"results": [
+[
+31.5524,
+74.32885
+]
+]
+},
+"Abid Market": {
+"query": "Abid Market, Lahore",
+"results": [
+[
+31.46162,
+74.34784
+],
+[
+31.52459,
+74.34478
+],
+[
+31.55003,
+74.31656
+]
+]
+},
+"Fazlia Colony": {
+"query": "Fazlia Colony, Lahore",
+"results": [
+[
+31.52618,
+74.32591
+]
+]
+},
+"Punjab College": {
+"query": "Punjab College, Lahore",
+"results": [
+[
+31.58118,
+74.47904
+]
+]
+},
+"New Garden Town": {
+"query": "New Garden Town, Lahore",
+"results": [
+[
+31.50705,
+74.31701
+],
+[
+31.50095,
+74.31839
+],
+[
+31.50105,
+74.31886
+],
+[
+31.5011,
+74.31917
+]
+]
+},
+"Riphah University": {
+"query": "Riphah International University, Lahore",
+"results": [
+[
+31.4486,
+74.31556
+],
+[
+31.37801,
+74.23187
+]
+]
 }
 }
 }

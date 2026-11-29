@@ -6,7 +6,7 @@ const srv = app.listen(0, async () => {
   const base = "http://localhost:" + srv.address().port;
   const get = async (p, opt) => { const r = await fetch(base + p, opt); return { status: r.status, body: await r.json() }; };
   let pass = 0; const t = async (name, fn) => { try { await fn(); pass++; console.log("PASS", name); } catch (e) { console.log("FAIL", name, "-", e.message); process.exitCode = 1; } };
-  await t("health", async () => { const r = await get("/api/health"); assert.equal(r.status, 200); assert.equal(r.body.lines, 17); }); // Orange Line + Metrobus + 15 PMA feeder routes
+  await t("health", async () => { const r = await get("/api/health"); assert.equal(r.status, 200); assert.equal(r.body.lines, 19); }); // Orange Line + Metrobus + 15 PMA feeder routes + Route 27 + Electro
   await t("network has 26 Orange Line stations", async () => { const r = await get("/api/network"); assert.equal(r.body.lines.find((l) => l.id === "OL").stops.length, 26); });
   await t("network has 27 Metro Bus stations", async () => { const r = await get("/api/network"); assert.equal(r.body.lines.find((l) => l.id === "MB").stops.length, 27); });
   await t("search by landmark", async () => { const r = await get("/api/search?q=badshahi"); assert.equal(r.body.results[0].label, "Badshahi Mosque"); });

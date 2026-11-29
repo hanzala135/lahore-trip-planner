@@ -1,0 +1,29 @@
+{
+  "_about": "Lahore bus routes that run today but are NOT on the PMA website (checked 30 Nov 2026). Stop names and order are copied from the news sources below, spelling kept. Confidence is lower than the PMA routes: the route is confirmed by government or several news sources, the stop list by news reports only.",
+  "routes": [
+    {
+      "id": "R27", "short": "Route 27", "mode": "Feeder bus",
+      "name": "Jinnah Bus Terminal - Bahria Town",
+      "system": "Speedo (PMA), launched 14 Feb 2026",
+      "source": "https://propakistani.pk/2026/02/14/punjab-launches-new-speedo-bus-route-in-lahore/",
+      "source2": "https://www.drivepk.com/blog/new-speedo-bus-route-27-in-lahore-jinnah-terminal-to-bahria-town-full-details",
+      "confidence": "medium: two news reports name PMA as operator and give the same 22 stops; not on the PMA website",
+      "interchange": "Orange Line at Thokar Niaz Baig",
+      "stops": ["Jinnah Bus Terminal", "Thokar Niaz Baig", "Daewoo Terminal", "Doctor Society", "Eden Canal Villas", "Basco Society", "Muhafiz Town Market", "Rajput Town", "EME Society", "Aabpara Market", "Green Fort 2", "Saleem Memorial Hospital", "P&D Society", "NESPAK Society", "Izmir Town", "Jubilee Town", "Mian Chowk", "Indus Hospital", "Shahkam Chowk", "Canal Garden", "Alwaiz Tower", "Bahria Town"]
+    },
+    {
+      "id": "ELC", "short": "Electro", "mode": "Electric bus",
+      "name": "Railway Station - Minhaj University (Green Town)",
+      "system": "Electro electric bus (Punjab Transport Department), running since Feb 2025",
+      "source": "https://smu.punjab.gov.pk/electric-buses",
+      "source2": "https://english.aaj.tv/news/330403738/electro-punjab-here-are-routes-for-electric-bus-service-electro-in-lahore",
+      "confidence": "medium: route and endpoints from the Punjab government (SMU) page; the stop list is from news reports (Aaj, ProPakistani)",
+      "interchange": "Orange Line at Railway Station; Metro Bus at Shama and Ichhra",
+      "stops": ["Railway Station", "Haji Camp", "Police Lines", "Shimla Pahari", "Roznama Jang", "Muslim League House", "Club Chowk", "Governor House", "Bagh Jinnah", "Zoo", "Charing Cross", "Ganga Ram Hospital", "Waris Road", "Abid Market", "Mozang", "Shama", "Ichhra", "Fazlia Colony", "Rahman Pura", "Ichhra Bridge", "Punjab College", "New Garden Town", "Campus Bridge", "Punjab University Gate No. 4", "Hailey College", "IBA Stop", "Shah Di Khoi", "Ravi Chowk", "Shouq Chowk", "Akbar Chowk", "Township Bazaar", "Mochi Pura", "Model Road Link Road", "Honda Mor", "Government Employees Society", "Pindi Stop", "Riphah University", "Nursery Bus Stop", "Hamdard Chowk", "Minhaj University"]
+    }
+  ],
+  "checked_not_added": [
+    {"what": "Canal Road (Thokar Niaz Baig - Harbanspura) Yellow Line / electric tram", "why": "Planned only. Feasibility done May 2025; Canal Road dropped from tram plan June 2026; Nov 2026 reports say launch 'next week' with no stop list. Not running.", "sources": ["https://www.dawn.com/news/1922000", "https://en.dailypakistan.com.pk/23-Jun-2026/canal-road-dropped-from-lahore-electric-tram-plan-under-new-cbd-to-istanbul-chowk-route-plan", "https://en.dailypakistan.com.pk/25-Nov-2026/lahore-getting-its-first-electric-tram-next-week-check-routes-launch-details"]},
+    {"what": "Speedo 'routes 1-34' lists on property blogs (Zameen 2023, Icons 2026, Raabty 2025)", "why": "These copy the PMA planning PDF. Routes 15-34 list roads, not stops, and the numbering conflicts with what actually launched (their route 27 is BataPur - Daroghawala, the real Route 27 is Jinnah Terminal - Bahria Town). No usable stop data.", "sources": ["https://www.zameen.com/blog/speedo-bus-routes-lahore.html", "https://icons.com.pk/speedo-bus-routes-lahore"]}
+  ]
+}

@@ -6,6 +6,7 @@ const ctx = { window: {} }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "js/data.js"), "utf8"), ctx);
 const D = ctx.window.TP_DATA, R = require("../js/router.js");
 const RAW = JSON.parse(fs.readFileSync(path.join(ROOT, "data-src/pma_feeder_routes_raw.json"), "utf8"));
+const OTHER = JSON.parse(fs.readFileSync(path.join(ROOT, "data-src/other_routes_raw.json"), "utf8"));
 const NAMES = JSON.parse(fs.readFileSync(path.join(ROOT, "data-src/pma_inventory.json"), "utf8"));
 
 let pass = 0; const t = (name, fn) => { try { fn(); pass++; console.log("PASS", name); } catch (e) { console.log("FAIL", name, "-", e.message); process.exitCode = 1; } };
@@ -16,9 +17,10 @@ const stopAt = (name) => Object.keys(D.stops).find((k) => D.stops[k].name === na
 const pt = (sid) => ({ lat: D.stops[sid].lat, lng: D.stops[sid].lng, label: D.stops[sid].name });
 const ridesOf = (o) => o.legs.filter((l) => l.type === "ride").map((l) => l.line);
 
-t("all 17 lines load: Orange Line, Metrobus and 15 PMA feeder routes", () => {
-  assert.equal(D.lines.length, 17);
-  assert.deepEqual(D.lines.filter((l) => l.mode === "Feeder bus").map((l) => l.id), FEEDER_IDS);
+t("all 19 lines load: Orange Line, Metrobus, 15 PMA feeder routes, Speedo Route 27 and Electro", () => {
+  assert.equal(D.lines.length, 19);
+  assert.deepEqual(D.lines.filter((l) => l.mode === "Feeder bus").map((l) => l.id), FEEDER_IDS.concat(["R27"]));
+  assert.equal(line("ELC").mode, "Electric bus");
   assert.equal(new Set(D.lines.map((l) => l.id)).size, D.lines.length, "duplicate route id");
 });
 t("Orange Line: 26 stations, Ali Town to Dera Gujran", () => { const l = line("OL"); assert.equal(l.stops.length, 26); assert.equal(l.stops[0], "ALI"); assert.equal(l.stops[25], "DGJ"); });
@@ -41,7 +43,7 @@ t("no unused stops and no duplicate stop names", () => {
 });
 const EXCLUDED = { FRT07: ["Depot Chowk", "Pully Bus Stop"], FRT13: ["Depot Chowk"], FRT17: ["Rangers Wing Headquarter"] };
 t("feeder routes keep the published PMA stop order and endpoints", () => {
-  RAW.routes.forEach((r) => {
+  RAW.routes.concat(OTHER.routes).forEach((r) => {
     const inv = NAMES.find((x) => x.id === r.id), l = line(r.id);
     assert.equal(l.stops.length, inv.stopsInApp, r.id + " stop count");
     // Only these published stops are left out, each because no map position exists for it.
@@ -73,7 +75,7 @@ t("network is connected: every feeder route reaches Metrobus or Orange Line by a
     grew = false;
     D.lines.forEach((l) => { if (!l.stops.some((s) => reach.has(s) || [...reach].some((r) => near(s, r)))) return; l.stops.forEach((s) => { if (!reach.has(s)) { reach.add(s); grew = true; } }); });
   }
-  FEEDER_IDS.forEach((id) => assert.ok(line(id).stops.every((s) => reach.has(s)), id + " is disconnected"));
+  FEEDER_IDS.concat(["R27", "ELC"]).forEach((id) => assert.ok(line(id).stops.every((s) => reach.has(s)), id + " is disconnected"));
 });
 t("interchanges named by PMA are real shared stops", () => {
   assert.ok(line("FRT03").stops.includes("RLY") && line("OL").stops.includes("RLY"), "FRT03 - Orange Line at Railway Station");
@@ -101,6 +103,19 @@ t("feeder to Metrobus: Rana Town to Kalma Chowk uses FRT03 and Metrobus", () => 
   const r = R.plan(D, pt(stopAt("Rana Town")), pt("KAL"), "fewest", active);
   assert.ok(r.options.some((o) => { const x = ridesOf(o); return x.includes("FRT03") && x.includes("MB"); }), JSON.stringify(r.options.map(ridesOf)));
 });
+t("routes not on the PMA website are marked as such, with a source and a confidence note", () => {
+  D.lines.forEach((l) => {
+    if (["OL", "MB"].includes(l.id) || FEEDER_IDS.includes(l.id)) return assert.equal(l.official, true, l.id);
+    assert.equal(l.official, false, l.id); assert.ok(/^https:/.test(l.source) && l.confidence, l.id + " needs source and confidence");
+  });
+});
+const trip = (a, b, pref) => R.plan(D, pt(D.stops[a] ? a : stopAt(a)), pt(D.stops[b] ? b : stopAt(b)), pref || "fastest", active).options.map(ridesOf);
+const has = (opts, ...ids) => opts.some((x) => ids.every((id) => x.includes(id)));
+t("canal corridor south-west of Thokar (Route 27): Jubilee Town to Kalma Chowk", () => { const o = trip("Jubilee Town", "KAL"); assert.ok(has(o, "R27"), JSON.stringify(o)); });
+t("Speedo to Orange Line: Bahria Town to Railway Station uses Route 27 then Orange Line", () => { const o = trip("Bahria Town", "RLY"); assert.ok(has(o, "R27", "OL"), JSON.stringify(o)); });
+t("Metrobus to Orange Line: Gajjumata to Shalamar Garden", () => { const o = trip("GJM", "SHG"); assert.ok(has(o, "MB", "OL"), JSON.stringify(o)); });
+t("Electro: Babu Sabu to Minhaj University uses two bus routes (FRT11 and Electro)", () => { const o = trip("Babu Sabu", "Minhaj University"); assert.ok(has(o, "FRT11", "ELC"), JSON.stringify(o)); });
+t("three bus routes and the trunk lines: Rana Town to Bahria Town", () => { const o = trip("Rana Town", "Bahria Town", "fewest"); assert.ok(has(o, "FRT03", "OL", "R27"), JSON.stringify(o)); });
 t("a ride follows the published stop order (no skipped stops)", () => {
   const r = R.plan(D, pt(stopAt("Daewoo Terminal")), pt(stopAt("Liberty Chowk")), "fastest", active);
   r.options[0].legs.filter((l) => l.type === "ride").forEach((leg) => {

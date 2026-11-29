@@ -20,7 +20,7 @@ test("STN-1 Home: landing page with hero search, destinations, lines and alerts"
   await expect(page.locator("#heroSlot #tripForm")).toBeVisible();
   await expect(page.locator("#homeMap")).toBeHidden(); // no map on the landing page
   await expect(page.locator("#popular .dest")).toHaveCount(6);
-  await expect(page.locator("#lineCards .linecard")).toHaveCount(3); // Orange Line, Metro Bus, one card for all PMA feeder routes
+  await expect(page.locator("#lineCards .linecard")).toHaveCount(4); // Orange Line, Metro Bus, Electro, one card for all feeder routes
   await expect(page.locator("#lineCards")).toContainText("Feeder routes");
   await expect(page.locator("#alertBanner")).toContainText("Anarkali");
   await expect(page.locator("#welcome")).toBeVisible();
@@ -274,7 +274,7 @@ test("Results drawer: select a route, collapse, open journey, back and close", a
 
 test("Explore: line filters and place search", async ({ page }) => {
   await page.click(".bottomnav [data-nav=explore]");
-  await expect(page.locator("#filters .fchip")).toHaveCount(5); // Orange Line, Metro Bus, Feeder routes, Stations, Landmarks (was 6 with sample F1 and F2)
+  await expect(page.locator("#filters .fchip")).toHaveCount(6); // Orange Line, Metro Bus, Electro, Feeder routes, Stations, Landmarks
   const ol = page.locator('#filters [data-fl="OL"]');
   await ol.click(); await expect(page.locator('#filters [data-fl="OL"]')).toHaveAttribute("aria-pressed", "false");
   await page.click("#fAll"); await expect(page.locator('#filters [data-fl="OL"]')).toHaveAttribute("aria-pressed", "true");
@@ -362,5 +362,16 @@ test("PMA feeders: a trip to a feeder-only stop uses a feeder bus", async ({ pag
 
 test("PMA feeders: explore shows one chip for all feeder routes", async ({ page }) => {
   await page.click(".bottomnav [data-nav=explore]");
-  await expect(page.locator("[data-fg=feeders]")).toContainText("Feeder routes (15)");
+  await expect(page.locator("[data-fg=feeders]")).toContainText("Feeder routes (16)");
+});
+
+test("Coverage: canal corridor south of Thokar is plannable with Speedo Route 27", async ({ page }) => {
+  await pick(page, "from", "Jubilee Town"); await pick(page, "to", "Kalma Chowk"); await find(page);
+  await expect(page.locator("#resultsLive")).toContainText("found");
+  await expect(page.locator("#resultsList")).toContainText("Route 27");
+});
+
+test("Coverage: Electro electric bus is searchable and used in trips", async ({ page }) => {
+  await pick(page, "from", "New Garden Town"); await pick(page, "to", "Hamdard Chowk"); await find(page);
+  await expect(page.locator("#resultsList")).toContainText("Electro");
 });

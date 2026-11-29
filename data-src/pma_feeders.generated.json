@@ -584,6 +584,100 @@
     "P_FAZAL_TOWN",
     "P_MANDIALI_TOLL_PLAZA"
    ]
+  },
+  {
+   "id": "R27",
+   "name": "Route 27: Jinnah Bus Terminal - Bahria Town",
+   "short": "Route 27",
+   "mode": "Feeder bus",
+   "color": "#C2410C",
+   "speedKmh": 16,
+   "headwayMin": 12,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": false,
+   "source": "https://propakistani.pk/2026/02/14/punjab-launches-new-speedo-bus-route-in-lahore/",
+   "stops": [
+    "P_JINNAH_BUS_TERMINAL",
+    "THK",
+    "P_DAEWOO_TERMINAL",
+    "P_DOCTOR_SOCIETY",
+    "P_EDEN_CANAL_VILLAS",
+    "P_BASCO_SOCIETY",
+    "P_MUHAFIZ_TOWN_MARKET",
+    "P_RAJPUT_TOWN",
+    "P_EME_SOCIETY",
+    "P_AABPARA_MARKET",
+    "P_GREEN_FORT_2",
+    "P_SALEEM_MEMORIAL_HOSPITAL",
+    "P_P_D_SOCIETY",
+    "P_NESPAK_SOCIETY",
+    "P_IZMIR_TOWN",
+    "P_JUBILEE_TOWN",
+    "P_MIAN_CHOWK",
+    "P_INDUS_HOSPITAL",
+    "P_SHAHKAM_CHOWK",
+    "P_CANAL_GARDEN",
+    "P_ALWAIZ_TOWER",
+    "P_BAHRIA_TOWN"
+   ],
+   "confidence": "medium: two news reports name PMA as operator and give the same 22 stops; not on the PMA website"
+  },
+  {
+   "id": "ELC",
+   "name": "Electro: Railway Station - Minhaj University (Green Town)",
+   "short": "Electro",
+   "mode": "Electric bus",
+   "color": "#0891B2",
+   "speedKmh": 16,
+   "headwayMin": 9,
+   "fare": 20,
+   "hours": "06:00–23:00",
+   "official": false,
+   "source": "https://smu.punjab.gov.pk/electric-buses",
+   "stops": [
+    "RLY",
+    "P_HAJI_CAMP",
+    "P_POLICE_LINE",
+    "P_SHIMLA_PAHARI",
+    "P_ROZNAMA_JANG",
+    "P_MUSLIM_LEAGUE_HOUSE",
+    "P_CLUB_CHOWK_MALL_ROAD",
+    "P_GOVERNOR_HOUSE",
+    "P_BAGH_JINNAH",
+    "P_LAHORE_ZOO",
+    "P_CHARING_CROSS",
+    "P_GANGA_RAM_HOSPITAL",
+    "P_WARIS_ROAD",
+    "P_ABID_MARKET",
+    "P_MAZANG",
+    "SHM",
+    "ICH",
+    "P_FAZLIA_COLONY",
+    "P_RAHMAN_PURA",
+    "P_ICHHRA_BRIDGE",
+    "P_PUNJAB_COLLEGE",
+    "P_NEW_GARDEN_TOWN",
+    "P_CAMPUS_PULL",
+    "P_GATE_NO_4",
+    "P_HAILEY_COLLEGE",
+    "P_IBA_STOP",
+    "P_SHAH_DI_KHOI",
+    "P_RAVI_CHOWK",
+    "P_SHOUQ_CHOWK",
+    "P_AKBAR_CHOWK",
+    "P_TOWNSHIP_BAZAAR",
+    "P_MOCHIPURA_MORR",
+    "P_MODEL_TOWN_LINK_ROAD",
+    "P_HONDA_MOR",
+    "P_GOVERNMENT_EMPLOYEES_SOCIETY",
+    "P_PINDI_STOP",
+    "P_RIPHAH_UNIVERSITY",
+    "P_NURSARY_BUS_STOP",
+    "P_HAMDARD_CHOWK",
+    "P_MINHAJ_UNIVERSITY"
+   ],
+   "confidence": "medium: route and endpoints from the Punjab government (SMU) page; the stop list is from news reports (Aaj, ProPakistani)"
   }
  ],
  "stops": {
@@ -998,7 +1092,8 @@
    "lng": 74.3132,
    "coord": "osm",
    "routes": [
-    "FRT07"
+    "FRT07",
+    "ELC"
    ]
   },
   "P_HAMDARD_CHOWK": {
@@ -1007,7 +1102,8 @@
    "lng": 74.3204,
    "coord": "osm",
    "routes": [
-    "FRT07"
+    "FRT07",
+    "ELC"
    ]
   },
   "P_SOMI_CENTRE_BUS_STOP": {
@@ -1021,11 +1117,12 @@
   },
   "P_NURSARY_BUS_STOP": {
    "name": "Nursary Bus Stop",
-   "lat": 31.454467,
-   "lng": 74.321867,
+   "lat": 31.4531,
+   "lng": 74.322233,
    "coord": "estimated",
    "routes": [
-    "FRT07"
+    "FRT07",
+    "ELC"
    ]
   },
   "P_REHMAT_EYE_HOSPITAL": {
@@ -1044,7 +1141,8 @@
    "coord": "osm",
    "routes": [
     "FRT07",
-    "FRT13"
+    "FRT13",
+    "ELC"
    ]
   },
   "P_TREET_STOP": {
@@ -1118,48 +1216,53 @@
   },
   "P_CAMPUS_PULL": {
    "name": "Campus Pull",
-   "lat": 31.499833,
-   "lng": 74.317058,
+   "lat": 31.500532,
+   "lng": 74.316366,
    "coord": "estimated",
    "routes": [
     "FRT08",
-    "FRT11"
+    "FRT11",
+    "ELC"
    ]
   },
   "P_GATE_NO_4": {
    "name": "Gate No.4",
-   "lat": 31.494467,
-   "lng": 74.313033,
+   "lat": 31.495637,
+   "lng": 74.312992,
    "coord": "estimated",
    "routes": [
-    "FRT08"
+    "FRT08",
+    "ELC"
    ]
   },
   "P_HAILEY_COLLEGE": {
    "name": "Hailey College",
-   "lat": 31.492,
-   "lng": 74.30905,
+   "lat": 31.491843,
+   "lng": 74.309985,
    "coord": "estimated",
    "routes": [
-    "FRT08"
+    "FRT08",
+    "ELC"
    ]
   },
   "P_IBA_STOP": {
    "name": "IBA Stop",
-   "lat": 31.489533,
-   "lng": 74.305067,
+   "lat": 31.488049,
+   "lng": 74.306978,
    "coord": "estimated",
    "routes": [
-    "FRT08"
+    "FRT08",
+    "ELC"
    ]
   },
   "P_SHAH_DI_KHOI": {
    "name": "Shah Di Khoi",
-   "lat": 31.487067,
-   "lng": 74.301083,
+   "lat": 31.484255,
+   "lng": 74.303972,
    "coord": "estimated",
    "routes": [
-    "FRT08"
+    "FRT08",
+    "ELC"
    ]
   },
   "P_JINNAH_HOSPITAL": {
@@ -1251,7 +1354,8 @@
    "coord": "osm",
    "routes": [
     "FRT08",
-    "FRT16"
+    "FRT16",
+    "R27"
    ]
   },
   "P_HAJI_CAMP": {
@@ -1260,25 +1364,28 @@
    "lng": 74.3344,
    "coord": "osm",
    "routes": [
-    "FRT09"
+    "FRT09",
+    "ELC"
    ]
   },
   "P_POLICE_LINE": {
    "name": "Police Line",
-   "lat": 31.5681,
-   "lng": 74.3351,
+   "lat": 31.5666,
+   "lng": 74.33545,
    "coord": "estimated",
    "routes": [
-    "FRT09"
+    "FRT09",
+    "ELC"
    ]
   },
   "P_SHIMLA_PAHARI": {
    "name": "Shimla Pahari",
-   "lat": 31.5651,
-   "lng": 74.3358,
-   "coord": "estimated",
+   "lat": 31.5621,
+   "lng": 74.3365,
+   "coord": "osm",
    "routes": [
-    "FRT09"
+    "FRT09",
+    "ELC"
    ]
   },
   "P_SHIMLA_PAHARI_2": {
@@ -1315,7 +1422,8 @@
    "coord": "osm",
    "routes": [
     "FRT09",
-    "FRT12"
+    "FRT12",
+    "ELC"
    ]
   },
   "P_GANGA_RAM_HOSPITAL": {
@@ -1324,7 +1432,8 @@
    "lng": 74.32215,
    "coord": "estimated",
    "routes": [
-    "FRT09"
+    "FRT09",
+    "ELC"
    ]
   },
   "P_WARIS_ROAD": {
@@ -1333,7 +1442,8 @@
    "lng": 74.3198,
    "coord": "osm",
    "routes": [
-    "FRT09"
+    "FRT09",
+    "ELC"
    ]
   },
   "P_MULTAN_CHUNGI": {
@@ -1853,7 +1963,8 @@
    "lng": 74.3344,
    "coord": "osm",
    "routes": [
-    "FRT12"
+    "FRT12",
+    "ELC"
    ]
   },
   "P_LAHORE_ZOO": {
@@ -1862,7 +1973,8 @@
    "lng": 74.3255,
    "coord": "osm",
    "routes": [
-    "FRT12"
+    "FRT12",
+    "ELC"
    ]
   },
   "P_REGAL_CHOWK": {
@@ -2008,7 +2120,8 @@
    "coord": "osm",
    "routes": [
     "FRT13",
-    "FRT16"
+    "FRT16",
+    "ELC"
    ]
   },
   "P_BANK_STOP_TOWNSHIP": {
@@ -2022,12 +2135,13 @@
   },
   "P_MOCHIPURA_MORR": {
    "name": "Mochipura Morr",
-   "lat": 31.468417,
-   "lng": 74.313083,
+   "lat": 31.468456,
+   "lng": 74.313378,
    "coord": "estimated",
    "routes": [
     "FRT13",
-    "FRT16"
+    "FRT16",
+    "ELC"
    ]
   },
   "P_MODEL_TOWN_LINK_ROAD": {
@@ -2037,7 +2151,8 @@
    "coord": "osm",
    "routes": [
     "FRT13",
-    "FRT16"
+    "FRT16",
+    "ELC"
    ]
   },
   "P_AL_HABIB_STOP": {
@@ -2330,17 +2445,18 @@
   },
   "P_MAZANG": {
    "name": "Mazang",
-   "lat": 31.546512,
-   "lng": 74.319186,
-   "coord": "estimated",
+   "lat": 31.5488,
+   "lng": 74.315,
+   "coord": "osm",
    "routes": [
-    "FRT15"
+    "FRT15",
+    "ELC"
    ]
   },
   "P_ROZNAMA_PAKISTAN": {
    "name": "Roznama Pakistan",
-   "lat": 31.544334,
-   "lng": 74.323265,
+   "lat": 31.54605,
+   "lng": 74.320125,
    "coord": "estimated",
    "routes": [
     "FRT15"
@@ -2348,8 +2464,8 @@
   },
   "P_LAHORE_COLLEGE": {
    "name": "Lahore College",
-   "lat": 31.542156,
-   "lng": 74.327343,
+   "lat": 31.5433,
+   "lng": 74.32525,
    "coord": "estimated",
    "routes": [
     "FRT15"
@@ -2357,8 +2473,8 @@
   },
   "P_SERVICES_HOSPITAL": {
    "name": "Services Hospital",
-   "lat": 31.539978,
-   "lng": 74.331422,
+   "lat": 31.54055,
+   "lng": 74.330375,
    "coord": "estimated",
    "routes": [
     "FRT15"
@@ -2523,7 +2639,8 @@
    "lng": 74.3028,
    "coord": "osm",
    "routes": [
-    "FRT16"
+    "FRT16",
+    "ELC"
    ]
   },
   "P_ALLAH_HOO_CHOWK": {
@@ -3091,6 +3208,321 @@
    "coord": "osm",
    "routes": [
     "FRT18"
+   ]
+  },
+  "P_JINNAH_BUS_TERMINAL": {
+   "name": "Jinnah Bus Terminal",
+   "lat": 31.46656,
+   "lng": 74.22568,
+   "coord": "osm",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_DOCTOR_SOCIETY": {
+   "name": "Doctor Society",
+   "lat": 31.46407,
+   "lng": 74.234515,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_EDEN_CANAL_VILLAS": {
+   "name": "Eden Canal Villas",
+   "lat": 31.45894,
+   "lng": 74.23073,
+   "coord": "osm",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_BASCO_SOCIETY": {
+   "name": "Basco Society",
+   "lat": 31.456255,
+   "lng": 74.223335,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_MUHAFIZ_TOWN_MARKET": {
+   "name": "Muhafiz Town Market",
+   "lat": 31.45357,
+   "lng": 74.21594,
+   "coord": "osm",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_RAJPUT_TOWN": {
+   "name": "Rajput Town",
+   "lat": 31.45136,
+   "lng": 74.21559,
+   "coord": "osm",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_EME_SOCIETY": {
+   "name": "EME Society",
+   "lat": 31.446622,
+   "lng": 74.21096,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_AABPARA_MARKET": {
+   "name": "Aabpara Market",
+   "lat": 31.441884,
+   "lng": 74.20633,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_GREEN_FORT_2": {
+   "name": "Green Fort 2",
+   "lat": 31.437146,
+   "lng": 74.2017,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_SALEEM_MEMORIAL_HOSPITAL": {
+   "name": "Saleem Memorial Hospital",
+   "lat": 31.432408,
+   "lng": 74.19707,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_P_D_SOCIETY": {
+   "name": "P&D Society",
+   "lat": 31.42767,
+   "lng": 74.19244,
+   "coord": "osm",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_NESPAK_SOCIETY": {
+   "name": "NESPAK Society",
+   "lat": 31.42217,
+   "lng": 74.18853,
+   "coord": "osm",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_IZMIR_TOWN": {
+   "name": "Izmir Town",
+   "lat": 31.42136,
+   "lng": 74.18458,
+   "coord": "osm",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_JUBILEE_TOWN": {
+   "name": "Jubilee Town",
+   "lat": 31.41825,
+   "lng": 74.18393,
+   "coord": "osm",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_MIAN_CHOWK": {
+   "name": "Mian Chowk",
+   "lat": 31.413522,
+   "lng": 74.181388,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_INDUS_HOSPITAL": {
+   "name": "Indus Hospital",
+   "lat": 31.408793,
+   "lng": 74.178847,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_SHAHKAM_CHOWK": {
+   "name": "Shahkam Chowk",
+   "lat": 31.404065,
+   "lng": 74.176305,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_CANAL_GARDEN": {
+   "name": "Canal Garden",
+   "lat": 31.399337,
+   "lng": 74.173763,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_ALWAIZ_TOWER": {
+   "name": "Alwaiz Tower",
+   "lat": 31.394608,
+   "lng": 74.171222,
+   "coord": "estimated",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_BAHRIA_TOWN": {
+   "name": "Bahria Town",
+   "lat": 31.38988,
+   "lng": 74.16868,
+   "coord": "osm",
+   "routes": [
+    "R27"
+   ]
+  },
+  "P_ROZNAMA_JANG": {
+   "name": "Roznama Jang",
+   "lat": 31.560725,
+   "lng": 74.335975,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_MUSLIM_LEAGUE_HOUSE": {
+   "name": "Muslim League House",
+   "lat": 31.55935,
+   "lng": 74.33545,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_CLUB_CHOWK_MALL_ROAD": {
+   "name": "Club Chowk (Mall Road)",
+   "lat": 31.557975,
+   "lng": 74.334925,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_BAGH_JINNAH": {
+   "name": "Bagh Jinnah",
+   "lat": 31.5524,
+   "lng": 74.32885,
+   "coord": "osm",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_ABID_MARKET": {
+   "name": "Abid Market",
+   "lat": 31.55003,
+   "lng": 74.31656,
+   "coord": "osm",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_FAZLIA_COLONY": {
+   "name": "Fazlia Colony",
+   "lat": 31.52618,
+   "lng": 74.32591,
+   "coord": "osm",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_RAHMAN_PURA": {
+   "name": "Rahman Pura",
+   "lat": 31.521397,
+   "lng": 74.323685,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_ICHHRA_BRIDGE": {
+   "name": "Ichhra Bridge",
+   "lat": 31.516615,
+   "lng": 74.32146,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_PUNJAB_COLLEGE": {
+   "name": "Punjab College",
+   "lat": 31.511833,
+   "lng": 74.319235,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_NEW_GARDEN_TOWN": {
+   "name": "New Garden Town",
+   "lat": 31.50705,
+   "lng": 74.31701,
+   "coord": "osm",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_RAVI_CHOWK": {
+   "name": "Ravi Chowk",
+   "lat": 31.476321,
+   "lng": 74.30483,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_TOWNSHIP_BAZAAR": {
+   "name": "Township Bazaar",
+   "lat": 31.468067,
+   "lng": 74.310433,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_HONDA_MOR": {
+   "name": "Honda Mor",
+   "lat": 31.4664,
+   "lng": 74.320667,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_GOVERNMENT_EMPLOYEES_SOCIETY": {
+   "name": "Government Employees Society",
+   "lat": 31.4638,
+   "lng": 74.323833,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
+   ]
+  },
+  "P_RIPHAH_UNIVERSITY": {
+   "name": "Riphah University",
+   "lat": 31.456467,
+   "lng": 74.3248,
+   "coord": "estimated",
+   "routes": [
+    "ELC"
    ]
   }
  },

@@ -1,6 +1,8 @@
 [
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT03",
   "name": "Rana Town - Railway Station",
   "start": "Rana Town",
@@ -19,7 +21,9 @@
   "note": "The OpenStreetMap match for Nazim Road was in the Walled City, far from this route, so it was rejected and the stop position is estimated."
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT04",
   "name": "R.A Bazar - Chungi Amar Sidhu",
   "start": "R.A Bazar",
@@ -38,7 +42,9 @@
   "note": ""
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT05",
   "name": "Bhatti Chowk - Shadbagh Underpass",
   "start": "Bhatti Chowk",
@@ -57,7 +63,9 @@
   "note": ""
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT07",
   "name": "Depot Chowk - Chungi Amer Sidhu",
   "start": "Depot Chowk",
@@ -79,7 +87,9 @@
   "note": "Depot Chowk and Pully Bus Stop (first two stops) could not be located on any open map, so the app starts this route at Minhaj University."
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT08",
   "name": "Canal - Daewoo Terminal",
   "start": "Canal",
@@ -98,7 +108,9 @@
   "note": ""
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT09",
   "name": "Railway Station - Chuburji",
   "start": "Railway Station",
@@ -110,14 +122,16 @@
   "source": "https://pma.punjab.gov.pk/index.php/node/484",
   "coords": {
    "official": 3,
-   "osm": 5,
-   "estimated": 4
+   "osm": 6,
+   "estimated": 3
   },
   "verification": "Stop names and order copied from the official PMA route page. Service status: listed as an active Phase I route on PMA (not otherwise verified).",
   "note": ""
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT10",
   "name": "Wahdat Road Station - Qartaba Chowk",
   "start": "Wahdat Road Station",
@@ -136,7 +150,9 @@
   "note": ""
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT11",
   "name": "Main Market Gulberg - Babu Sabu",
   "start": "Main Market Gulberg",
@@ -155,7 +171,9 @@
   "note": ""
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT12",
   "name": "R.A Bazar - Nasir Bagh",
   "start": "Government College University",
@@ -174,7 +192,9 @@
   "note": "The PMA list starts with Government College University and lists it again near the end. The route title says R.A Bazar - Nasir Bagh, so the app starts at R.A Bazar."
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT13",
   "name": "Depot Chowk - Kalma Chowk",
   "start": "Depot Chowk",
@@ -195,7 +215,9 @@
   "note": "Depot Chowk (first stop) could not be located on any open map, so the app starts this route at Bagrian."
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT14",
   "name": "Purana Kahna - R.A Bazar",
   "start": "Purana Kahna",
@@ -214,7 +236,9 @@
   "note": ""
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT15",
   "name": "Bhatti Chowk - R.A Bazar",
   "start": "Bhatti Chowk",
@@ -226,14 +250,16 @@
   "source": "https://pma.punjab.gov.pk/index.php/node/524",
   "coords": {
    "official": 8,
-   "osm": 10,
-   "estimated": 10
+   "osm": 11,
+   "estimated": 9
   },
   "verification": "Stop names and order copied from the official PMA route page. Service status: listed as an active Phase I route on PMA (not otherwise verified).",
   "note": ""
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT16",
   "name": "Canal - Daewoo Terminal (via Model Town)",
   "start": "Canal",
@@ -252,7 +278,9 @@
   "note": ""
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT17",
   "name": "Gajjumata - Rangers Wing Headquarter",
   "start": "Gajjumata",
@@ -273,7 +301,9 @@
   "note": "Rangers Wing Headquarter (last stop) could not be located on any open map, so the app ends this route at Heir Adda."
  },
  {
-  "system": "Lahore Feeder Routes (Phase I)",
+  "system": "Lahore Feeder Routes (Phase I), PMA website",
+  "confidence": "high: official PMA route page",
+  "source2": null,
   "id": "FRT18",
   "name": "Bhatti Chowk - Mandiali Toll Plaza",
   "start": "Bhatti Chowk",
@@ -289,6 +319,48 @@
    "estimated": 13
   },
   "verification": "Stop names and order copied from the official PMA route page. Service status: listed as an active Phase I route on PMA (not otherwise verified).",
+  "note": ""
+ },
+ {
+  "system": "Speedo (PMA), launched 14 Feb 2026",
+  "confidence": "medium: two news reports name PMA as operator and give the same 22 stops; not on the PMA website",
+  "source2": "https://www.drivepk.com/blog/new-speedo-bus-route-27-in-lahore-jinnah-terminal-to-bahria-town-full-details",
+  "id": "R27",
+  "name": "Jinnah Bus Terminal - Bahria Town",
+  "start": "Jinnah Bus Terminal",
+  "end": "Bahria Town",
+  "publishedStops": 22,
+  "stopsInApp": 22,
+  "notPlaced": [],
+  "interchange": "Orange Line at Thokar Niaz Baig",
+  "source": "https://propakistani.pk/2026/02/14/punjab-launches-new-speedo-bus-route-in-lahore/",
+  "coords": {
+   "official": 1,
+   "osm": 10,
+   "estimated": 11
+  },
+  "verification": "Not on the PMA website. Stop names and order copied from the news/government sources listed; medium: two news reports name PMA as operator and give the same 22 stops; not on the PMA website",
+  "note": ""
+ },
+ {
+  "system": "Electro electric bus (Punjab Transport Department), running since Feb 2025",
+  "confidence": "medium: route and endpoints from the Punjab government (SMU) page; the stop list is from news reports (Aaj, ProPakistani)",
+  "source2": "https://english.aaj.tv/news/330403738/electro-punjab-here-are-routes-for-electric-bus-service-electro-in-lahore",
+  "id": "ELC",
+  "name": "Railway Station - Minhaj University (Green Town)",
+  "start": "Railway Station",
+  "end": "Minhaj University",
+  "publishedStops": 40,
+  "stopsInApp": 40,
+  "notPlaced": [],
+  "interchange": "Orange Line at Railway Station; Metro Bus at Shama and Ichhra",
+  "source": "https://smu.punjab.gov.pk/electric-buses",
+  "coords": {
+   "official": 3,
+   "osm": 17,
+   "estimated": 20
+  },
+  "verification": "Not on the PMA website. Stop names and order copied from the news/government sources listed; medium: route and endpoints from the Punjab government (SMU) page; the stop list is from news reports (Aaj, ProPakistani)",
   "note": ""
  }
 ]

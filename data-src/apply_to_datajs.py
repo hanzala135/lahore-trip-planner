@@ -13,7 +13,7 @@ def block(start, end):
 
 # existing station lines "ID: { name: ..., ur: ..., lat: .., lng: .. },"
 st = {}
-for m in re.finditer(r'(\w{3}): \{ name: "([^"]+)", ur: "([^"]+)", lat: [\d.]+, lng: [\d.]+ \}', src):
+for m in re.finditer(r'(\w{3}): \{ name: "([^"]+)", ur: "([^"]+)", lat: [\d.]+, lng: [\d.]+', src):
     st[m.group(1)] = {"name": m.group(2), "ur": m.group(3)}
 OL = ["ALI","THK","CNV","HNJ","WAH","AWN","SBZ","KEN","SLD","BND","SAM","GSR","CHB","ANK","GPO","LKS","RLY","SLT","UET","BGP","SHG","PKM","MBT","SLP","ISP","DGJ"]
 MB = ["SHD","NZC","TMB","AZC","BHC","KCH","CSC","MAO","JNZ","QRT","SHM","ICH","CNL","GDS","KAL","MTN","NSB","ITH","QNC","GZC","CAS","KMH","ATS","NSC","YHB","DLK","GJM"]
@@ -39,8 +39,8 @@ for sid, s in sorted(gen["stops"].items(), key=lambda kv: kv[1]["name"].lower())
 feeder_lines = []
 for l in gen["lines"]:
     feeder_lines.append(
-        f'    {{ id: "{l["id"]}", name: {js(l["name"])}, short: "{l["id"]}", mode: "Feeder bus", color: "{l["color"]}", speedKmh: {l["speedKmh"]}, headwayMin: {l["headwayMin"]}, fare: {l["fare"]}, hours: "{l["hours"]}",\n'
-        f'      official: true, source: "{l["source"]}",\n      stops: {js(l["stops"])} }}')
+        f'    {{ id: "{l["id"]}", name: {js(l["name"])}, short: {js(l["short"])}, mode: {js(l["mode"])}, color: "{l["color"]}", speedKmh: {l["speedKmh"]}, headwayMin: {l["headwayMin"]}, fare: {l["fare"]}, hours: "{l["hours"]}",\n'
+        f'      official: {"true" if l["official"] else "false"}, source: "{l["source"]}",' + (f' confidence: {js(l["confidence"])},' if l.get("confidence") else "") + f'\n      stops: {js(l["stops"])} }}')
 
 landmarks = block("  // Approximate landmark locations", "  // Sample service alerts.")
 settings = block("  // Routing settings", "\n};")
@@ -56,6 +56,11 @@ header = '''/* =================================================================
      - Feeder routes FRT03–FRT18 (15 routes, Phase I): route numbers, names, every stop and the
        stop order copied from each PMA route page (pma.punjab.gov.pk/lahore-feeder-route-phaseI).
        Hours 06:00–23:00, headway 7–20 min (PMA operating hours page).
+   NOT ON THE PMA WEBSITE (route confirmed elsewhere, stop list from news reports; medium confidence):
+     - Route 27 Speedo, Jinnah Bus Terminal - Bahria Town (launched 14 Feb 2026; ProPakistani, DrivePK).
+     - Electro electric bus, Railway Station - Minhaj University / Green Town (Punjab SMU page
+       smu.punjab.gov.pk/electric-buses; stop list from Aaj News and ProPakistani).
+     These lines have official: false and a confidence note. See data-src/other_routes_raw.json.
    NOT OFFICIAL / ESTIMATED:
      - Feeder stop coordinates: PMA publishes none (except Rana Town). Each stop has
        coord: "osm" (OpenStreetMap match that agrees with the route) or "estimated"

@@ -56,7 +56,9 @@ for i, sid in enumerate(OL_IDS):
 
 # ---- build sequences
 routes = []
-for r in raw["routes"]:
+other = json.load(open(os.path.join(HERE, "other_routes_raw.json")))
+for r in raw["routes"]: r.setdefault("system", "Lahore Feeder Routes (Phase I), PMA website")
+for r in raw["routes"] + other["routes"]:
     seq = []
     for n in r["stops"]:
         kind, val = S.identity(r["id"], n)
@@ -66,7 +68,9 @@ for r in raw["routes"]:
     # Government College University, which appears again near the end. The title wins:
     # the app starts the route at R.A Bazar. Recorded in the inventory.
     if r["id"] == "FRT12" and seq[0] == ("stop", "Government College University"): seq = seq[1:]
-    routes.append({"id": r["id"], "name": r["name"], "source": r["source"], "interchange": r["interchange"], "published": r["stops"], "seq": seq})
+    routes.append({"id": r["id"], "name": r["name"], "source": r["source"], "interchange": r["interchange"], "published": r["stops"], "seq": seq,
+                   "system": r["system"], "short": r.get("short", r["id"]), "mode": r.get("mode", "Feeder bus"),
+                   "confidence": r.get("confidence"), "source2": r.get("source2")})
 
 pos, how = {}, {}
 for sid, p in STATION.items(): pos[("station", sid)] = p; how[("station", sid)] = "official"
@@ -88,7 +92,7 @@ def anchors(seq, i):
 STEP, CAP = 1300, 6000  # metres between neighbouring stops; cap for long gaps
 # Outer suburban routes have stops much further apart (Sheikhupura Road, Bedian Road),
 # so the city spacing rule would throw away correct matches there.
-ROUTE_STEP = {"FRT17": 2600, "FRT18": 2600}
+ROUTE_STEP = {"FRT17": 2600, "FRT18": 2600, "R27": 2600}
 # Map matches checked by hand and found wrong (a different place with the same name).
 REJECT = {("FRT03", "Nazim Road"): "OpenStreetMap match is in the Walled City, about 10 km from Rana Town"}
 
@@ -143,6 +147,9 @@ for r in routes:
         A, B = pos[seq[a]], pos[seq[b]]; f = (i - a) / (b - a)
         est.setdefault(k, []).append((A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f))
 for k, ps in est.items():
+    spread = max(dist(p, q) for p in ps for q in ps)
+    if spread > 1000: print("WARNING: routes disagree about", k[1], int(spread), "m")
+
     pos[k] = (sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps)); how[k] = "estimated"
 
 # ---- outputs
@@ -169,12 +176,17 @@ for n, r in enumerate(routes):
             s = stops.setdefault(sid_of(k), {"name": k[1], "lat": round(pos[k][0], 6), "lng": round(pos[k][1], 6), "coord": how[k], "routes": []})
             if r["id"] not in s["routes"]: s["routes"].append(r["id"])
     first, last = r["name"].split(" - ")[0], re.sub(r"\s*\(.*\)$", "", r["name"].split(" - ")[-1])
-    lines.append({"id": r["id"], "name": "Feeder " + r["id"] + ": " + r["name"], "short": r["id"], "mode": "Feeder bus", "color": PALETTE[n % len(PALETTE)],
-                  "speedKmh": 16, "headwayMin": 12, "fare": 20, "hours": "06:00–23:00", "official": True, "source": r["source"], "stops": ids})
-    inventory.append({"system": "Lahore Feeder Routes (Phase I)", "id": r["id"], "name": r["name"], "start": r["published"][0], "end": r["published"][-1],
+    pma = r["confidence"] is None
+    label = ("Feeder " + r["id"]) if pma else r["short"]
+    line = {"id": r["id"], "name": label + ": " + r["name"], "short": r["short"], "mode": r["mode"], "color": PALETTE[n % len(PALETTE)],
+            "speedKmh": 16, "headwayMin": 12 if r["id"] != "ELC" else 9, "fare": 20, "hours": "06:00–23:00", "official": pma, "source": r["source"], "stops": ids}
+    if not pma: line["confidence"] = r["confidence"]; line["color"] = {"R27": "#C2410C", "ELC": "#0891B2"}.get(r["id"], line["color"])
+    lines.append(line)
+    inventory.append({"system": r["system"], "confidence": r["confidence"] or "high: official PMA route page", "source2": r["source2"], "id": r["id"], "name": r["name"], "start": r["published"][0], "end": r["published"][-1],
                       "publishedStops": len(r["published"]), "stopsInApp": len(ids), "notPlaced": dropped, "interchange": r["interchange"], "source": r["source"],
                       "coords": {c: sum(1 for k in seq if how[k] == c) for c in ("official", "osm", "estimated")},
-                      "verification": "Stop names and order copied from the official PMA route page. Service status: listed as an active Phase I route on PMA (not otherwise verified).",
+                      "verification": ("Stop names and order copied from the official PMA route page. Service status: listed as an active Phase I route on PMA (not otherwise verified)." if r["confidence"] is None
+                                       else "Not on the PMA website. Stop names and order copied from the news/government sources listed; " + r["confidence"]),
                       "note": NOTES.get(r["id"], "")})
 
 out = {"lines": lines, "stops": stops, "unplaced": unplaced, "station_coords": {k: list(v) for k, v in STATION.items()}}
