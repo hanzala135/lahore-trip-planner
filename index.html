@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Student HCI prototype: multimodal public transport trip planner for Lahore (sample data).">
+<title>Lahore Trip Planner (student prototype)</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="topbar">
+  <h1 class="brand"><span aria-hidden="true">🚉</span> Lahore Trip Planner <span lang="ur" dir="rtl" class="ur">لاہور سفر</span></h1>
+  <div class="top-actions">
+    <span id="offlineBadge" class="badge offline" hidden>● Offline</span>
+    <button id="btnText" class="icon-btn" aria-label="Change text size">A<span aria-hidden="true">+</span></button>
+    <button id="btnContrast" class="icon-btn" aria-pressed="false" aria-label="High contrast">◐</button>
+  </div>
+</header>
+
+<div class="sample-strip" role="note"><strong>Prototype:</strong> <span id="dataNote"></span> <a href="#help-data">Why?</a></div>
+
+<main id="main" tabindex="-1">
+
+  <!-- ===== W1 HOME / PLAN ===== -->
+  <section id="view-plan" class="view" aria-labelledby="h-plan">
+    <h2 id="h-plan" class="vh">Plan a trip</h2>
+    <div id="alertBanner"></div>
+
+    <form id="tripForm" class="card" novalidate>
+      <div class="field" data-field="from">
+        <label for="inFrom">From <span lang="ur" dir="rtl" class="ur">کہاں سے</span></label>
+        <div class="combo">
+          <input id="inFrom" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listFrom" aria-describedby="errFrom" placeholder="Landmark, station or area">
+          <button type="button" class="clear" data-clear="from" aria-label="Clear From" hidden>✕</button>
+        </div>
+        <ul id="listFrom" class="suggest" role="listbox" aria-label="Suggestions for From" hidden></ul>
+        <div class="tools">
+          <button type="button" class="tool" data-map="from"><span aria-hidden="true">🗺️</span> Map</button>
+          <button type="button" class="tool" data-voice="from"><span aria-hidden="true">🎤</span> Speak</button>
+          <button type="button" class="tool" data-saveplace="from"><span aria-hidden="true">☆</span> Save place</button>
+        </div>
+        <p id="errFrom" class="error" role="alert"></p>
+      </div>
+
+      <div class="swap-row"><button type="button" id="btnSwap" class="tool"><span aria-hidden="true">⇅</span> Swap From and To</button></div>
+
+      <div class="field" data-field="to">
+        <label for="inTo">To <span lang="ur" dir="rtl" class="ur">کہاں تک</span></label>
+        <div class="combo">
+          <input id="inTo" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listTo" aria-describedby="errTo" placeholder="Landmark, station or area">
+          <button type="button" class="clear" data-clear="to" aria-label="Clear To" hidden>✕</button>
+        </div>
+        <ul id="listTo" class="suggest" role="listbox" aria-label="Suggestions for To" hidden></ul>
+        <div class="tools">
+          <button type="button" class="tool" data-map="to"><span aria-hidden="true">🗺️</span> Map</button>
+          <button type="button" class="tool" data-voice="to"><span aria-hidden="true">🎤</span> Speak</button>
+          <button type="button" class="tool" data-saveplace="to"><span aria-hidden="true">☆</span> Save place</button>
+        </div>
+        <p id="errTo" class="error" role="alert"></p>
+      </div>
+
+      <div id="savedChips" class="chips" aria-label="Saved places"></div>
+
+      <fieldset class="prefs">
+        <legend>What matters most?</legend>
+        <div class="seg">
+          <input type="radio" name="pref" id="pFast" value="fastest" checked><label for="pFast">⏱ Fastest</label>
+          <input type="radio" name="pref" id="pCheap" value="cheapest"><label for="pCheap">💰 Cheapest</label>
+          <input type="radio" name="pref" id="pFew" value="fewest"><label for="pFew">🔁 Fewest changes</label>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="primary">Find routes</button>
+    </form>
+  </section>
+
+  <!-- ===== W7/W8/W9 RESULTS ===== -->
+  <section id="view-results" class="view" aria-labelledby="h-results" hidden>
+    <div class="viewbar"><button class="back" data-go="plan">← Edit trip</button><h2 id="h-results">Route options</h2></div>
+    <p id="tripSummary" class="muted"></p>
+    <div class="seg small" role="radiogroup" aria-label="Sort routes by">
+      <input type="radio" name="sort" id="sFast" value="fastest"><label for="sFast">Fastest</label>
+      <input type="radio" name="sort" id="sCheap" value="cheapest"><label for="sCheap">Cheapest</label>
+      <input type="radio" name="sort" id="sFew" value="fewest"><label for="sFew">Fewest changes</label>
+    </div>
+    <div id="resultsLive" aria-live="polite"></div>
+    <div id="resultsList"></div>
+  </section>
+
+  <!-- ===== W10 ROUTE DETAIL / W14 CARD VIEW ===== -->
+  <section id="view-detail" class="view" aria-labelledby="h-detail" hidden>
+    <div class="viewbar"><button class="back" id="detailBack">← Back</button><h2 id="h-detail">Route details</h2></div>
+    <div id="detailBody"></div>
+  </section>
+
+  <!-- ===== W13 SAVED ===== -->
+  <section id="view-saved" class="view" aria-labelledby="h-saved" hidden>
+    <div class="viewbar"><h2 id="h-saved">Saved</h2></div>
+    <h3>Saved places</h3>
+    <ul id="savedPlaces" class="list"></ul>
+    <h3>Offline route cards</h3>
+    <p class="muted">Cards are stored on this device and open without internet.</p>
+    <ul id="savedCards" class="list"></ul>
+  </section>
+
+  <!-- ===== W15 ALERTS ===== -->
+  <section id="view-alerts" class="view" aria-labelledby="h-alerts" hidden>
+    <div class="viewbar"><h2 id="h-alerts">Service alerts</h2></div>
+    <p class="muted">These are <strong>sample alerts</strong> for demonstration. There is no live data feed. Use the switches to turn a sample disruption on or off and see the planner reroute.</p>
+    <ul id="alertsList" class="list"></ul>
+  </section>
+
+  <!-- ===== W16 HELP ===== -->
+  <section id="view-help" class="view" aria-labelledby="h-help" hidden>
+    <div class="viewbar"><h2 id="h-help">Help</h2></div>
+    <details open><summary>Plan a trip</summary><ol>
+      <li>Type a place in <b>From</b> and pick it from the list. You can also tap <b>Map</b> or <b>Speak</b>.</li>
+      <li>Do the same for <b>To</b>.</li>
+      <li>Choose what matters most: Fastest, Cheapest or Fewest changes.</li>
+      <li>Press <b>Find routes</b>. Open an option to see each step.</li></ol></details>
+    <details><summary>Use the map</summary><p>Press <b>Map</b>, tap the place on the map, then press <b>Use this point</b>. The planner walks you to the nearest stations.</p></details>
+    <details><summary>Speak a place (Urdu or English)</summary><p>Press <b>Speak</b>, choose اردو or English, then say the place name. Check the result and press <b>Yes, use it</b>. Voice needs Chrome or Edge and internet. Your browser may send the audio to its speech service.</p></details>
+    <details><summary>Saved places and offline cards</summary><p>Press <b>Save place</b> under a field to keep it as a one-tap chip. On a route, press <b>Save offline card</b>. Open it later from <b>Saved</b>, even without internet. Deleted items can be undone for 5 seconds.</p></details>
+    <details><summary>Service alerts and rerouting</summary><p>Active alerts show at the top of the Plan screen. When a station or line is closed, routes avoid it and say “Rerouted”.</p></details>
+    <details><summary>Text size and contrast</summary><p>Use <b>A+</b> at the top to make text bigger (3 sizes). Use <b>◐</b> for high contrast. Everything also works with the keyboard (Tab, arrows, Enter, Esc).</p></details>
+    <details id="help-data"><summary>About the data</summary><p>This is a student prototype. Line names are real Lahore services, but the stops shown are a small subset, and locations, times and fares are <b>sample values that have not been checked</b>. Feeder F1 and F2 are made-up sample routes. Do not use it for real travel. Times are estimates: average waiting time (half the time between vehicles) plus riding and walking time.</p></details>
+    <details><summary>Privacy</summary><p>No account and no tracking. Saved places, cards and settings stay in this browser only. Clearing browser data removes them.</p></details>
+  </section>
+</main>
+
+<nav class="bottomnav" aria-label="Main">
+  <a href="#plan" data-nav="plan"><span aria-hidden="true">🧭</span>Plan</a>
+  <a href="#saved" data-nav="saved"><span aria-hidden="true">★</span>Saved</a>
+  <a href="#alerts" data-nav="alerts"><span aria-hidden="true">⚠</span>Alerts<span id="alertCount" class="count" hidden></span></a>
+  <a href="#help" data-nav="help"><span aria-hidden="true">?</span>Help</a>
+</nav>
+
+<!-- ===== W5 MAP PICK (dialog) ===== -->
+<dialog id="dlgMap" aria-labelledby="mapTitle">
+  <div class="dlg-head"><h2 id="mapTitle">Pick on map</h2><button class="icon-btn" data-close aria-label="Cancel">✕</button></div>
+  <p class="muted" id="mapHint">Tap the map to drop a pin.</p>
+  <div id="map" role="application" aria-label="Map of Lahore. Tap to choose a point."></div>
+  <p id="mapNearest" aria-live="polite"></p>
+  <div class="dlg-actions"><button class="secondary" data-close>Cancel</button><button class="primary" id="mapUse" disabled>Use this point</button></div>
+</dialog>
+
+<!-- ===== W12 VOICE (dialog) ===== -->
+<dialog id="dlgVoice" aria-labelledby="voiceTitle">
+  <div class="dlg-head"><h2 id="voiceTitle">Speak a place</h2><button class="icon-btn" data-close aria-label="Cancel">✕</button></div>
+  <div id="voiceBody" aria-live="polite"></div>
+</dialog>
+
+<!-- ===== W6 SAVE PLACE (dialog) ===== -->
+<dialog id="dlgSave" aria-labelledby="saveTitle">
+  <form method="dialog" id="saveForm">
+    <div class="dlg-head"><h2 id="saveTitle">Save place</h2></div>
+    <p id="savePlaceLabel"></p>
+    <label for="saveName">Name (for example Home, Campus)</label>
+    <input id="saveName" type="text" maxlength="30" required>
+    <p id="saveErr" class="error" role="alert"></p>
+    <div class="dlg-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/data.js"></script>
+<script src="js/router.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
