@@ -27,7 +27,8 @@
     savedPlaces: store.get("places", []), savedCards: store.get("cards", []),
     activeAlerts: new Set(store.get("alerts", D.alerts.filter((a) => a.activeByDefault).map((a) => a.id))),
     textSize: store.get("textSize", 1), hc: store.get("hc", false),
-    plan: null, detail: null, activeOpt: 0
+    plan: null, detail: null, activeOpt: 0,
+    filters: { lines: new Set(D.lines.map((l) => l.id)), stations: true, landmarks: true }, sheetOpen: true
   };
 
   /* ---------- places + search ---------- */
@@ -122,48 +123,77 @@
   $("#btnContrast").onclick = () => { S.hc = !S.hc; store.set("hc", S.hc); applySettings(); toast(S.hc ? "High contrast on" : "High contrast off"); };
 
   /* ---------- views (hash routing; browser Back works) ---------- */
-  const VIEWS = ["plan", "results", "detail", "saved", "alerts", "help", "guide", "faq", "data", "accessibility", "privacy", "notfound"];
-  const MAP_VIEWS = ["plan", "results", "detail"];
+  const MAP_VIEWS = ["plan", "results", "detail", "explore"];
+  const PAGE_VIEWS = ["saved", "alerts", "help", "guide", "faq", "data", "accessibility", "privacy", "notfound"];
+  const VIEWS = ["home"].concat(MAP_VIEWS, PAGE_VIEWS);
   const NAV_OF = { results: "plan", detail: "plan", guide: "help", faq: "help", data: "help", accessibility: "help", privacy: "help" };
   let firstShow = true;
+  /* the one trip form moves between the homepage hero and the floating card on the map */
+  function placeForm(view) {
+    const form = $("#tripForm"), slot = view === "home" ? $("#heroSlot") : view === "plan" ? $("#planSlot") : null;
+    if (slot && form.parentNode !== slot) slot.appendChild(form);
+  }
+  function renderTripBar() {
+    const p = view0() === "detail" && S.detail ? S.detail : S.plan; if (!p) return;
+    $("#tbFrom").textContent = p.from.label; $("#tbTo").textContent = p.to.label; $("#tbPref").textContent = PREF_LABEL[p.pref] || "";
+  }
+  const view0 = () => (location.hash.slice(1) || "home");
   function show(view) {
+    const withMap = MAP_VIEWS.includes(view), isPage = PAGE_VIEWS.includes(view);
     VIEWS.forEach((v) => ($("#view-" + v).hidden = v !== view));
-    const withMap = MAP_VIEWS.includes(view);
-    $("#shell").classList.toggle("nomap", !withMap);
-    $("#pagebar").hidden = view === "plan";
+    $("#mapstage").hidden = !withMap; $("#pages").hidden = !isPage; $("#foot").hidden = withMap;
+    document.body.dataset.view = view; document.body.classList.toggle("onmap", withMap);
+    placeForm(view);
+    $("#tripBar").hidden = !(view === "results" || view === "detail");
+    if (!$("#tripBar").hidden) renderTripBar();
     const navKey = view === "detail" && S.detail && S.detail.cardId ? "saved" : NAV_OF[view] || view;
     $$("[data-nav]").forEach((a) => (a.dataset.nav === navKey ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-    document.title = (view === "plan" ? "" : ($("#view-" + view + " h2") || {}).textContent + " · ") + "Lahore Trip Planner";
-    const h = $("#view-" + view + " h2");
+    const h = view === "home" ? $("#h-home") : view === "plan" ? $("#h-plan") : $("#view-" + view + " h2");
+    document.title = (view === "home" ? "" : (view === "plan" ? "Plan a trip" : (h || {}).textContent) + " · ") + "Lahore Trip Planner";
     if (h && !firstShow) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
     firstShow = false;
-    $("#main").scrollTop = 0; if (!withMap || !isMobile()) window.scrollTo(0, 0);
-    if (withMap && homeMap) setTimeout(() => homeMap.invalidateSize(), 60);
-    if (view === "plan") clearRoute();
+    if (!withMap) window.scrollTo(0, 0);
+    if (withMap && homeMap) setTimeout(() => { homeMap.invalidateSize(); if (view === "plan") updatePins(); }, 60);
+    if (view === "plan" || view === "explore") clearRoute();
+    if (view !== "results") setSheet(true);
+    if (withMap) drawNetwork();
   }
   function route() {
-    const h = location.hash.slice(1) || "plan";
+    const h = location.hash.slice(1) || "home";
     if (h === "main") return;
     if (h.startsWith("card-")) {
       const c = S.savedCards.find((x) => x.id === h.slice(5)); if (!c) return go("saved");
-      S.detail = { option: c.option, from: c.from, to: c.to, cardId: c.id, savedAt: c.savedAt, pref: c.pref }; renderDetail(); return show("detail");
+      S.detail = { option: c.option, from: c.from, to: c.to, cardId: c.id, savedAt: c.savedAt, pref: c.pref }; show("detail"); renderDetail(); return;
     }
     if (h === "results" && !S.plan) return go("plan");
     if (h === "detail" && !S.detail) return go(S.plan ? "results" : "plan");
     if (h === "saved") renderSaved();
     if (h === "alerts") renderAlerts();
-    if (h === "plan") renderPlanExtras();
+    if (h === "home" || h === "plan") renderPlanExtras();
+    show(VIEWS.includes(h) && h !== "notfound" ? h : "notfound");
     if (h === "detail") renderDetail();
     if (h === "results" && S.plan && S.plan.result) renderResults();
-    show(VIEWS.includes(h) ? h : "notfound");
   }
   const go = (h) => { if (location.hash === "#" + h) route(); else location.hash = h; };
   window.addEventListener("hashchange", route);
   /* Back / Home bar (shown on every screen except the home planner) */
   let navDepth = 0, goingBack = false;
   window.addEventListener("hashchange", () => { if (goingBack) { navDepth = Math.max(0, navDepth - 1); goingBack = false; } else navDepth++; });
-  $("#navBack").onclick = () => { if (navDepth > 0) { goingBack = true; history.back(); } else go(S.detail && S.detail.cardId ? "saved" : "plan"); };
-  $("#navHome").onclick = () => go("plan");
+  $("#navBack").onclick = () => { if (navDepth > 0) { goingBack = true; history.back(); } else go("home"); };
+  $("#navHome").onclick = () => go("home");
+  $("#tripEdit").onclick = $("#tripEdit2").onclick = () => go("plan");
+  $("#resultsClose").onclick = () => go("plan");
+  /* results drawer: expand / collapse */
+  function setSheet(open) {
+    S.sheetOpen = open; const v = $("#view-results"); v.classList.toggle("collapsed", !open);
+    $("#sheetToggle").setAttribute("aria-expanded", String(open));
+  }
+  $("#sheetToggle").onclick = () => setSheet(!S.sheetOpen);
+  $("#detailBack").onclick = () => { if (S.detail && S.detail.cardId) go("saved"); else go("results"); };
+  $("#detailClose").onclick = () => {
+    if (S.detail && S.detail.cardId) return go("saved");
+    go("results"); setTimeout(() => { setSheet(false); if (S.detail) drawRoute(S.detail.option, S.detail.from, S.detail.to, true); }, 0);
+  };
 
   /* ---------- fields ---------- */
   const F = {
@@ -334,13 +364,27 @@
   const persistPlaces = () => store.set("places", S.savedPlaces);
   const POPULAR = ["L1", "L3", "L2", "L9", "L7", "L5"];
   function renderPopular() {
-    $("#popular").innerHTML = POPULAR.map((id) => D.landmarks.find((l) => l.id === id)).filter(Boolean).map((l) => `<button type="button" class="chip" data-lm="${l.id}">${esc(l.name)}</button>`).join("");
-    $$("#popular .chip").forEach((b) => (b.onclick = () => {
+    $("#popular").innerHTML = POPULAR.map((id) => D.landmarks.find((l) => l.id === id)).filter(Boolean).map((l) => {
+      const n = Object.values(D.stops).reduce((b, st) => { const d = R.distM(l, st); return d < b.d ? { name: st.name, d } : b; }, { d: Infinity });
+      return `<button type="button" class="dest" data-lm="${l.id}"><span class="dest-name">${esc(l.name)}</span><span class="dest-ur" lang="ur" dir="rtl">${esc(l.ur || "")}</span><span class="dest-sub">Nearest station: ${esc(n.name)}, ${fmtDist(n.d)}</span><span class="dest-go">Plan a trip here</span></button>`;
+    }).join("");
+    $$("#popular .dest").forEach((b) => (b.onclick = () => {
       const l = D.landmarks.find((x) => x.id === b.dataset.lm);
-      const field = !S.sel.to ? "to" : !S.sel.from ? "from" : "to";
-      setPlace(field, { label: l.name, ur: l.ur, lat: l.lat, lng: l.lng, kind: "Landmark" }, true);
+      setPlace("to", { label: l.name, ur: l.ur, lat: l.lat, lng: l.lng, kind: "Landmark" }, true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       if (!S.sel.from) F.from.input.focus();
     }));
+    const kmOf = (l) => { let k = 0; for (let i = 1; i < l.stops.length; i++) k += R.distM(D.stops[l.stops[i - 1]], D.stops[l.stops[i]]); return k / 1000; };
+    $("#lineCards").innerHTML = D.lines.map((l) => {
+      const fare = l.fareByKm ? "Rs " + l.fareByKm[0][1] + "–" + l.fareByKm[l.fareByKm.length - 1][1] : "Rs " + l.fare;
+      const first = D.stops[l.stops[0]].name, last = D.stops[l.stops[l.stops.length - 1]].name;
+      return `<button type="button" class="linecard" data-line="${l.id}" style="--lc:${l.color}">
+        <span class="lc-bar"></span><span class="lc-mode">${esc(l.mode)}${/^F/.test(l.id) ? " · sample" : ""}</span>
+        <span class="lc-name">${esc(l.short)}</span><span class="lc-ends">${esc(first)} – ${esc(last)}</span>
+        <span class="lc-facts"><span><b>${l.stops.length}</b> stops</span><span><b>${kmOf(l).toFixed(0)}</b> km</span><span><b>${fare}</b></span>${l.hours ? `<span><b>${esc(l.hours)}</b></span>` : ""}</span>
+        <span class="dest-go">View on map</span></button>`;
+    }).join("");
+    $$("#lineCards .linecard").forEach((b) => (b.onclick = () => { S.filters.lines = new Set([b.dataset.line]); renderFilters(); go("explore"); setTimeout(() => focusLine(b.dataset.line), 120); }));
   }
   $("#btnPasteHelp").onclick = () => { F.to.input.focus(); toast("Copy a link from Google Maps (Share, Copy link) or coordinates, then paste into Start or Destination."); };
   function renderPlanExtras() {
@@ -378,7 +422,9 @@
   const activeAlertList = () => D.alerts.filter((a) => S.activeAlerts.has(a.id));
   function renderAlertBanner() {
     const act = activeAlertList();
-    $("#alertBanner").innerHTML = act.map((a) => `<div class="alert" role="status"><div><strong>${esc(a.title)}</strong> (sample alert). <a href="#alerts">Details</a></div></div>`).join("");
+    const html = act.map((a) => `<div class="alert" role="status"><span class="alert-dot" aria-hidden="true"></span><div><strong>${esc(a.title)}</strong> <span class="fine">Sample alert.</span> <a href="#alerts">Details</a></div></div>`).join("");
+    $("#alertBanner").innerHTML = html || `<div class="alert ok"><span class="alert-dot" aria-hidden="true"></span><div><strong>No active service alerts.</strong> <a href="#alerts">View all</a></div></div>`;
+    $("#planAlert").innerHTML = html;
     const c = $("#alertCount"); c.hidden = !act.length; c.textContent = act.length; c.setAttribute("aria-label", act.length + " active");
   }
   function renderAlerts() {
@@ -427,7 +473,7 @@
     go("results");
     $("#resultsList").innerHTML = `<p class="fine" aria-hidden="true">Finding routes…</p>` + `<div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>`.repeat(3);
     $("#resultsLive").textContent = "Finding routes";
-    $("#tripSummary").textContent = S.sel.from.label + " to " + S.sel.to.label;
+    $("#tripSummary").textContent = "Searching…";
     const local = () => { const t0 = performance.now(); const r = R.plan(D, S.sel.from, S.sel.to, pref, S.activeAlerts); r.ms = Math.round(performance.now() - t0); r.source = "browser"; return r; };
     setTimeout(async () => {
       let result;
@@ -458,6 +504,7 @@
     const P = S.plan, opts = P.result.options;
     $$('input[name="sort"]').forEach((r) => (r.checked = r.value === P.pref));
     $("#tripSummary").textContent = P.from.label + " to " + P.to.label;
+    renderTripBar();
     let html = "";
     if (P.result.offline) html += `<div class="notice">You are offline. This route was calculated on your device using saved network data.</div>`;
     if (P.result.rerouted.length) html += `<div class="notice" role="status"><strong>Rerouted</strong> to avoid: ${P.result.rerouted.map(esc).join(", ")} (sample alert)</div>`;
@@ -472,19 +519,25 @@
     html += opts.map((o, i) => {
       const tags = []; if (o.totals.time === minT) tags.push("Fastest"); if (o.totals.fare === minF) tags.push("Cheapest"); if (o.totals.transfers === minX) tags.push("Fewest changes");
       const arrive = fmtClock(new Date(now.getTime() + o.totals.time * 60000));
-      return `<button class="option${i === S.activeOpt ? " active" : ""}" style="animation-delay:${i * 70}ms" data-i="${i}" aria-label="Option ${i + 1}: ${fmtMin(o.totals.time)}, ${o.totals.fare} rupees, walk ${fmtDist(o.totals.walk)}, ${o.totals.transfers} changes. Open details.">
-        <div class="row1"><span class="dur">${fmtMin(o.totals.time)}</span><span class="arr">Arrive about ${arrive}</span></div>
+      return `<div class="option${i === S.activeOpt ? " active" : ""}" style="animation-delay:${i * 70}ms" data-i="${i}">
+        <button type="button" class="opt-select" data-i="${i}" aria-pressed="${i === S.activeOpt}" aria-label="Option ${i + 1}: ${fmtMin(o.totals.time)}, ${o.totals.fare} rupees, walk ${fmtDist(o.totals.walk)}, ${o.totals.transfers} changes. Show on map.">
+        <div class="row1"><span class="optno">Option ${i + 1}</span><span class="dur">${fmtMin(o.totals.time)}</span><span class="arr">Arrive about ${arrive}</span></div>
         <div class="tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
-        <div class="facts"><span><b>Rs ${o.totals.fare}</b> fare</span><span><b>${fmtDist(o.totals.walk)}</b> walk</span><span><b>${o.totals.transfers}</b> ${o.totals.transfers === 1 ? "change" : "changes"}</span></div>
-        <div class="chain">${chainHTML(o)}</div></button>`;
+        <div class="chain">${chainHTML(o)}</div>
+        <div class="facts"><span><b>Rs ${o.totals.fare}</b> fare</span><span><b>${fmtDist(o.totals.walk)}</b> walk</span><span><b>${o.totals.transfers}</b> ${o.totals.transfers === 1 ? "change" : "changes"}</span></div></button>
+        <button type="button" class="opt-open" data-i="${i}">View journey<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
     }).join("");
     html += `<p class="fine">Fares from public sources; times are estimates. Calculated ${P.result.source === "server" ? "by the server" : "on your device"} in ${P.result.ms} ms.</p>`;
-    $("#resultsList").innerHTML = html;
+    $("#resultsList").innerHTML = `<div class="optgrid">` + html.replace(/(<p class="fine">Fares[^]*$)/, "</div>$1");
     $("#resultsLive").textContent = opts.length + (opts.length === 1 ? " route found" : " routes found") + ", sorted by " + PREF_LABEL[P.pref] + ".";
-    $$("#resultsList .option").forEach((b) => {
-      b.onclick = () => openOption(+b.dataset.i);
-      b.onmouseenter = b.onfocus = () => drawRoute(opts[+b.dataset.i], P.from, P.to, false);
-    });
+    const select = (i) => {
+      S.activeOpt = i;
+      $$("#resultsList .option").forEach((c) => { const on = +c.dataset.i === i; c.classList.toggle("active", on); $(".opt-select", c).setAttribute("aria-pressed", String(on)); });
+      drawRoute(opts[i], P.from, P.to, true);
+    };
+    $$("#resultsList .opt-select").forEach((b) => (b.onclick = () => select(+b.dataset.i)));
+    $$("#resultsList .opt-open").forEach((b) => (b.onclick = () => openOption(+b.dataset.i)));
+    $("#tripSummary").textContent = opts.length + (opts.length === 1 ? " option" : " options") + " · sorted by " + PREF_LABEL[P.pref].toLowerCase();
     drawRoute(opts[S.activeOpt] || opts[0], P.from, P.to, true);
   }
   function openOption(i) { S.activeOpt = i; S.detail = { option: S.plan.result.options[i], from: S.plan.from, to: S.plan.to, pref: S.plan.pref, index: i }; go("detail"); }
@@ -528,36 +581,38 @@
   }
   function renderDetail() {
     const d = S.detail, o = d.option, t = o.totals, isCard = !!d.cardId;
-    $("#h-detail").textContent = isCard ? "Offline route card" : "Route details";
+    $("#h-detail").textContent = isCard ? "Offline route card" : "Journey details";
     const start = new Date(); let clock = start.getTime();
     let html = "";
     if (isCard) html += `<div class="notice"><strong>Saved copy</strong> from ${new Date(d.savedAt).toLocaleString()}. Works offline. Alerts and times may have changed.</div>`;
     html += `<p class="trip">${esc(d.from.label)} to ${esc(d.to.label)}</p>`;
-    html += `<div class="summary"><div><b>${fmtMin(t.time)}</b><span>total time</span></div><div><b>Rs ${t.fare}</b><span>fare</span></div><div><b>${fmtDist(t.walk)}</b><span>walking</span></div><div><b>${t.transfers}</b><span>${t.transfers === 1 ? "change" : "changes"}</span></div></div>`;
+    const nStops = o.legs.filter((l) => l.type !== "walk").reduce((a, l) => a + l.stopsList.length, 0);
+    html += `<div class="summary"><div><b>${fmtMin(t.time)}</b><span>total time</span></div><div><b>Rs ${t.fare}</b><span>fare</span></div><div><b>${nStops}</b><span>${nStops === 1 ? "stop" : "stops"}</span></div><div><b>${fmtDist(t.walk)}</b><span>walking</span></div><div><b>${t.transfers}</b><span>${t.transfers === 1 ? "change" : "changes"}</span></div></div>`;
+    html += `<div class="chain big">${chainHTML(o)}</div>`;
     html += `<ol class="steps">`;
-    html += `<li class="walk"><span class="node" style="--leg:var(--ink)"></span><div class="t">Start at ${esc(d.from.label)}</div>${isCard ? "" : `<div class="s">Leave now, ${fmtClock(start)}</div>`}</li>`;
+    html += `<li class="walk start"><span class="node" style="--leg:var(--ink)"></span><div class="k">Start</div><div class="t">Start at ${esc(d.from.label)}</div>${isCard ? "" : `<div class="s">Leave now, ${fmtClock(start)}</div>`}</li>`;
     let rideNo = 0;
     o.legs.forEach((l, i) => {
       if (l.type === "walk") {
         const toDest = i === o.legs.length - 1;
-        html += `<li class="walk"><span class="node"></span><div class="t">Walk ${fmtDist(l.walk)} to ${esc(toDest ? d.to.label : l.to + " station")}</div><div class="s">About ${fmtMin(l.time)}</div></li>`;
+        html += `<li class="walk"><span class="node"></span><div class="k">Walk</div><div class="t">Walk ${fmtDist(l.walk)} to ${esc(toDest ? d.to.label : l.to + " station")}</div><div class="s">About ${fmtMin(l.time)}</div></li>`;
         clock += l.time * 60000;
       } else {
         rideNo++; clock += l.wait * 60000;
         const n = l.stopsList.length, boardAt = new Date(clock);
-        html += `<li style="--leg:${l.color}"><span class="node"></span><div class="t">${rideNo > 1 ? "Change to " : "Board "}<span class="line-badge" style="background:${l.color}">${esc(l.lineShort)}</span>towards ${esc(l.towards)}</div>
+        html += `<li style="--leg:${l.color}" class="board"><span class="node"></span><div class="k">${rideNo > 1 ? "Transfer" : "Board"}</div><div class="t">${rideNo > 1 ? "Change to " : "Board "}<span class="line-badge" style="background:${l.color}">${esc(l.lineShort)}</span>towards ${esc(l.towards)}</div>
           <div class="s">At ${esc(l.from)} station · wait about ${fmtMin(l.wait)} · Rs ${l.fare}${l.km ? " for " + l.km.toFixed(1) + " km" : ""}</div>${isCard ? "" : hoursWarning(l.hours, boardAt)}</li>
-          <li style="--leg:${l.color}"><span class="node"></span><div class="t">Get off at ${esc(l.to)}</div><div class="s">${n} ${n === 1 ? "stop" : "stops"} · about ${fmtMin(l.time)}</div>
+          <li style="--leg:${l.color}" class="ride"><span class="node"></span><div class="k">Ride</div><div class="t">Get off at ${esc(l.to)}</div><div class="s">${n} ${n === 1 ? "stop" : "stops"} · about ${fmtMin(l.time)}</div>
           ${n > 1 ? `<details class="stops"><summary>Show ${n} stops</summary><ol>${l.stopsList.map((sid) => `<li>${esc(D.stops[sid].name)}</li>`).join("")}</ol></details>` : ""}</li>`;
         clock += l.time * 60000;
       }
     });
-    html += `<li><span class="node end"></span><div class="t">Arrive at ${esc(d.to.label)}</div>${isCard ? "" : `<div class="s">About ${fmtClock(new Date(start.getTime() + t.time * 60000))}</div>`}</li></ol>`;
+    html += `<li class="dest"><span class="node end"></span><div class="k">Destination</div><div class="t">Arrive at ${esc(d.to.label)}</div>${isCard ? "" : `<div class="s">About ${fmtClock(new Date(start.getTime() + t.time * 60000))}</div>`}</li></ol>`;
     html += `<div class="actions">`;
     if (isCard) html += `<button class="secondary" id="btnShareRoute">Share</button><button class="secondary" id="btnDelCard">Delete card</button>`;
     else {
       const already = S.savedCards.find((c) => c.option.signature === o.signature && c.from.label === d.from.label && c.to.label === d.to.label);
-      html += already ? `<button class="secondary" id="btnSavedGo" style="grid-column:1/-1">Saved. View in Saved</button>` : `<button class="primary" id="btnSaveCard">Save offline card</button>`;
+      html += already ? `<button class="secondary" id="btnSavedGo">Saved. View in Saved</button>` : `<button class="primary" id="btnSaveCard">Save offline card</button>`;
       html += `<button class="secondary" id="btnShareRoute">Share route</button><button class="secondary" id="btnPrint">Print</button>`;
     }
     html += `</div><p class="fine">Times are estimates. Check station notices before you travel.</p>`;
@@ -631,25 +686,34 @@
     });
     return marker;
   }
+  /* popups must open below any floating card, not hidden behind it */
+  function popOpts() {
+    const top = $$(".mapstage .float-top:not([hidden]), .mapstage .tripbar:not([hidden])").reduce((m, el) => Math.max(m, el.getBoundingClientRect().bottom), 0);
+    const mapTop = $("#homeMap").getBoundingClientRect().top;
+    return { autoPanPaddingTopLeft: L.point(10, Math.max(10, top - mapTop + 12)), autoPanPaddingBottomRight: L.point(10, 20) };
+  }
   function drawNetwork() {
     if (!homeMap) return;
     if (netLayer) netLayer.remove();
     netLayer = L.layerGroup().addTo(homeMap);
     const closedStops = new Set(), closedLines = new Set();
     activeAlertList().forEach((a) => (a.type === "stop" ? closedStops : closedLines).add(a.target));
+    const FL = S.filters, showAll = !document.body.classList.contains("onmap") || view0() === "explore";
     D.lines.forEach((l) => {
+      if (showAll && !FL.lines.has(l.id)) return;
       const ll = l.stops.map((s) => [D.stops[s].lat, D.stops[s].lng]);
       L.polyline(ll, { color: "#fff", weight: 8, opacity: 0.9, interactive: false }).addTo(netLayer);
       L.polyline(ll, { color: l.color, weight: 5, opacity: closedLines.has(l.id) ? 0.35 : 0.95, dashArray: closedLines.has(l.id) ? "6 8" : null }).addTo(netLayer).bindTooltip(l.name + (closedLines.has(l.id) ? " (suspended)" : ""), { sticky: true });
     });
     Object.entries(D.stops).forEach(([id, s]) => {
+      if (showAll && (!FL.stations || !lineNamesAt(id).some((n) => D.lines.some((l) => l.short === n && FL.lines.has(l.id))))) return;
       const closed = closedStops.has(id);
       pickable(L.circleMarker([s.lat, s.lng], { radius: 5.5, color: closed ? "#B42318" : "#16181D", fillColor: closed ? "#FDE7E5" : "#fff", fillOpacity: 1, weight: closed ? 3 : 2 }), { label: s.name + " station", lat: s.lat, lng: s.lng, kind: "Station", ur: s.ur })
         .addTo(netLayer).bindTooltip(s.name + (closed ? " (closed)" : ""))
-        .bindPopup(() => popupFor(s.name + " station", lineNamesAt(id).join(" · "), s.ur, { label: s.name + " station", lat: s.lat, lng: s.lng, kind: "Station" }, closed));
+        .bindPopup(() => popupFor(s.name + " station", lineNamesAt(id).join(" · "), s.ur, { label: s.name + " station", lat: s.lat, lng: s.lng, kind: "Station" }, closed), popOpts());
     });
-    D.landmarks.forEach((l) => pickable(L.circleMarker([l.lat, l.lng], { radius: 5, color: "#0E7490", fillColor: "#fff", fillOpacity: 1, weight: 2.5 }), { label: l.name, lat: l.lat, lng: l.lng, kind: "Landmark", ur: l.ur })
-      .addTo(netLayer).bindTooltip(l.name).bindPopup(() => popupFor(l.name, "Landmark", l.ur, { label: l.name, lat: l.lat, lng: l.lng, kind: "Landmark" })));
+    if (!showAll || FL.landmarks) D.landmarks.forEach((l) => pickable(L.circleMarker([l.lat, l.lng], { radius: 5, color: "#0E7490", fillColor: "#fff", fillOpacity: 1, weight: 2.5 }), { label: l.name, lat: l.lat, lng: l.lng, kind: "Landmark", ur: l.ur })
+      .addTo(netLayer).bindTooltip(l.name).bindPopup(() => popupFor(l.name, "Landmark", l.ur, { label: l.name, lat: l.lat, lng: l.lng, kind: "Landmark" }), popOpts()));
   }
   function updatePins() {
     if (!homeMap) return;
@@ -680,23 +744,30 @@
         prev = c[c.length - 1]; pts.push(...c);
       }
     });
-    if (fit) homeMap.fitBounds(pts, { padding: [50, 50] });
+    if (fit) homeMap.fitBounds(pts, fitPad());
+  }
+  /* keep the route visible beside / above the floating panels */
+  function fitPad() {
+    const v = document.body.dataset.view, mob = isMobile(), H = homeMap.getSize().y;
+    if (v === "detail") return mob ? { paddingTopLeft: [30, 30], paddingBottomRight: [30, Math.round(H * 0.66) + 10] } : { paddingTopLeft: [40, 100], paddingBottomRight: [500, 40] };
+    if (v === "results") { const sh = $("#view-results"); const h = sh && !sh.hidden ? sh.offsetHeight : 0; return { paddingTopLeft: [40, mob ? 80 : 100], paddingBottomRight: [mob ? 40 : 70, h + 30] }; }
+    return { padding: [50, 50] };
   }
   function startPick(field) {
     if (!homeMap) return toast("The map could not load. Please type the place.");
     pickField = field;
     $("#pickText").textContent = field === "from" ? "Tap the map to set your start" : "Tap the map to set your destination";
-    $("#pickHint").hidden = false; $("#mapwrap").classList.add("picking");
-    if (isMobile()) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!["plan", "results", "explore"].includes(view0())) go("plan");
+    $("#pickHint").hidden = false; $("#mapstage").classList.add("picking");
     $("#pickCancel").focus();
   }
-  function endPick() { pickField = null; $("#pickHint").hidden = true; $("#mapwrap").classList.remove("picking"); }
+  function endPick() { pickField = null; $("#pickHint").hidden = true; $("#mapstage").classList.remove("picking"); }
   $("#pickCancel").onclick = () => { const f = pickField; endPick(); if (f) F[f].input.focus(); };
   $$("[data-map]").forEach((b) => (b.onclick = () => startPick(b.dataset.map)));
 
   function initMap() {
-    $("#legend").innerHTML = D.lines.map((l) => `<li><i style="background:${l.color}"></i>${esc(l.short)}</li>`).join("") + `<li><i class="st"></i>Station</li><li><i class="lm"></i>Landmark</li>`;
-    if (!window.L) { $("#homeMap").innerHTML = `<p style="padding:1rem">The map could not load (the map script did not download). You can still type places and plan trips.</p>`; $("#btnPanel").hidden = true; return; }
+    renderFilters();
+    if (!window.L) { $("#homeMap").innerHTML = `<p style="padding:1rem">The map could not load (the map script did not download). You can still type places and plan trips.</p>`; return; }
     homeMap = L.map("homeMap", { zoomControl: false, scrollWheelZoom: true, doubleClickZoom: true, dragging: true, touchZoom: true, tap: true, minZoom: 10, maxZoom: 19, maxBounds: [[31.2, 73.9], [31.85, 74.75]] })
       .setView([31.53, 74.33], 12);
     tiles().addTo(homeMap);
@@ -712,12 +783,6 @@
     } });
     new Ctl().addTo(homeMap);
     drawNetwork();
-    $("#btnPanel").onclick = () => {
-      const sh = $("#shell"), mobile = isMobile(), cls = mobile ? "mapfull" : "collapsed";
-      const on = !sh.classList.contains(cls); sh.classList.toggle(cls, on);
-      $("#btnPanel").textContent = on ? "Show panel" : "Full map"; $("#btnPanel").setAttribute("aria-pressed", String(on));
-      setTimeout(() => homeMap.invalidateSize(), 350);
-    };
     homeMap.on("click", (e) => {
       const pt = { lat: e.latlng.lat, lng: e.latlng.lng };
       if (!inLahore(pt)) return L.popup().setLatLng(e.latlng).setContent("This point is outside Lahore.").openOn(homeMap);
@@ -728,9 +793,46 @@
         if (location.hash && location.hash !== "#plan") go("plan");
         return;
       }
-      L.popup().setLatLng(e.latlng).setContent(popupFor("Point on map", "Near " + n.name + " (" + fmtDist(n.d) + ")", "", { label: "Map point near " + n.name, lat: pt.lat, lng: pt.lng, kind: "Map point" })).openOn(homeMap);
+      L.popup(popOpts()).setLatLng(e.latlng).setContent(popupFor("Point on map", "Near " + n.name + " (" + fmtDist(n.d) + ")", "", { label: "Map point near " + n.name, lat: pt.lat, lng: pt.lng, kind: "Map point" })).openOn(homeMap);
     });
   }
+
+  /* ---------- explore: filters + find ---------- */
+  function renderFilters() {
+    const FL = S.filters;
+    $("#filters").innerHTML = D.lines.map((l) => `<button type="button" class="fchip" data-fl="${l.id}" aria-pressed="${FL.lines.has(l.id)}" style="--lc:${l.color}"><i></i>${esc(l.short)}</button>`).join("")
+      + `<button type="button" class="fchip" data-fk="stations" aria-pressed="${FL.stations}"><i class="st"></i>Stations</button><button type="button" class="fchip" data-fk="landmarks" aria-pressed="${FL.landmarks}"><i class="lm"></i>Landmarks</button>`
+      + `<button type="button" class="linkbtn small" id="fAll">Show all</button>`;
+    $$("#filters [data-fl]").forEach((b) => (b.onclick = () => { const id = b.dataset.fl; FL.lines.has(id) ? FL.lines.delete(id) : FL.lines.add(id); renderFilters(); drawNetwork(); }));
+    $$("#filters [data-fk]").forEach((b) => (b.onclick = () => { FL[b.dataset.fk] = !FL[b.dataset.fk]; renderFilters(); drawNetwork(); }));
+    $("#fAll").onclick = () => { FL.lines = new Set(D.lines.map((l) => l.id)); FL.stations = FL.landmarks = true; renderFilters(); drawNetwork(); if (homeMap) homeMap.fitBounds(Object.values(D.stops).map((s) => [s.lat, s.lng]), { padding: [40, 40] }); };
+  }
+  function focusLine(id) { const l = D.lines.find((x) => x.id === id); if (homeMap && l) homeMap.fitBounds(l.stops.map((s) => [D.stops[s].lat, D.stops[s].lng]), { padding: [60, 60] }); }
+  (function exploreSearch() {
+    const inp = $("#exSearch"), list = $("#exList"); let items = [], act = -1;
+    const close = () => { list.hidden = true; inp.setAttribute("aria-expanded", "false"); act = -1; };
+    const pick = (p) => {
+      close(); inp.value = p.label;
+      if (!homeMap) return;
+      homeMap.setView([p.lat, p.lng], 15);
+      L.popup(popOpts()).setLatLng([p.lat, p.lng]).setContent(popupFor(p.label, p.kind, p.ur, { label: p.label, lat: p.lat, lng: p.lng, kind: p.kind })).openOn(homeMap);
+    };
+    inp.addEventListener("input", () => {
+      items = search(inp.value).slice(0, 7); act = -1;
+      list.innerHTML = items.length ? items.map((p, i) => `<li role="option" id="ex-${i}" data-i="${i}"><span>${esc(p.label)}</span><span class="k">${esc(p.kind)}</span></li>`).join("") : inp.value.trim() ? `<li class="none">No station or landmark matches “${esc(inp.value)}”.</li>` : "";
+      list.hidden = !list.innerHTML; inp.setAttribute("aria-expanded", String(!list.hidden));
+      $$("li[data-i]", list).forEach((li) => (li.onmousedown = (e) => { e.preventDefault(); pick(items[+li.dataset.i]); }));
+    });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!items.length) return; act = (act + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; $$("li", list).forEach((li, i) => li.setAttribute("aria-selected", String(i === act))); inp.setAttribute("aria-activedescendant", "ex-" + act); }
+      else if (e.key === "Enter") { e.preventDefault(); if (items[act < 0 ? 0 : act]) pick(items[act < 0 ? 0 : act]); }
+      else if (e.key === "Escape") close();
+    });
+    inp.addEventListener("blur", () => setTimeout(close, 120));
+  })();
+  /* first-visit onboarding */
+  if (!store.get("welcomed", false)) $("#welcome").hidden = false;
+  $("#welcomeClose").onclick = () => { $("#welcome").hidden = true; store.set("welcomed", true); };
 
   /* ---------- voice (STN-2) ---------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;

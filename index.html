@@ -14,12 +14,14 @@
 <a class="skip" href="#main">Skip to main content</a>
 
 <header class="topbar">
-  <a class="logo" href="#plan" aria-label="Lahore Trip Planner, home">
+  <a class="logo" href="#home" aria-label="Lahore Trip Planner, home">
     <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 23V13a4 4 0 0 1 4-4h10" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="23" r="3" fill="#fff"/><circle cx="23" cy="9" r="3" fill="#fff"/></svg>
     <span class="wordmark"><b>Lahore Trip Planner</b><span lang="ur" dir="rtl">لاہور سفر پلانر</span></span>
   </a>
   <nav class="topnav" aria-label="Main">
-    <a href="#plan" data-nav="plan">Plan</a>
+    <a href="#home" data-nav="home">Home</a>
+    <a href="#plan" data-nav="plan">Plan trip</a>
+    <a href="#explore" data-nav="explore">Explore</a>
     <a href="#saved" data-nav="saved">Saved</a>
     <a href="#alerts" data-nav="alerts">Alerts <span id="alertCount" class="count" hidden></span></a>
     <a href="#help" data-nav="help">Help</a>
@@ -37,116 +39,136 @@
     </button>
   </div>
 </header>
-
 <div id="progress" class="progress" aria-hidden="true" hidden><span></span></div>
 <div id="netBanner" class="netbanner" role="status" hidden></div>
-<div class="shell" id="shell">
-<main id="main" tabindex="-1" class="panel">
-  <div class="pagebar" id="pagebar" hidden>
+
+<main id="main" tabindex="-1">
+
+<!-- ===================== HOME (landing) ===================== -->
+<section id="view-home" class="view home" aria-labelledby="h-home">
+  <div class="hero">
+    <svg class="hero-art" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-20 360 C 220 300, 330 210, 520 200 S 860 120, 1220 60" fill="none" stroke="#C2410C" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+      <path d="M180 -20 C 260 120, 420 220, 600 260 S 900 360, 1000 440" fill="none" stroke="#B91C1C" stroke-width="10" stroke-linecap="round" opacity=".45"/>
+      <path d="M-20 140 C 160 160, 300 120, 420 60" fill="none" stroke="#1D4ED8" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+      <g fill="#fff" stroke="#0B4F3F" stroke-width="4" opacity=".9"><circle cx="520" cy="200" r="9"/><circle cx="600" cy="260" r="9"/><circle cx="860" cy="128" r="9"/><circle cx="300" cy="272" r="9"/><circle cx="420" cy="60" r="7"/></g>
+    </svg>
+    <div class="hero-inner">
+      <p class="eyebrow">Orange Line · Metro Bus · Walking</p>
+      <h1 id="h-home" class="hero-title">Get around Lahore by public transport</h1>
+      <p class="hero-sub">Plan a trip, compare time and fare, and follow clear steps. Station names in English and <span lang="ur">اردو</span>.</p>
+      <div id="heroSlot" class="hero-slot"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="welcome" class="welcome" hidden>
+      <div><b>New here?</b> Type where you are going, or tap a popular place below. The planner finds train, bus and walking routes.</div>
+      <div class="welcome-actions"><a href="#guide" class="secondary small">How it works</a><button type="button" class="linkbtn" id="welcomeClose">Dismiss</button></div>
+    </div>
+
+    <div id="alertBanner" class="alert-stack"></div>
+
+    <section class="sect" aria-labelledby="h-pop">
+      <div class="sect-head"><h2 id="h-pop">Popular destinations</h2><a href="#explore">See all on map</a></div>
+      <div id="popular" class="dest-grid"></div>
+    </section>
+
+    <section class="sect" aria-labelledby="h-lines">
+      <div class="sect-head"><h2 id="h-lines">Explore transit</h2><a href="#explore">Open network map</a></div>
+      <div id="lineCards" class="line-grid"></div>
+    </section>
+
+    <section class="sect" aria-labelledby="h-how">
+      <h2 id="h-how">How it works</h2>
+      <ol class="how">
+        <li><b>Search</b><span>Type a station, landmark or address, paste a map link, use your location or speak.</span></li>
+        <li><b>Compare</b><span>See up to three routes with time, fare, walking and changes. Pick fastest, cheapest or fewest changes.</span></li>
+        <li><b>Go</b><span>Follow step-by-step directions on the map. Save the card for offline use or share it.</span></li>
+      </ol>
+    </section>
+
+    <section class="sect" aria-labelledby="h-saved-mini">
+      <div class="sect-head"><h2 id="h-saved-mini">Your saved places</h2><a href="#saved">Manage</a></div>
+      <div id="savedChips" class="chips"></div>
+    </section>
+
+    <p class="fine data-line"><span id="dataNote"></span> <a href="#data">About the data</a> · <span id="apiStatus">Checking server…</span></p>
+  </div>
+</section>
+
+<!-- ===================== MAP STAGE (plan / results / detail / explore) ===================== -->
+<section id="mapstage" class="mapstage" hidden>
+  <div id="homeMap" role="application" aria-label="Map of Lahore public transport. Drag to move, scroll or pinch to zoom. Tap a station, landmark or point to set it as start or destination."></div>
+
+  <!-- floating search (plan) -->
+  <div id="view-plan" class="view float-top" hidden>
+    <div id="planSlot"></div>
+    <div id="planAlert" class="alert-stack"></div>
+  </div>
+
+  <!-- compact trip bar (results + detail) -->
+  <div id="tripBar" class="tripbar" hidden>
+    <button type="button" class="iconbtn" id="tripEdit" aria-label="Edit trip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="tripbar-text"><span class="od-a" id="tbFrom"></span><span class="od-arrow" aria-hidden="true">→</span><span class="od-b" id="tbTo"></span><span class="tb-pref" id="tbPref"></span></div>
+    <button type="button" class="linkbtn" id="tripEdit2">Edit</button>
+  </div>
+
+  <!-- results bottom drawer -->
+  <section id="view-results" class="view sheet" aria-labelledby="h-results" hidden>
+    <div class="sheet-head">
+      <button type="button" class="grab" id="sheetToggle" aria-expanded="true" aria-controls="sheetBody"><span class="vh">Collapse or expand routes</span></button>
+      <div class="sheet-title"><h2 id="h-results" class="title sm">Routes</h2><p id="tripSummary" class="fine"></p></div>
+      <div class="sheet-actions">
+        <div class="seg small" role="radiogroup" aria-label="Sort routes by">
+          <input type="radio" name="sort" id="sFast" value="fastest"><label for="sFast">Fastest</label>
+          <input type="radio" name="sort" id="sCheap" value="cheapest"><label for="sCheap">Cheapest</label>
+          <input type="radio" name="sort" id="sFew" value="fewest"><label for="sFew">Fewest changes</label>
+        </div>
+        <button class="secondary small" id="btnShareTrip">Share</button>
+        <button type="button" class="iconbtn" id="resultsClose" aria-label="Close routes and edit trip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+    <div id="sheetBody" class="sheet-body">
+      <div id="resultsLive" class="vh" aria-live="polite"></div>
+      <div id="resultsList"></div>
+    </div>
+  </section>
+
+  <!-- journey details drawer -->
+  <section id="view-detail" class="view drawer" aria-labelledby="h-detail" hidden>
+    <div class="drawer-head">
+      <button type="button" class="navbtn" id="detailBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+      <h2 id="h-detail" class="title sm">Journey details</h2>
+      <button type="button" class="iconbtn" id="detailClose" aria-label="Close journey details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="detailBody" class="drawer-body"></div>
+  </section>
+
+  <!-- explore -->
+  <section id="view-explore" class="view float-top" aria-labelledby="h-explore" hidden>
+    <div class="explorecard">
+      <h2 id="h-explore" class="vh">Explore the network</h2>
+      <div class="combo">
+        <label for="exSearch" class="vh">Find a station or landmark</label>
+        <input id="exSearch" type="text" autocomplete="off" placeholder="Find a station or landmark" role="combobox" aria-expanded="false" aria-controls="exList" aria-autocomplete="list">
+        <ul id="exList" class="suggest" role="listbox" aria-label="Matching places" hidden></ul>
+      </div>
+      <div class="filters" role="group" aria-label="Show on map" id="filters"></div>
+    </div>
+  </section>
+
+  <button type="button" id="btnPanel" class="panelbtn" aria-pressed="false" hidden>Hide panel</button>
+  <div id="mapStatus" class="mapstatus" role="status" hidden></div>
+  <div id="pickHint" class="pickhint" role="status" hidden><span id="pickText">Tap the map to choose a point</span> <button type="button" id="pickCancel">Cancel</button></div>
+</section>
+
+<!-- ===================== CONTENT PAGES ===================== -->
+<div id="pages" class="pages" hidden>
+  <div class="pagebar" id="pagebar">
     <button type="button" class="navbtn" id="navBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
     <button type="button" class="navbtn" id="navHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home</button>
   </div>
-
-  <!-- ===== W1 PLAN ===== -->
-  <section id="view-plan" class="view" aria-labelledby="h-plan">
-    <h2 id="h-plan" class="title">Where are you going?</h2>
-    <div id="alertBanner"></div>
-
-    <form id="tripForm" class="searchcard" novalidate>
-      <div class="od">
-        <div class="od-rail" aria-hidden="true"><span class="dot from"></span><span class="rail"></span><span class="dot to"></span></div>
-        <div class="od-fields">
-          <div class="field" data-field="from">
-            <label for="inFrom" class="vh">From</label>
-            <div class="combo">
-              <input id="inFrom" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listFrom" aria-describedby="errFrom" placeholder="Start: place or address">
-              <button type="button" class="clear" data-clear="from" aria-label="Clear From" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-            </div>
-            <ul id="listFrom" class="suggest" role="listbox" aria-label="Suggestions for From" hidden></ul>
-          </div>
-          <div class="field" data-field="to">
-            <label for="inTo" class="vh">To</label>
-            <div class="combo">
-              <input id="inTo" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listTo" aria-describedby="errTo" placeholder="Destination: place or address">
-              <button type="button" class="clear" data-clear="to" aria-label="Clear To" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-            </div>
-            <ul id="listTo" class="suggest" role="listbox" aria-label="Suggestions for To" hidden></ul>
-          </div>
-        </div>
-        <button type="button" id="btnSwap" class="swap" aria-label="Swap From and To" title="Swap From and To">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M8 4L4.5 7.5M8 4l3.5 3.5M16 20V5m0 15l-3.5-3.5M16 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-      <p id="errFrom" class="error" role="alert"></p>
-      <p id="errTo" class="error" role="alert"></p>
-
-      <p class="hint">Tip: you can paste a Google Maps link or coordinates such as <span class="mono">31.5204, 74.3587</span>.</p>
-      <div class="tools">
-        <button type="button" class="linkbtn" id="btnLocate">Use my location</button>
-        <button type="button" class="linkbtn" data-map="to">Choose destination on map</button>
-      </div>
-      <details class="more" id="moreOpts">
-        <summary>More options</summary>
-        <div class="tools">
-          <button type="button" class="linkbtn" data-map="from">Choose start on map</button>
-          <button type="button" class="linkbtn" data-voice="to">Speak destination</button>
-          <button type="button" class="linkbtn" data-voice="from">Speak start</button>
-          <button type="button" class="linkbtn" id="btnPasteHelp">How to paste a link</button>
-        </div>
-      </details>
-
-      <fieldset class="prefs">
-        <legend>Route preference</legend>
-        <div class="seg">
-          <input type="radio" name="pref" id="pFast" value="fastest" checked><label for="pFast">Fastest</label>
-          <input type="radio" name="pref" id="pCheap" value="cheapest"><label for="pCheap">Cheapest</label>
-          <input type="radio" name="pref" id="pFew" value="fewest"><label for="pFew">Fewest changes</label>
-        </div>
-      </fieldset>
-      <button type="submit" class="primary">Find routes</button>
-    </form>
-
-    <div class="block" id="popularBlock">
-      <h3>Popular destinations</h3>
-      <div id="popular" class="chips" aria-label="Popular destinations"></div>
-    </div>
-
-    <div class="block" id="savedBlock">
-      <div class="block-head"><h3>Saved places</h3>
-        <span class="saveas">Save:
-          <button type="button" class="linkbtn" data-saveplace="from">start</button> ·
-          <button type="button" class="linkbtn" data-saveplace="to">destination</button></span></div>
-      <div id="savedChips" class="chips" aria-label="Saved places"></div>
-    </div>
-
-    <details class="block fold">
-      <summary>Network map key and data</summary>
-      <ul class="legend" id="legend" aria-label="Map legend"></ul>
-      <p class="fine" id="dataNote"></p>
-      <p class="fine"><span id="apiStatus">Checking server…</span> · <a href="#data">About the data</a></p>
-    </details>
-  </section>
-
-  <!-- ===== W7/W8/W9 RESULTS ===== -->
-  <section id="view-results" class="view" aria-labelledby="h-results" hidden>
-    <div class="viewbar"><h2 id="h-results" class="title sm">Routes</h2>
-      <button class="linkbtn share-btn" id="btnShareTrip">Share</button></div>
-    <p id="tripSummary" class="trip"></p>
-    <div class="seg small" role="radiogroup" aria-label="Sort routes by">
-      <input type="radio" name="sort" id="sFast" value="fastest"><label for="sFast">Fastest</label>
-      <input type="radio" name="sort" id="sCheap" value="cheapest"><label for="sCheap">Cheapest</label>
-      <input type="radio" name="sort" id="sFew" value="fewest"><label for="sFew">Fewest changes</label>
-    </div>
-    <div id="resultsLive" class="vh" aria-live="polite"></div>
-    <div id="resultsList"></div>
-  </section>
-
-  <!-- ===== W10 DETAIL / W14 CARD ===== -->
-  <section id="view-detail" class="view" aria-labelledby="h-detail" hidden>
-    <div class="viewbar"><h2 id="h-detail" class="title sm">Route details</h2></div>
-    <div id="detailBody"></div>
-  </section>
-
   <!-- ===== W13 SAVED ===== -->
   <section id="view-saved" class="view page" aria-labelledby="h-saved" hidden>
     <h2 id="h-saved" class="title">Saved</h2>
@@ -266,24 +288,83 @@
     <p><a class="primary inline" href="#plan">Plan a trip</a> <a class="secondary inline" href="#help">Help centre</a></p>
   </section>
 
-  <footer class="foot">
-    <a href="#guide">How to use</a><a href="#faq">FAQ</a><a href="#data">Data</a><a href="#accessibility">Accessibility</a><a href="#privacy">Privacy</a>
-    <span>Student HCI prototype · Map © OpenStreetMap</span>
-  </footer>
+</div>
+
+<footer class="foot" id="foot">
+  <div class="foot-in">
+    <span class="foot-brand">Lahore Trip Planner</span>
+    <a href="#guide">How to use</a><a href="#faq">FAQ</a><a href="#data">About the data</a><a href="#accessibility">Accessibility</a><a href="#privacy">Privacy</a>
+    <span class="fine">Student HCI prototype · Map © OpenStreetMap contributors</span>
+  </div>
+</footer>
 </main>
 
-<div class="mapwrap" id="mapwrap">
-  <div id="homeMap" role="application" aria-label="Map of Lahore public transport. Drag to move, scroll or pinch to zoom. Tap a station, landmark or point to set it as start or destination."></div>
-  <button type="button" id="btnPanel" class="panelbtn" aria-pressed="false">Full map</button>
-  <div id="mapStatus" class="mapstatus" role="status" hidden></div>
-  <div id="pickHint" class="pickhint" role="status" hidden><span id="pickText">Tap the map to choose a point</span> <button type="button" id="pickCancel">Cancel</button></div>
-</div>
+<!-- search form lives here; it is moved into the hero (home) or onto the map (plan) -->
+<div id="formHome" hidden>
+    <form id="tripForm" class="searchcard" novalidate>
+      <h2 id="h-plan" class="vh">Plan a trip</h2>
+      <div class="od">
+        <div class="od-rail" aria-hidden="true"><span class="dot from"></span><span class="rail"></span><span class="dot to"></span></div>
+        <div class="od-fields">
+          <div class="field" data-field="from">
+            <label for="inFrom" class="vh">From</label>
+            <div class="combo">
+              <input id="inFrom" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listFrom" aria-describedby="errFrom" placeholder="Start: place or address">
+              <button type="button" class="clear" data-clear="from" aria-label="Clear From" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </div>
+            <ul id="listFrom" class="suggest" role="listbox" aria-label="Suggestions for From" hidden></ul>
+          </div>
+          <div class="field" data-field="to">
+            <label for="inTo" class="vh">To</label>
+            <div class="combo">
+              <input id="inTo" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listTo" aria-describedby="errTo" placeholder="Destination: place or address">
+              <button type="button" class="clear" data-clear="to" aria-label="Clear To" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </div>
+            <ul id="listTo" class="suggest" role="listbox" aria-label="Suggestions for To" hidden></ul>
+          </div>
+        </div>
+        <button type="button" id="btnSwap" class="swap" aria-label="Swap From and To" title="Swap From and To">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M8 4L4.5 7.5M8 4l3.5 3.5M16 20V5m0 15l-3.5-3.5M16 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p id="errFrom" class="error" role="alert"></p>
+      <p id="errTo" class="error" role="alert"></p>
+
+      <p class="hint">Tip: you can paste a Google Maps link or coordinates such as <span class="mono">31.5204, 74.3587</span>.</p>
+      <div class="tools">
+        <button type="button" class="linkbtn" id="btnLocate">Use my location</button>
+        <button type="button" class="linkbtn" data-map="to">Choose destination on map</button>
+      </div>
+      <details class="more" id="moreOpts">
+        <summary>More options</summary>
+        <div class="tools">
+          <button type="button" class="linkbtn" data-map="from">Choose start on map</button>
+          <button type="button" class="linkbtn" data-voice="to">Speak destination</button>
+          <button type="button" class="linkbtn" data-voice="from">Speak start</button>
+          <button type="button" class="linkbtn" id="btnPasteHelp">How to paste a link</button>
+          <button type="button" class="linkbtn" data-saveplace="from">Save start as a place</button>
+          <button type="button" class="linkbtn" data-saveplace="to">Save destination as a place</button>
+        </div>
+      </details>
+
+      <fieldset class="prefs">
+        <legend>Route preference</legend>
+        <div class="seg">
+          <input type="radio" name="pref" id="pFast" value="fastest" checked><label for="pFast">Fastest</label>
+          <input type="radio" name="pref" id="pCheap" value="cheapest"><label for="pCheap">Cheapest</label>
+          <input type="radio" name="pref" id="pFew" value="fewest"><label for="pFew">Fewest changes</label>
+        </div>
+      </fieldset>
+      <button type="submit" class="primary">Find routes</button>
+    </form>
+
 </div>
 
 <nav class="bottomnav" aria-label="Main (mobile)">
+  <a href="#home" data-nav="home">Home</a>
   <a href="#plan" data-nav="plan">Plan</a>
+  <a href="#explore" data-nav="explore">Explore</a>
   <a href="#saved" data-nav="saved">Saved</a>
-  <a href="#alerts" data-nav="alerts">Alerts</a>
   <a href="#help" data-nav="help">Help</a>
 </nav>
 
