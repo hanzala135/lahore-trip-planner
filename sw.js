@@ -1,6 +1,6 @@
 /* Service worker: caches the app files so the app and saved route cards open offline.
    Map tiles are not cached (they come from OpenStreetMap). */
-const CACHE = "tp-v1";
+const CACHE = "tp-v2";
 const FILES = ["./", "index.html", "css/style.css", "js/data.js", "js/router.js", "js/app.js", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
   "vendor/leaflet/images/marker-icon.png", "vendor/leaflet/images/marker-icon-2x.png", "vendor/leaflet/images/marker-shadow.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));

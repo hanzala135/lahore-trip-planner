@@ -16,7 +16,7 @@ A simple multimodal public transport trip planner for Lahore. It is plain HTML, 
 
 **Automated tests**
 - API tests: `npm test` (17 tests)
-- Browser (Playwright) tests: first time `npx playwright install chromium`, then `npm run test:e2e` (18 tests, one per user flow / STN path). Report: `npx playwright show-report`.
+- Browser (Playwright) tests: first time `npx playwright install chromium`, then `npm run test:e2e` (20 tests, one per user flow / STN path). Report: `npx playwright show-report`.
 - Against the live site: `BASE_URL=https://YOUR-SITE.netlify.app npx playwright test`
 
 **Deploy to Netlify (website + backend together, free)**
@@ -47,7 +47,8 @@ Errors return a clear message with status 400 (bad input, same place, outside La
 
 | File | Role |
 |---|---|
-| `index.html` | All screens (they match the STN states W1–W16) |
+| `index.html` | All screens (STN states W1–W16) plus help pages: How to use, FAQ, About the data, Accessibility, Privacy, in-app 404 |
+| `404.html` | Server / Netlify "page not found" page |
 | `css/style.css` | Design, WCAG contrast, text sizes, high-contrast mode |
 | `js/data.js` | **SAMPLE** network data: lines, stops, landmarks, fares, alerts |
 | `js/router.js` | Routing "backend": graph + Dijkstra, multimodal with walking and transfers |

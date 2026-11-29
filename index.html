@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Student HCI prototype: multimodal public transport trip planner for Lahore (sample data).">
-<title>Lahore Trip Planner (student prototype)</title>
+<meta name="description" content="Plan public transport trips across Lahore: Orange Line, Metro Bus and walking. Student HCI prototype.">
+<meta name="theme-color" content="#0B4F3F">
+<title>Lahore Trip Planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B4F3F'/%3E%3Cpath d='M9 23V13a4 4 0 0 1 4-4h10' fill='none' stroke='%23F59E0B' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='23' r='3' fill='%23fff'/%3E%3Ccircle cx='23' cy='9' r='3' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -12,167 +14,263 @@
 <a class="skip" href="#main">Skip to main content</a>
 
 <header class="topbar">
-  <h1 class="brand"><span aria-hidden="true">🚉</span> Lahore Trip Planner <span lang="ur" dir="rtl" class="ur">لاہور سفر</span></h1>
+  <a class="logo" href="#plan" aria-label="Lahore Trip Planner, home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 23V13a4 4 0 0 1 4-4h10" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="23" r="3" fill="#fff"/><circle cx="23" cy="9" r="3" fill="#fff"/></svg>
+    <span class="wordmark"><b>Lahore Trip Planner</b><span lang="ur" dir="rtl">لاہور سفر پلانر</span></span>
+  </a>
+  <nav class="topnav" aria-label="Main">
+    <a href="#plan" data-nav="plan">Plan</a>
+    <a href="#saved" data-nav="saved">Saved</a>
+    <a href="#alerts" data-nav="alerts">Alerts <span id="alertCount" class="count" hidden></span></a>
+    <a href="#help" data-nav="help">Help</a>
+  </nav>
   <div class="top-actions">
-    <span id="offlineBadge" class="badge offline" hidden>● Offline</span>
-    <button id="btnText" class="icon-btn" aria-label="Change text size">A<span aria-hidden="true">+</span></button>
-    <button id="btnContrast" class="icon-btn" aria-pressed="false" aria-label="High contrast">◐</button>
+    <span id="offlineBadge" class="badge" hidden>Offline</span>
+    <button id="btnText" class="ghost-btn" aria-label="Text size">Aa</button>
+    <button id="btnContrast" class="ghost-btn" aria-pressed="false" aria-label="High contrast">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+    </button>
   </div>
 </header>
 
-<div class="sample-strip" role="note"><strong>Prototype:</strong> <span id="dataNote"></span> <a href="#help-data">Details</a> · <span id="apiStatus">Checking server…</span></div>
+<div class="shell" id="shell">
+<main id="main" tabindex="-1" class="panel">
 
-<main id="main" tabindex="-1">
-
-  <!-- ===== W1 HOME / PLAN ===== -->
+  <!-- ===== W1 PLAN ===== -->
   <section id="view-plan" class="view" aria-labelledby="h-plan">
-    <h2 id="h-plan" class="vh">Plan a trip</h2>
+    <h2 id="h-plan" class="title">Where are you going?</h2>
     <div id="alertBanner"></div>
 
-    <div class="card mapcard">
-      <div class="maphead"><h3 id="h-homemap">Lahore transport map</h3>
-        <ul class="legend" id="legend" aria-label="Map legend"></ul></div>
-      <div id="homeMap" role="application" aria-label="Map of Lahore public transport. Tap a station, a landmark or any point to set it as From or To. You can also type below."></div>
-      <p class="muted small">Tap a station, a landmark or any point on the map, then choose <b>Set as From</b> or <b>Set as To</b>.</p>
-    </div>
-
-    <form id="tripForm" class="card" novalidate>
-      <div class="field" data-field="from">
-        <label for="inFrom">From <span lang="ur" dir="rtl" class="ur">کہاں سے</span></label>
-        <div class="combo">
-          <input id="inFrom" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listFrom" aria-describedby="errFrom" placeholder="Landmark, station or area">
-          <button type="button" class="clear" data-clear="from" aria-label="Clear From" hidden>✕</button>
+    <form id="tripForm" class="searchcard" novalidate>
+      <div class="od">
+        <div class="od-rail" aria-hidden="true"><span class="dot from"></span><span class="rail"></span><span class="dot to"></span></div>
+        <div class="od-fields">
+          <div class="field" data-field="from">
+            <label for="inFrom" class="vh">From</label>
+            <div class="combo">
+              <input id="inFrom" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listFrom" aria-describedby="errFrom" placeholder="Start: place or address">
+              <button type="button" class="clear" data-clear="from" aria-label="Clear From" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </div>
+            <ul id="listFrom" class="suggest" role="listbox" aria-label="Suggestions for From" hidden></ul>
+          </div>
+          <div class="field" data-field="to">
+            <label for="inTo" class="vh">To</label>
+            <div class="combo">
+              <input id="inTo" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listTo" aria-describedby="errTo" placeholder="Destination: place or address">
+              <button type="button" class="clear" data-clear="to" aria-label="Clear To" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </div>
+            <ul id="listTo" class="suggest" role="listbox" aria-label="Suggestions for To" hidden></ul>
+          </div>
         </div>
-        <ul id="listFrom" class="suggest" role="listbox" aria-label="Suggestions for From" hidden></ul>
-        <div class="tools">
-          <button type="button" class="tool" id="btnLocate"><span aria-hidden="true">📍</span> My location</button>
-          <button type="button" class="tool" data-map="from"><span aria-hidden="true">🗺️</span> Map</button>
-          <button type="button" class="tool" data-voice="from"><span aria-hidden="true">🎤</span> Speak</button>
-          <button type="button" class="tool" data-saveplace="from"><span aria-hidden="true">☆</span> Save place</button>
-        </div>
-        <p id="errFrom" class="error" role="alert"></p>
+        <button type="button" id="btnSwap" class="swap" aria-label="Swap From and To" title="Swap From and To">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M8 4L4.5 7.5M8 4l3.5 3.5M16 20V5m0 15l-3.5-3.5M16 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
+      <p id="errFrom" class="error" role="alert"></p>
+      <p id="errTo" class="error" role="alert"></p>
 
-      <div class="swap-row"><button type="button" id="btnSwap" class="tool"><span aria-hidden="true">⇅</span> Swap From and To</button></div>
-
-      <div class="field" data-field="to">
-        <label for="inTo">To <span lang="ur" dir="rtl" class="ur">کہاں تک</span></label>
-        <div class="combo">
-          <input id="inTo" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listTo" aria-describedby="errTo" placeholder="Landmark, station or area">
-          <button type="button" class="clear" data-clear="to" aria-label="Clear To" hidden>✕</button>
-        </div>
-        <ul id="listTo" class="suggest" role="listbox" aria-label="Suggestions for To" hidden></ul>
-        <div class="tools">
-          <button type="button" class="tool" data-map="to"><span aria-hidden="true">🗺️</span> Map</button>
-          <button type="button" class="tool" data-voice="to"><span aria-hidden="true">🎤</span> Speak</button>
-          <button type="button" class="tool" data-saveplace="to"><span aria-hidden="true">☆</span> Save place</button>
-        </div>
-        <p id="errTo" class="error" role="alert"></p>
+      <div class="tools">
+        <button type="button" class="linkbtn" id="btnLocate">Use my location</button>
+        <button type="button" class="linkbtn" data-map="from">Choose start on map</button>
+        <button type="button" class="linkbtn" data-map="to">Choose destination on map</button>
+        <button type="button" class="linkbtn" data-voice="to">Speak destination</button>
       </div>
-
-      <div id="savedChips" class="chips" aria-label="Saved places"></div>
 
       <fieldset class="prefs">
-        <legend>What matters most?</legend>
+        <legend>Route preference</legend>
         <div class="seg">
-          <input type="radio" name="pref" id="pFast" value="fastest" checked><label for="pFast">⏱ Fastest</label>
-          <input type="radio" name="pref" id="pCheap" value="cheapest"><label for="pCheap">💰 Cheapest</label>
-          <input type="radio" name="pref" id="pFew" value="fewest"><label for="pFew">🔁 Fewest changes</label>
+          <input type="radio" name="pref" id="pFast" value="fastest" checked><label for="pFast">Fastest</label>
+          <input type="radio" name="pref" id="pCheap" value="cheapest"><label for="pCheap">Cheapest</label>
+          <input type="radio" name="pref" id="pFew" value="fewest"><label for="pFew">Fewest changes</label>
         </div>
       </fieldset>
-
       <button type="submit" class="primary">Find routes</button>
     </form>
+
+    <div class="block" id="savedBlock">
+      <div class="block-head"><h3>Saved places</h3>
+        <span class="saveas">Save:
+          <button type="button" class="linkbtn" data-saveplace="from">start</button> ·
+          <button type="button" class="linkbtn" data-saveplace="to">destination</button></span></div>
+      <div id="savedChips" class="chips" aria-label="Saved places"></div>
+    </div>
+
+    <div class="block">
+      <h3>Network</h3>
+      <ul class="legend" id="legend" aria-label="Map legend"></ul>
+      <p class="fine" id="dataNote"></p>
+      <p class="fine"><span id="apiStatus">Checking server…</span> · <a href="#data">About the data</a></p>
+    </div>
   </section>
 
   <!-- ===== W7/W8/W9 RESULTS ===== -->
   <section id="view-results" class="view" aria-labelledby="h-results" hidden>
-    <div class="viewbar"><button class="back" data-go="plan">← Edit trip</button><h2 id="h-results">Route options</h2></div>
-    <p id="tripSummary" class="muted"></p>
+    <div class="viewbar"><button class="back" data-go="plan" aria-label="Back to search">Back</button><h2 id="h-results" class="title sm">Routes</h2>
+      <button class="linkbtn share-btn" id="btnShareTrip">Share</button></div>
+    <p id="tripSummary" class="trip"></p>
     <div class="seg small" role="radiogroup" aria-label="Sort routes by">
       <input type="radio" name="sort" id="sFast" value="fastest"><label for="sFast">Fastest</label>
       <input type="radio" name="sort" id="sCheap" value="cheapest"><label for="sCheap">Cheapest</label>
       <input type="radio" name="sort" id="sFew" value="fewest"><label for="sFew">Fewest changes</label>
     </div>
-    <div id="resultsLive" aria-live="polite"></div>
+    <div id="resultsLive" class="vh" aria-live="polite"></div>
     <div id="resultsList"></div>
   </section>
 
-  <!-- ===== W10 ROUTE DETAIL / W14 CARD VIEW ===== -->
+  <!-- ===== W10 DETAIL / W14 CARD ===== -->
   <section id="view-detail" class="view" aria-labelledby="h-detail" hidden>
-    <div class="viewbar"><button class="back" id="detailBack">← Back</button><h2 id="h-detail">Route details</h2></div>
+    <div class="viewbar"><button class="back" id="detailBack">Back</button><h2 id="h-detail" class="title sm">Route details</h2></div>
     <div id="detailBody"></div>
   </section>
 
   <!-- ===== W13 SAVED ===== -->
-  <section id="view-saved" class="view" aria-labelledby="h-saved" hidden>
-    <div class="viewbar"><h2 id="h-saved">Saved</h2></div>
-    <h3>Saved places</h3>
+  <section id="view-saved" class="view page" aria-labelledby="h-saved" hidden>
+    <h2 id="h-saved" class="title">Saved</h2>
+    <h3>Places</h3>
     <ul id="savedPlaces" class="list"></ul>
     <h3>Offline route cards</h3>
-    <p class="muted">Cards are stored on this device and open without internet.</p>
+    <p class="fine">Stored on this device. They open without internet.</p>
     <ul id="savedCards" class="list"></ul>
   </section>
 
   <!-- ===== W15 ALERTS ===== -->
-  <section id="view-alerts" class="view" aria-labelledby="h-alerts" hidden>
-    <div class="viewbar"><h2 id="h-alerts">Service alerts</h2></div>
-    <p class="muted">These are <strong>sample alerts</strong> for demonstration. There is no live data feed. Use the switches to turn a sample disruption on or off and see the planner reroute.</p>
+  <section id="view-alerts" class="view page" aria-labelledby="h-alerts" hidden>
+    <h2 id="h-alerts" class="title">Service alerts</h2>
+    <p class="lead">These are <strong>sample alerts</strong> for demonstration. There is no live feed from the operator. Switch a sample disruption on or off to see the planner reroute.</p>
     <ul id="alertsList" class="list"></ul>
   </section>
 
-  <!-- ===== W16 HELP ===== -->
-  <section id="view-help" class="view" aria-labelledby="h-help" hidden>
-    <div class="viewbar"><h2 id="h-help">Help</h2></div>
-    <details open><summary>Plan a trip</summary><ol>
-      <li>Type a place in <b>From</b> and pick it from the list. You can also tap <b>Map</b> or <b>Speak</b>.</li>
-      <li>Do the same for <b>To</b>.</li>
-      <li>Choose what matters most: Fastest, Cheapest or Fewest changes.</li>
-      <li>Press <b>Find routes</b>. Open an option to see each step.</li></ol></details>
-    <details><summary>Use the map</summary><p>On the Plan screen, tap a station, a landmark or any point on the big map, then choose <b>Set as From</b> or <b>Set as To</b>. You can also press <b>Map</b> under a field for a larger map. Grey station circles are open; red ones are closed by an alert. <b>My location</b> uses your phone's GPS for the start point (your browser asks first; the location is not stored).</p></details>
-    <details><summary>Search for an address</summary><p>Type at least 3 letters. Stations and landmarks appear first. Street addresses from OpenStreetMap (free) appear below them after a moment.</p></details>
-    <details><summary>Speak a place (Urdu or English)</summary><p>Press <b>Speak</b>, choose اردو or English, then say the place name. Check the result and press <b>Yes, use it</b>. Voice needs Chrome or Edge and internet. Your browser may send the audio to its speech service.</p></details>
-    <details><summary>Saved places and offline cards</summary><p>Press <b>Save place</b> under a field to keep it as a one-tap chip. On a route, press <b>Save offline card</b>. Open it later from <b>Saved</b>, even without internet. Deleted items can be undone for 5 seconds.</p></details>
-    <details><summary>Service alerts and rerouting</summary><p>Active alerts show at the top of the Plan screen. When a station or line is closed, routes avoid it and say “Rerouted”.</p></details>
-    <details><summary>Text size and contrast</summary><p>Use <b>A+</b> at the top to make text bigger (3 sizes). Use <b>◐</b> for high contrast. Everything also works with the keyboard (Tab, arrows, Enter, Esc).</p></details>
-    <details id="help-data"><summary>About the data</summary><p>This is a student prototype.</p><ul>
-      <li><b>From public sources:</b> all 26 Orange Line and 27 Metro Bus station names in order, Orange Line distance fares (Rs 25–45), Metro Bus flat fare (Rs 30) and operating hours. Sources: Wikipedia pages for the Orange Line and Lahore Metrobus, and a Graana.com Metro Bus guide.</li>
-      <li><b>Estimates:</b> station positions on the map, travel speeds and waiting times. Times shown are average waiting time (half the time between vehicles) plus riding and walking time.</li>
-      <li><b>Made up:</b> Feeder F1 and F2 are sample routes, added to show transfers.</li>
-      <li>Service alerts are samples. There is no live data. Check official sources before you travel.</li></ul></details>
-    <details><summary>Privacy</summary><p>No account and no tracking. Saved places, cards and settings stay in this browser only. Clearing browser data removes them. Address search sends only the typed text to OpenStreetMap. "My location" is used once and is not stored or sent anywhere except as the start point of your route request.</p></details>
+  <!-- ===== W16 HELP HUB + PAGES ===== -->
+  <section id="view-help" class="view page" aria-labelledby="h-help" hidden>
+    <h2 id="h-help" class="title">Help centre</h2>
+    <p class="lead">Short guides to get you from A to B.</p>
+    <div class="cards">
+      <a class="hcard" href="#guide"><b>How to use</b><span>Plan a trip step by step, use the map, voice and saved places.</span></a>
+      <a class="hcard" href="#faq"><b>FAQ</b><span>Fares, times, offline use, sharing, and common problems.</span></a>
+      <a class="hcard" href="#data"><b>About the data</b><span>What is real, what is estimated, and the sources.</span></a>
+      <a class="hcard" href="#accessibility"><b>Accessibility</b><span>Keyboard, screen readers, text size and contrast.</span></a>
+      <a class="hcard" href="#privacy"><b>Privacy</b><span>What is stored, and where.</span></a>
+    </div>
   </section>
+
+  <section id="view-guide" class="view page prose" aria-labelledby="h-guide" hidden>
+    <p class="crumb"><a href="#help">Help centre</a> / How to use</p>
+    <h2 id="h-guide" class="title">How to use the planner</h2>
+    <h3>1. Set where you start</h3>
+    <ul><li>Type a station, landmark or street address in <b>From</b> and pick it from the list. Use arrow keys and Enter, or tap.</li>
+      <li>Or press <b>Use my location</b>. Your browser asks for permission first.</li>
+      <li>Or press <b>Choose start on map</b> and tap the map. You can also tap any station or landmark on the map and choose <b>Set as start</b>.</li></ul>
+    <h3>2. Set where you are going</h3>
+    <ul><li>The same options work for <b>To</b>. You can also press <b>Speak destination</b> and say the place in Urdu or English.</li></ul>
+    <h3>3. Choose a preference and search</h3>
+    <ul><li><b>Fastest</b> gives the shortest total time. <b>Cheapest</b> gives the lowest fare. <b>Fewest changes</b> keeps transfers low, which helps older passengers.</li>
+      <li>Press <b>Find routes</b>. Up to three options appear with time, fare, walking distance and number of changes.</li></ul>
+    <h3>4. Follow the steps</h3>
+    <ul><li>Open an option to see every step: where to walk, which line to board, the direction, where to get off.</li>
+      <li>The route is drawn on the map. Drag the map to move, and scroll or pinch to zoom.</li></ul>
+    <h3>5. Save and share</h3>
+    <ul><li><b>Save offline card</b> keeps the route on your device for use without internet.</li>
+      <li><b>Share</b> creates a link. Anyone who opens it sees the same trip.</li>
+      <li>Under <b>Saved places</b>, save your start or destination (for example Home or Campus) and pick it with one tap next time.</li></ul>
+    <h3>6. Check alerts</h3>
+    <ul><li>Active alerts show at the top of the planner. If a station or line is closed, routes avoid it and say <b>Rerouted</b>.</li></ul>
+  </section>
+
+  <section id="view-faq" class="view page prose" aria-labelledby="h-faq" hidden>
+    <p class="crumb"><a href="#help">Help centre</a> / FAQ</p>
+    <h2 id="h-faq" class="title">Frequently asked questions</h2>
+    <details><summary>Are the fares real?</summary><p>Orange Line fares (Rs 25 to 45 by distance) and the Metro Bus flat fare (Rs 30) come from public sources. The Orange Line fare source is marked as unconfirmed, so check at the station. Feeder F1 and F2 fares are samples.</p></details>
+    <details><summary>Are the times exact?</summary><p>No. Times are estimates: average waiting time plus riding and walking time. There is no live vehicle tracking.</p></details>
+    <details><summary>Which transport is included?</summary><p>All 26 Orange Line stations and all 27 Metro Bus stations, plus two sample feeder routes (F1 and F2) used to show transfers. Rickshaws and wagons are not included.</p></details>
+    <details><summary>Why did my route say “Rerouted”?</summary><p>A service alert is active, for example a closed station. The planner avoids it and tells you. See <a href="#alerts">Alerts</a>.</p></details>
+    <details><summary>Can I use it without internet?</summary><p>Yes, for saved offline route cards. Open <a href="#saved">Saved</a>. Planning a new trip, the map pictures and address search need internet.</p></details>
+    <details><summary>How do I share a route?</summary><p>On the results or route screen press <b>Share</b>. On a phone this opens your share menu (for example WhatsApp). On a computer the link is copied.</p></details>
+    <details><summary>Voice input does not work.</summary><p>Voice needs Chrome or Edge, an internet connection and microphone permission. If it still fails, type the place.</p></details>
+    <details><summary>“My location” does not work.</summary><p>Allow location in your browser. It only works inside Lahore. You can always tap the map instead.</p></details>
+    <details><summary>A place I typed is not found.</summary><p>Try a nearby landmark or station, check the spelling, or choose the point on the map.</p></details>
+    <details><summary>Do I need an account?</summary><p>No. There is no login. Your saved places stay on your device.</p></details>
+  </section>
+
+  <section id="view-data" class="view page prose" aria-labelledby="h-data" hidden>
+    <p class="crumb"><a href="#help">Help centre</a> / About the data</p>
+    <h2 id="h-data" class="title">About the data</h2>
+    <p class="lead">This is a student HCI prototype. Check official sources before you travel.</p>
+    <h3>From public sources</h3>
+    <ul><li>Orange Line: 26 station names in order, distance-based fares Rs 25–45, hours 06:15–22:00. Source: Wikipedia, “Orange Line (Lahore Metro)” (fare text marked “citation needed”).</li>
+      <li>Metro Bus: 27 station names in order (Graana.com Metro Bus guide), flat fare Rs 30, hours 06:00–22:00 (Wikipedia, “Lahore Metrobus”).</li></ul>
+    <h3>Estimated</h3>
+    <ul><li>Station positions on the map, travel speeds and waiting times.</li></ul>
+    <h3>Made up for demonstration</h3>
+    <ul><li>Feeder F1 and F2 routes, and all service alerts.</li></ul>
+    <h3>Map and addresses</h3>
+    <ul><li>Map © OpenStreetMap contributors. Address search by OpenStreetMap Nominatim.</li></ul>
+  </section>
+
+  <section id="view-accessibility" class="view page prose" aria-labelledby="h-acc" hidden>
+    <p class="crumb"><a href="#help">Help centre</a> / Accessibility</p>
+    <h2 id="h-acc" class="title">Accessibility</h2>
+    <p class="lead">We aim to meet WCAG 2.1 level AA.</p>
+    <ul><li><b>Keyboard:</b> every control works with Tab, Enter, arrow keys and Esc. The first Tab stop is “Skip to main content”.</li>
+      <li><b>Screen readers:</b> all fields and buttons have labels. Results and messages are announced.</li>
+      <li><b>Text size:</b> press <b>Aa</b> in the top bar for three sizes. Browser zoom to 200% also works.</li>
+      <li><b>High contrast:</b> press the half-filled circle in the top bar.</li>
+      <li><b>Colour:</b> line colours always come with the line name in text.</li>
+      <li><b>Language:</b> station and landmark names are shown in Urdu as well as English. Voice input accepts Urdu.</li>
+      <li><b>Motion:</b> animations stop if your device is set to reduce motion.</li></ul>
+    <p>Known limits: the map itself is hard to use with a screen reader. Use the text search instead, which gives the same results.</p>
+  </section>
+
+  <section id="view-privacy" class="view page prose" aria-labelledby="h-priv" hidden>
+    <p class="crumb"><a href="#help">Help centre</a> / Privacy</p>
+    <h2 id="h-priv" class="title">Privacy</h2>
+    <ul><li>No account, no tracking and no analytics.</li>
+      <li>Saved places, route cards and settings stay in your browser on this device. Clearing browser data removes them.</li>
+      <li>When you search, the start and destination points are sent to our server to calculate the route. They are not stored.</li>
+      <li>Address search sends only the text you type to OpenStreetMap Nominatim.</li>
+      <li>“Use my location” reads your position once, only after you allow it. It is not stored.</li>
+      <li>Voice input uses your browser's speech service. In Chrome this may send audio to Google. This app stores no audio.</li>
+      <li>A shared route link contains the two places of that trip. Share it only with people you trust.</li></ul>
+  </section>
+
+  <section id="view-notfound" class="view page" aria-labelledby="h-404" hidden>
+    <p class="big404" aria-hidden="true">404</p>
+    <h2 id="h-404" class="title">This page does not exist</h2>
+    <p class="lead">The link may be old or mistyped.</p>
+    <p><a class="primary inline" href="#plan">Plan a trip</a> <a class="secondary inline" href="#help">Help centre</a></p>
+  </section>
+
+  <footer class="foot">
+    <a href="#guide">How to use</a><a href="#faq">FAQ</a><a href="#data">Data</a><a href="#accessibility">Accessibility</a><a href="#privacy">Privacy</a>
+    <span>Student HCI prototype · Map © OpenStreetMap</span>
+  </footer>
 </main>
 
-<nav class="bottomnav" aria-label="Main">
-  <a href="#plan" data-nav="plan"><span aria-hidden="true">🧭</span>Plan</a>
-  <a href="#saved" data-nav="saved"><span aria-hidden="true">★</span>Saved</a>
-  <a href="#alerts" data-nav="alerts"><span aria-hidden="true">⚠</span>Alerts<span id="alertCount" class="count" hidden></span></a>
-  <a href="#help" data-nav="help"><span aria-hidden="true">?</span>Help</a>
+<div class="mapwrap" id="mapwrap">
+  <div id="homeMap" role="application" aria-label="Map of Lahore public transport. Drag to move, scroll or pinch to zoom. Tap a station, landmark or point to set it as start or destination."></div>
+  <div id="pickHint" class="pickhint" role="status" hidden><span id="pickText">Tap the map to choose a point</span> <button type="button" id="pickCancel">Cancel</button></div>
+</div>
+</div>
+
+<nav class="bottomnav" aria-label="Main (mobile)">
+  <a href="#plan" data-nav="plan">Plan</a>
+  <a href="#saved" data-nav="saved">Saved</a>
+  <a href="#alerts" data-nav="alerts">Alerts</a>
+  <a href="#help" data-nav="help">Help</a>
 </nav>
 
-<!-- ===== W5 MAP PICK (dialog) ===== -->
-<dialog id="dlgMap" aria-labelledby="mapTitle">
-  <div class="dlg-head"><h2 id="mapTitle">Pick on map</h2><button class="icon-btn" data-close aria-label="Cancel">✕</button></div>
-  <p class="muted" id="mapHint">Tap the map to drop a pin.</p>
-  <div id="map" role="application" aria-label="Map of Lahore. Tap to choose a point."></div>
-  <p id="mapNearest" aria-live="polite"></p>
-  <div class="dlg-actions"><button class="secondary" data-close>Cancel</button><button class="primary" id="mapUse" disabled>Use this point</button></div>
-</dialog>
-
-<!-- ===== W12 VOICE (dialog) ===== -->
+<!-- ===== VOICE (STN-2) ===== -->
 <dialog id="dlgVoice" aria-labelledby="voiceTitle">
-  <div class="dlg-head"><h2 id="voiceTitle">Speak a place</h2><button class="icon-btn" data-close aria-label="Cancel">✕</button></div>
+  <div class="dlg-head"><h2 id="voiceTitle">Speak a place</h2><button class="x" data-close aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div id="voiceBody" aria-live="polite"></div>
 </dialog>
 
-<!-- ===== W6 SAVE PLACE (dialog) ===== -->
+<!-- ===== SAVE PLACE (W6) ===== -->
 <dialog id="dlgSave" aria-labelledby="saveTitle">
   <form method="dialog" id="saveForm">
     <div class="dlg-head"><h2 id="saveTitle">Save place</h2></div>
-    <p id="savePlaceLabel"></p>
-    <label for="saveName">Name (for example Home, Campus)</label>
-    <input id="saveName" type="text" maxlength="30" required>
+    <p id="savePlaceLabel" class="fine"></p>
+    <label for="saveName">Name</label>
+    <input id="saveName" type="text" maxlength="30" placeholder="For example Home or Campus" required>
     <p id="saveErr" class="error" role="alert"></p>
     <div class="dlg-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Save</button></div>
   </form>

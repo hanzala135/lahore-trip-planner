@@ -15,7 +15,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("STN-1 Home: page loads with map, form and alerts", async ({ page }) => {
-  await expect(page.locator("h1")).toContainText("Lahore Trip Planner");
+  await expect(page.locator(".wordmark b")).toContainText("Lahore Trip Planner");
+  await expect(page.locator(".leaflet-control-zoom-in")).toBeVisible();
   await expect(page.locator("#homeMap")).toBeVisible();
   await expect(page.locator("#alertBanner")).toContainText("Anarkali");
   await expect(page.locator(".bottomnav a")).toHaveCount(4);
@@ -77,11 +78,11 @@ test("UF4 Disruption: route avoids closed Anarkali and says Rerouted", async ({ 
 });
 
 test("STN-3 Alerts: switching an alert off removes the banner", async ({ page }) => {
-  await page.click("[data-nav=alerts]");
+  await page.click(".bottomnav [data-nav=alerts]");
   await page.locator('input[data-aid="A1"]').uncheck();
-  await page.click("[data-nav=plan]");
+  await page.click(".bottomnav [data-nav=plan]");
   await expect(page.locator("#alertBanner")).not.toContainText("Anarkali");
-  await page.click("[data-nav=alerts]"); await page.locator('input[data-aid="A1"]').check(); // restore
+  await page.click(".bottomnav [data-nav=alerts]"); await page.locator('input[data-aid="A1"]').check(); // restore
 });
 
 test("UF1 Student: save place, use chip, save offline card, undo", async ({ page }) => {
@@ -97,7 +98,7 @@ test("UF1 Student: save place, use chip, save offline card, undo", async ({ page
   await page.locator("#toast button").click(); // Undo (H3)
   await expect(page.locator("#btnSaveCard")).toBeVisible();
   await page.click("#btnSaveCard");
-  await page.click("[data-nav=saved]");
+  await page.click(".bottomnav [data-nav=saved]");
   await expect(page.locator("#savedCards li")).toHaveCount(1);
   await page.locator("[data-openc]").click();
   await expect(page.locator("#h-detail")).toHaveText("Offline route card");
@@ -106,28 +107,42 @@ test("UF1 Student: save place, use chip, save offline card, undo", async ({ page
 test("STN-3 Delete saved place with Undo", async ({ page }) => {
   await pick(page, "from", "uet lahore");
   await page.click("[data-saveplace=from]"); await page.fill("#saveName", "Campus"); await page.click("#saveForm button[type=submit]");
-  await page.click("[data-nav=saved]");
+  await page.click(".bottomnav [data-nav=saved]");
   await page.locator("[data-delp]").click();
   await expect(page.locator("#savedPlaces")).toContainText("No saved places");
   await page.locator("#toast button").click();
   await expect(page.locator("#savedPlaces")).toContainText("Campus");
 });
 
-test("Map: tap the home map and set From", async ({ page }) => {
+test("Map: tap the home map and set start", async ({ page }) => {
   const box = await page.locator("#homeMap").boundingBox();
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.55);
   await page.locator(".pop button[data-set=from]").click();
-  await expect(page.locator("#inFrom")).toHaveValue(/Map point near/);
+  await expect(page.locator("#inFrom")).not.toHaveValue("");
 });
 
-test("Map dialog: pick destination and cancel/confirm", async ({ page }) => {
+test("Map: choose destination on map mode, with cancel", async ({ page }) => {
   await page.click("[data-map=to]");
-  await expect(page.locator("#mapUse")).toBeDisabled();
-  const box = await page.locator("#map").boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.locator("#mapUse")).toBeEnabled();
-  await page.click("#mapUse");
-  await expect(page.locator("#inTo")).toHaveValue(/Map point near/);
+  await expect(page.locator("#pickHint")).toBeVisible();
+  await page.click("#pickCancel");
+  await expect(page.locator("#pickHint")).toBeHidden();
+  await page.click("[data-map=to]");
+  const box = await page.locator("#homeMap").boundingBox();
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await expect(page.locator("#inTo")).not.toHaveValue("");
+  await expect(page.locator("#pickHint")).toBeHidden();
+});
+
+test("Share: a shared link opens the same trip", async ({ page }) => {
+  await page.goto("/?from=31.511,74.345&fn=Liberty&to=31.588,74.31&tn=Badshahi%20Mosque&pref=cheapest#results");
+  await expect(page.locator("#inFrom")).toHaveValue("Liberty");
+  await expect(page.locator("#resultsLive")).toContainText("sorted by Cheapest");
+});
+
+test("Help pages: FAQ, How to use and in-app 404", async ({ page }) => {
+  await page.goto("/#faq"); await expect(page.locator("#h-faq")).toBeVisible();
+  await page.goto("/#guide"); await expect(page.locator("#h-guide")).toBeVisible();
+  await page.goto("/#no-such-page"); await expect(page.locator("#h-404")).toBeVisible();
 });
 
 test("Voice: dialog opens with language choice or unsupported message", async ({ page }) => {

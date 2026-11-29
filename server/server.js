@@ -149,6 +149,7 @@ app.use("/api", (req, res) => res.status(404).json({ error: "Unknown API endpoin
 ["index.html", "sw.js"].forEach((f) => app.get("/" + (f === "index.html" ? "" : f), (req, res) => res.sendFile(path.join(ROOT, f))));
 app.get("/index.html", (req, res) => res.sendFile(path.join(ROOT, "index.html")));
 ["css", "js", "vendor"].forEach((d) => app.use("/" + d, express.static(path.join(ROOT, d))));
+app.use((req, res) => res.status(404).sendFile(path.join(ROOT, "404.html")));
 
 if (require.main === module) app.listen(PORT, () => console.log(`Lahore Trip Planner running at http://localhost:${PORT}  (API at /api)`));
 module.exports = app;
