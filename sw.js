@@ -1,8 +1,8 @@
 /* Service worker: caches the app files so the app and saved route cards open offline.
    Network first (always revalidated), cache only when offline. Map tiles are not cached. */
-const CACHE = "tp-v11";
+const CACHE = "tp-v12";
 const TILES = "tp-tiles-v1", MAX_TILES = 1500;
-const FILES = ["./", "index.html", "404.html", "css/style.css", "js/data.js", "js/router.js", "js/app.js", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
+const FILES = ["./", "index.html", "404.html", "css/style.css", "js/data.js", "js/router.js", "js/speech.js", "js/app.js", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
   "vendor/leaflet/images/marker-icon.png", "vendor/leaflet/images/marker-icon-2x.png", "vendor/leaflet/images/marker-shadow.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== TILES).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

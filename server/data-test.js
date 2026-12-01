@@ -149,4 +149,35 @@ t("walking transfers are only between stops within 600 m", () => {
     const d = R.distM(D.stops[e.from.slice(2)], D.stops[e.to.slice(2)]); assert.ok(d <= 600, e.from + " -> " + e.to + " " + Math.round(d));
   });
 });
+
+/* ---------- voice: Urdu, Roman Urdu and mixed speech (js/speech.js) ---------- */
+const sctx = { window: {} }; vm.createContext(sctx); vm.runInContext(fs.readFileSync(path.join(__dirname, "../js/speech.js"), "utf8"), sctx);
+const SP = sctx.window.TP_SPEECH;
+const VIX = SP.index(D.landmarks.map((l) => ({ label: l.name, keys: [l.name, l.ur].concat(l.aliases || []) }))
+  .concat(Object.values(D.stops).map((s) => ({ label: s.name, keys: [s.name, s.ur].concat(s.aliases || []) }))));
+const vtrip = (text) => { const q = SP.parse(text); const f = q.from && SP.match(VIX, q.from), to = q.to && SP.match(VIX, q.to); return { q, from: f && f.label, to: to && to.label }; };
+t("voice: Urdu sentence gives start Johar Town and destination Liberty Market", () => {
+  const r = vtrip("مجھے جوہر ٹاؤن سے لبرٹی مارکیٹ جانا ہے"); assert.match(r.from, /Johar Town/); assert.strictEqual(r.to, "Liberty Market");
+});
+t("voice: Roman Urdu and English-recogniser spellings give the same trip", () => {
+  for (const s of ["Johar Town se Liberty Market jana hai", "Johar Town say Liberty Market Jana hai", "from Johar Town to Liberty Market"]) { const r = vtrip(s); assert.match(r.from || "", /Johar Town/, s); assert.strictEqual(r.to, "Liberty Market", s); }
+});
+t("voice: Urdu names match English-only stop names by sound", () => {
+  const cases = { "شادباغ": "Shadbagh Underpass", "سبزہ زار": "Sabzazar", "چونگی امر سدھو": "Chungi Amar Sidhu", "آزادی چوک": "Azadi Chowk", "ڈیفنس": "Defence Chowk", "یتیم خانہ": "Chowk Yateem Khana" };
+  for (const [ur, en] of Object.entries(cases)) assert.strictEqual((SP.match(VIX, ur) || {}).label, en, ur);
+});
+t("voice: way to travel and nearest-stop requests", () => {
+  assert.strictEqual(SP.parse("مجھے Metrobus سے جانا ہے").only, "metro");
+  const o = vtrip("Orange Line سے مجھے علی ٹاؤن جانا ہے"); assert.strictEqual(o.q.only, "train"); assert.strictEqual(o.from, null); assert.strictEqual(o.to, "Ali Town");
+  const n = SP.parse("قریبی Speedo bus stop کہاں ہے؟"); assert.ok(n.nearest); assert.strictEqual(n.only, "bus");
+  assert.ok(SP.parse("میں یہاں سے داتا دربار جانا چاہتا ہوں").fromHere);
+});
+t("voice: everyday sentences and unknown places do not match a wrong stop", () => {
+  for (const s of ["آج موسم اچھا ہے", "کیا حال ہے", "hello how are you", "اقبال ٹاؤن", "گرین ٹاؤن", "والٹن"]) assert.strictEqual(SP.match(VIX, s), null, s);
+});
+t("voice: yes/no and route commands in English, Urdu and Roman Urdu", () => {
+  for (const y of ["yes", "haan", "جی ہاں", "ٹھیک ہے"]) assert.strictEqual(SP.answer(y), "yes", y);
+  for (const n of ["no", "nahi", "نہیں"]) assert.strictEqual(SP.answer(n), "no", n);
+  assert.strictEqual(SP.command("اگلا"), "next"); assert.strictEqual(SP.command("dobara"), "repeat"); assert.strictEqual(SP.command("بند"), "stop");
+});
 console.log(pass + " data tests passed");

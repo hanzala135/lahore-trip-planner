@@ -512,3 +512,7 @@ button.skip{border:0;font:inherit;font-weight:700;cursor:pointer;top:0}
 .svc.on{background:#15803D;color:#fff}
 .svc-line{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.3rem 0 .25rem;font-size:.9rem;font-weight:600}
 .alert-off strong,.alert-off .fine{opacity:.55}
+/* voice language settings (input and reply are separate) */
+.voice-langs{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.6rem}
+.voice-langs>div{display:flex;flex-direction:column;gap:.2rem}
+.assist-understood{margin:.5rem 0;padding:.55rem .75rem;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;background:var(--surface)}

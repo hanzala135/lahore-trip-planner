@@ -31,6 +31,7 @@
     savedPlaces: store.get("places", []), savedCards: store.get("cards", []),
     activeAlerts: new Set(store.get("alerts", D.alerts.filter((a) => a.activeByDefault).map((a) => a.id))),
     textSize: store.get("textSize", 1), hc: store.get("hc", false), speak: store.get("speak", true),
+    voiceIn: store.get("voiceIn", /^ur/i.test(navigator.language || "") ? "ur-PK" : "en-US"), voiceOut: store.get("voiceOut", "en"),
     plan: null, detail: null, activeOpt: 0,
     filters: { lines: new Set(D.lines.map((l) => l.id)), stations: true, landmarks: true }, sheetOpen: true
   };
@@ -54,22 +55,6 @@
     });
     return out.sort((a, b) => b[0] - a[0] || a[1].label.localeCompare(b[1].label)).slice(0, 7).map((x) => x[1]);
   }
-  function lev(a, b) {
-    const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i].concat(Array(n).fill(0)));
-    for (let j = 1; j <= n; j++) d[0][j] = j;
-    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    return d[m][n];
-  }
-  function voiceMatch(text) {
-    const t = norm(text); let best = null;
-    PLACES.forEach((p) => p.keys.forEach((k) => {
-      const n = norm(k); if (!n) return;
-      const score = t.includes(n) || n.includes(t) ? 1 : 1 - lev(t, n) / Math.max(t.length, n.length);
-      if (!best || score > best.score) best = { p, score };
-    }));
-    return best && best.score >= 0.6 ? best.p : null;
-  }
-
   /* ---------- backend API (falls back to in-browser routing) ---------- */
   const API = { on: false };
   async function apiGet(path, opts) {
@@ -894,196 +879,341 @@
   if (!store.get("welcomed", false)) $("#welcome").hidden = false;
   $("#welcomeClose").onclick = () => { $("#welcome").hidden = true; store.set("welcomed", true); };
 
-  /* ---------- voice assistant: speak a trip, hear the route (for blind and low-vision users) ---------- */
+  /* ---------- voice assistant: speak a trip, hear the route (for blind and low-vision users) ----------
+     The screen stays in English. Two separate voice settings, kept on this device:
+     - S.voiceIn: the language you speak (en-US or ur-PK), for both microphone buttons
+     - S.voiceOut: the language of spoken replies (en or ur) */
   const TTS = window.speechSynthesis;
+  const NLU = window.TP_SPEECH;
+  const MODE_NAME = { train: { en: "the Orange Line", ur: "اورنج لائن" }, metro: { en: "Metro Bus", ur: "میٹرو بس" }, bus: { en: "Speedo bus", ur: "سپیڈو بس" } };
+  const LANG_NAME = { "en-US": "English", "ur-PK": "Urdu" };
+  let urVoice = null, enVoice = null;
+  function pickVoices() {
+    if (!TTS) return;
+    const vs = TTS.getVoices();
+    urVoice = vs.find((v) => /^ur[-_]PK/i.test(v.lang)) || vs.find((v) => /^ur\b/i.test(v.lang)) || null;
+    enVoice = vs.find((v) => /^en[-_](PK|IN)/i.test(v.lang)) || vs.find((v) => /^en[-_]US/i.test(v.lang)) || null;
+    const n = $("#rlangNote"); if (n) n.hidden = !(S.voiceOut === "ur" && !urVoice);
+  }
+  if (TTS) { pickVoices(); if ("onvoiceschanged" in TTS) TTS.addEventListener("voiceschanged", pickVoices); }
+  // A message in both languages. Plain strings are English only.
+  const msg = (en, ur) => ({ en, ur });
+  // Urdu number words for spoken replies
+  const urMin = (m) => { m = Math.max(1, Math.round(m)); return m < 60 ? m + " منٹ" : Math.floor(m / 60) + " گھنٹہ " + (m % 60) + " منٹ"; };
+  const urDist = (m) => (m < 1000 ? Math.round(m / 10) * 10 + " میٹر" : (m / 1000).toFixed(1) + " کلومیٹر");
+  const urName = (p) => (p && (p.ur || (D.stops[p.id] && D.stops[p.id].ur))) || (p && p.label) || "";
+  const urStop = (sid) => { const s = D.stops[sid]; return s ? (s.ur || s.name) : String(sid); };
+  const urLine = (l) => (l.line === "OL" ? "اورنج لائن" : l.line === "MB" ? "میٹرو بس" : l.mode === "Feeder bus" ? "سپیڈو " + l.lineShort : l.lineShort);
+  const urByName = (name) => { const s = Object.values(D.stops).find((x) => x.name === name); return (s && s.ur) || name; };
+
   function speak(text, then, force, keepText) {
-    const say = $("#assistSay"); if ($("#dlgAssist").open && !keepText) say.textContent = text;
+    const m = typeof text === "string" ? { en: text } : text;
+    const wantUr = S.voiceOut === "ur" && m.ur;
+    const shown = wantUr ? m.ur : m.en;
+    const say = $("#assistSay");
+    if ($("#dlgAssist").open && !keepText) { say.textContent = shown; say.lang = wantUr ? "ur" : "en"; say.dir = wantUr ? "rtl" : "ltr"; }
     if (!TTS || (!S.speak && !force)) { if (then) setTimeout(then, 300); return false; }
     TTS.cancel();
-    const spoken = text.replace(/Rs /g, "rupees ").replace(/(\d) km\b/g, "$1 kilometres").replace(/(\d) m\b/g, "$1 metres").replace(/(\d) min\b/g, "$1 minutes").replace(/\bh (\d)/g, "hour $1");
+    // Urdu is spoken only when the device has an Urdu voice; otherwise the English text is spoken (the notice under the settings says so)
+    const useUr = wantUr && !!urVoice;
+    const spoken = useUr ? m.ur : m.en.replace(/Rs /g, "rupees ").replace(/(\d) km\b/g, "$1 kilometres").replace(/(\d) m\b/g, "$1 metres").replace(/(\d) min\b/g, "$1 minutes").replace(/\bh (\d)/g, "hour $1");
     // short sentences: Chrome cuts off long utterances after about 15 seconds
-    const chunks = spoken.split(/\n|(?<=[.?!])\s+/).map((c) => c.trim()).filter(Boolean);
+    const chunks = spoken.split(/\n|(?<=[.?!۔؟])\s+/).map((c) => c.trim()).filter(Boolean);
     const token = (speak.token = (speak.token || 0) + 1);
     $("#aMic").classList.add("speaking"); $("#aState").textContent = "Speaking…";
     chunks.forEach((c, i) => {
-      const u = new SpeechSynthesisUtterance(c); u.lang = "en-US"; u.rate = 0.95;
+      const u = new SpeechSynthesisUtterance(c);
+      const v = useUr ? urVoice : enVoice;
+      u.lang = v ? v.lang : "en-US";
+      try { if (v) u.voice = v; } catch (e) { /* the language alone is enough */ }
+      u.rate = 0.95;
       if (i === chunks.length - 1) u.onend = u.onerror = () => { if (token !== speak.token) return; $("#aMic").classList.remove("speaking"); $("#aState").textContent = "Ready"; if (then) then(); };
       TTS.speak(u);
     });
     return true;
   }
   function routeSpeech(o, from, to, i, n) {
-    const t = o.totals, parts = [];
-    parts.push((i != null ? `Route ${i + 1} of ${n}. ` : "") + `${fmtMin(t.time)}, fare Rs ${t.fare}, ${fmtDist(t.walk)} walking, ${t.transfers === 0 ? "no changes" : t.transfers + (t.transfers === 1 ? " change" : " changes")}.`);
+    const t = o.totals, en = [], ur = [];
+    en.push((i != null ? `Route ${i + 1} of ${n}. ` : "") + `${fmtMin(t.time)}, fare Rs ${t.fare}, ${fmtDist(t.walk)} walking, ${t.transfers === 0 ? "no changes" : t.transfers + (t.transfers === 1 ? " change" : " changes")}.`);
+    ur.push((i != null ? `راستہ ${i + 1}، کل ${n} میں سے۔ ` : "") + `${urMin(t.time)}، کرایہ ${t.fare} روپے، ${urDist(t.walk)} پیدل، ${t.transfers === 0 ? "کوئی تبدیلی نہیں" : t.transfers + " تبدیلی"}۔`);
     let k = 0;
     o.legs.forEach((l, idx) => {
       k++;
-      if (l.type === "walk") parts.push(`Step ${k}. Walk ${fmtDist(l.walk)} to ${idx === o.legs.length - 1 ? to.label : stopLabel(String(l.toId).split(":").pop())}, about ${fmtMin(l.time)}.`);
-      else parts.push(`Step ${k}. At ${stopLabel(l.fromId)}, board the ${l.mode === "Feeder bus" ? "feeder bus " : ""}${l.lineShort} towards ${l.towards}. Ride ${l.stopsList.length} ${l.stopsList.length === 1 ? "stop" : "stops"} and get off at ${l.to}. Fare Rs ${l.fare}.`);
+      const last = idx === o.legs.length - 1, toSid = String(l.toId).split(":").pop();
+      if (l.type === "walk") {
+        en.push(`Step ${k}. Walk ${fmtDist(l.walk)} to ${last ? to.label : stopLabel(toSid)}, about ${fmtMin(l.time)}.`);
+        ur.push(`مرحلہ ${k}۔ ${urDist(l.walk)} پیدل چل کر ${last ? urName(to) : urStop(toSid)} جائیں، تقریباً ${urMin(l.time)}۔`);
+      } else {
+        en.push(`Step ${k}. At ${stopLabel(l.fromId)}, board the ${l.mode === "Feeder bus" ? "feeder bus " : ""}${l.lineShort} towards ${l.towards}. Ride ${l.stopsList.length} ${l.stopsList.length === 1 ? "stop" : "stops"} and get off at ${l.to}. Fare Rs ${l.fare}.`);
+        ur.push(`مرحلہ ${k}۔ ${urStop(l.fromId)} سے ${urLine(l)} میں سوار ہوں، ${urByName(l.towards)} کی طرف۔ ${l.stopsList.length} اسٹاپ کے بعد ${urStop(l.toId)} پر اتریں۔ کرایہ ${l.fare} روپے۔`);
+      }
     });
-    parts.push(`You arrive at ${to.label}.`);
-    return parts.join("\n");
+    en.push(`You arrive at ${to.label}.`);
+    ur.push(`آپ ${urName(to)} پہنچ جائیں گے۔`);
+    return msg(en.join("\n"), ur.join("\n"));
   }
-  const A = { step: "trip", opt: 0, lang: "en-US", rec: null, pendingTo: null };
-  function findPlace(t) { t = String(t || "").replace(/^(the|a)\s+/i, "").replace(/[.?!،۔]+$/, "").trim(); return t ? voiceMatch(t) : null; }
-  const isHere = (t) => /\b(my location|current location|here|where i am)\b|میرا مقام|یہاں/i.test(t);
-  function parseTrip(text) {
-    const t = text.trim().replace(/^(please\s+)?(i want to go|i need to go|i want to get|how do i get|how can i get|take me|get me|go|directions|route|show me the way)\s+(to\s+)?/i, "");
-    const m = t.match(/^(?:from\s+)?(.+?)\s+(?:to|till|until)\s+(.+)$/i) || t.match(/^(.+?)\s+سے\s+(.+?)(?:\s+تک)?(?:\s+جانا ہے|\s+جانا)?$/);
-    if (m) return { from: m[1], to: m[2] };
-    const u = t.match(/^(.+?)\s+(?:جانا ہے|جانا|تک)$/);
-    return { to: u ? u[1] : t };
+  const joinMsg = (...parts) => msg(parts.map((p) => (typeof p === "string" ? p : p.en)).join(""), parts.map((p) => (typeof p === "string" ? p : p.ur || p.en)).join(""));
+  const A = { step: "trip", opt: 0, rec: null, pendingTo: null, only: null, pending: null };
+  // Places for voice: names, Urdu names and aliases, but not line names (so "Orange Line" is a way to travel, not a station)
+  const VIX = NLU.index(D.landmarks.map((l) => ({ ref: PLACES.find((p) => p.id === l.id && p.kind === "Landmark"), keys: [l.name, l.ur].concat(l.aliases || []) }))
+    .concat(Object.entries(D.stops).map(([id, s]) => ({ ref: PLACES.find((p) => p.id === id && p.kind !== "Landmark"), keys: [s.name, s.ur].concat(s.aliases || []) }))));
+  function voiceMatch(text) { const m = NLU.match(VIX, text); return m ? m.ref : null; }
+  const findPlace = (t) => (t ? voiceMatch(t) : null);
+  // A road name: tell which lines have stops named after it (from the route data, nothing guessed)
+  function roadLines(phrase) {
+    const ws = NLU.words(phrase); if (!ws.some((w) => /^(road|rd|روڈ|سڑک|sarak)$/.test(w))) return null;
+    const key = ws.filter((w) => !/^(road|rd|روڈ|سڑک|sarak)$/.test(w)); if (!key.length) return null;
+    const sk = NLU.skel(key.join(" "));
+    const stops = Object.entries(D.stops).filter(([id, s]) => [s.name, s.ur].concat(s.aliases || []).some((n) => n && NLU.words(n).some((w, i, a) => NLU.skel(a.slice(i, i + key.length).join(" ")) === sk)));
+    if (!stops.length) return null;
+    const lines = [...new Set(stops.flatMap(([id]) => linesAt(id).map((l) => l.short)))];
+    return { name: stops[0][1].name.split(/[ (]/)[0], stops: stops.map(([, s]) => s.name), lines };
+  }
+  function nearestStop(p, only) {
+    let best = null;
+    Object.entries(D.stops).forEach(([id, s]) => {
+      const ls = linesAt(id).filter((l) => !only || R.groupOf(l) === only); if (!ls.length) return;
+      const d = R.distM(p, s); if (!best || d < best.d) best = { id, s, d, lines: ls.map((l) => l.short) };
+    });
+    return best;
   }
   function assistOpen() {
     const d = $("#dlgAssist"); if (!d.open) d.showModal();
-    A.step = "trip"; A.pendingTo = null; $("#assistCmds").hidden = true; $("#assistHeard").textContent = "";
-    const intro = "Where do you want to go? Say, for example: from Liberty to Badshahi Mosque." + (SR ? "" : " Voice input is not supported in this browser, so please type your trip below.");
+    A.step = "trip"; A.pendingTo = null; A.pending = null; A.only = null; $("#assistCmds").hidden = true; $("#assistHeard").textContent = ""; $("#assistUnderstood").hidden = true;
+    syncVoiceRadios(); pickVoices();
+    const intro = joinMsg(msg("Where do you want to go? Say, for example: from Liberty to Badshahi Mosque.", "آپ کہاں جانا چاہتے ہیں؟ مثلاً کہیں: جوہر ٹاؤن سے لبرٹی مارکیٹ۔"),
+      SR ? "" : msg(" Voice input is not supported in this browser, so please type your trip below.", " اس براؤزر میں آواز سے لکھنا ممکن نہیں، براہ کرم نیچے لکھیں۔"));
     speak(intro, () => { if (SR && d.open) listen(); });
     if (!SR) $("#assistInput").focus(); else $("#aMic").focus();
   }
   const stopListening = () => { const r = A.rec; A.rec = null; if (r) { try { r.abort(); } catch (e) {} } stopMic(); };
+  // Messages for recognition errors, shared by both microphone buttons
+  function recError(code) {
+    if (code === "not-allowed" || code === "service-not-allowed") return "The microphone is blocked. Allow the microphone for this site in your browser settings, or type instead.";
+    if (code === "audio-capture") return "No microphone was found. Connect a microphone, or type instead.";
+    if (code === "network") return "Voice input needs an internet connection (your browser sends the audio to its speech service). Please type instead.";
+    if (code === "language-not-supported") return `This browser cannot recognise ${LANG_NAME[S.voiceIn]} speech. Use Chrome or Edge, choose the other language, or type instead.`;
+    if (code === "no-speech") return "I did not hear anything. Press the microphone and try again.";
+    return "Sorry, I did not catch that. Press the microphone and try again.";
+  }
   function listen(manual) {
     if (!SR || (A.micBlocked && !manual)) { $("#assistInput").focus(); return; }
     if (TTS) TTS.cancel();
     try {
       stopListening();
-      const r = new SR(); A.rec = r; r.lang = A.lang; r.interimResults = false; r.maxAlternatives = 3;
+      const r = new SR(); A.rec = r; r.lang = S.voiceIn; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
       let got = false;
-      $("#aMic").classList.add("on"); $("#aState").textContent = "Listening…";
-      r.onresult = (e) => { if (A.rec !== r) return; got = true; A.rec = null; handle(Array.from(e.results[0]).map((a) => a.transcript)); };
-      r.onerror = (e) => { if (A.rec !== r) return; got = true; A.rec = null; stopMic(); if (e.error === "not-allowed") A.micBlocked = true;
-        const msg = e.error === "not-allowed" ? "The microphone is blocked. Allow the microphone, or type your answer." : e.error === "no-speech" ? "I did not hear anything. Press the microphone button and try again." : "Sorry, I did not catch that. Press the microphone button to try again.";
-        speak(msg, null, false, true); $("#aState").textContent = msg; };
+      $("#aMic").classList.add("on"); $("#aState").textContent = "Listening (" + LANG_NAME[S.voiceIn] + ")…";
+      r.onresult = (e) => {
+        if (A.rec !== r) return;
+        const res = e.results[e.results.length - 1];
+        if (!res.isFinal) { $("#assistHeard").textContent = "Hearing: “" + res[0].transcript + "”"; return; }
+        got = true; A.rec = null; stopMic(); handle(Array.from(res).map((a) => a.transcript), true);
+      };
+      r.onerror = (e) => { if (A.rec !== r) return; got = true; A.rec = null; stopMic(); if (e.error === "not-allowed" || e.error === "service-not-allowed") A.micBlocked = true;
+        if (e.error === "aborted") return;
+        const m = recError(e.error); speak(m, null, false, true); $("#aState").textContent = m; };
       r.onend = () => { if (A.rec === r) A.rec = null; else if (got) return; stopMic(); if (!got) $("#aState").textContent = "Press the microphone to talk"; };
       r.start();
-    } catch (e) { stopMic(); speak("Voice input could not start. Please type your trip."); }
+    } catch (e) { stopMic(); speak(msg("Voice input could not start. Please type your trip.", "آواز شروع نہیں ہو سکی۔ براہ کرم اپنا سفر لکھیں۔")); }
   }
-  const stopMic = () => { $("#aMic").classList.remove("on"); if ($("#aState").textContent === "Listening…") $("#aState").textContent = "Ready"; };
-  function cmdOf(t) {
-    t = t.toLowerCase().trim();
-    if (/^(next|another|other|next route|اگلا|دوسرا)/.test(t)) return "next";
-    if (/^(repeat|again|say again|دوبارہ|پھر)/.test(t)) return "repeat";
-    if (/^(save|save card|محفوظ)/.test(t)) return "save";
-    if (/^(new|new trip|start over|نیا)/.test(t)) return "new";
-    if (/^(stop|close|cancel|exit|بند|بس)/.test(t)) return "stop";
-    return null;
+  const stopMic = () => { $("#aMic").classList.remove("on"); if (/^Listening/.test($("#aState").textContent)) $("#aState").textContent = "Ready"; };
+  const cmdOf = (t) => NLU.command(t);
+  const modeMsg = (only) => (only ? msg(" by " + MODE_NAME[only].en, "، " + MODE_NAME[only].ur + " سے") : msg("", ""));
+  function setOnly(only) {
+    A.only = only || null;
+    const r = $(`input[name="only"][value="${only || "any"}"]`); if (r) r.checked = true;
   }
-  function handle(alts) {
+  async function handle(alts, spoken) {
     const heard = alts[0];
     $("#assistHeard").textContent = "You said: “" + heard + "”";
+    $("#assistHeard").dir = "auto";
+    if (A.step === "confirm") {
+      const a = alts.map(NLU.answer).find(Boolean);
+      if (a === "yes") return doPending();
+      if (a === "no") { A.step = "trip"; A.pending = null; $("#assistUnderstood").hidden = true; return speak(msg("OK. Say your trip again, or edit the text and press Go.", "ٹھیک ہے۔ اپنا سفر دوبارہ بولیں، یا لکھا ہوا درست کر کے Go دبائیں۔"), listen); }
+    }
     if (A.step === "route") { const c = alts.map(cmdOf).find(Boolean); if (c) return command(c); }
     if (A.step === "from") {
-      if (isHere(heard)) return useHere();
-      const p = alts.map(findPlace).find(Boolean);
-      if (!p) return speak(`I could not find ${heard}. Say the name of a station or landmark, or say my location.`, listen);
+      const q = NLU.parse(heard);
+      if (q.fromHere || isHere(heard)) return useHere();
+      const p = alts.map((a) => findPlace(NLU.parse(a).to || a)).find(Boolean) || await lookUp(NLU.parse(heard).to || heard);
+      if (!p) return speak(msg(`I could not find ${heard}. Say the name of a station or landmark, or say my location.`, `مجھے ${heard} نہیں ملا۔ کسی اسٹیشن یا مشہور جگہ کا نام بولیں، یا کہیں: میری لوکیشن۔`), listen);
       setPlace("from", p); return plan(A.pendingTo);
     }
-    let trip = null;
+    // a trip: from, to, way to travel, or "nearest stop"
+    let best = null;
     for (const a of alts) {
-      const q = parseTrip(a), to = findPlace(q.to), from = q.from ? (isHere(q.from) ? "here" : findPlace(q.from)) : null;
-      if (to && (!q.from || from)) { trip = { to, from }; break; }
-      if (!trip && to) trip = { to, from: null, missed: q.from };
+      const q = NLU.parse(a);
+      const to = q.to ? findPlace(q.to) : null, from = q.fromHere ? "here" : q.from ? findPlace(q.from) : null;
+      const score = (to ? 2 : 0) + (from || !q.from ? 1 : 0) + (q.only || q.nearest ? 1 : 0);
+      if (!best || score > best.score) best = { q, to, from, score };
     }
-    if (!trip) return speak(`Sorry, I could not find a place in “${heard}”. Try a station or landmark name, like Minar-e-Pakistan.`, listen);
-    setPlace("to", trip.to);
-    if (trip.from === "here") return (A.pendingTo = trip.to, useHere());
-    if (trip.from) { setPlace("from", trip.from); return plan(trip.to); }
-    A.pendingTo = trip.to; A.step = "from";
-    speak(`Going to ${trip.to.label}.${trip.missed ? ` I could not find ${trip.missed}.` : ""} Where are you starting from? Say a place, or say my location.`, listen);
+    const { q } = best; let { to, from } = best;
+    if (q.only) setOnly(q.only);
+    if (q.nearest) return nearest(q.only || A.only);
+    if (!q.to && !q.from) {
+      if (q.only) return speak(joinMsg(msg("OK, I will only use ", "ٹھیک ہے، صرف "), msg(MODE_NAME[q.only].en, MODE_NAME[q.only].ur), msg(". Where do you want to go?", " استعمال ہو گی۔ آپ کہاں جانا چاہتے ہیں؟")), listen);
+      return speak(msg(`Sorry, I could not find a place in “${heard}”. Try a station or landmark name, like Minar-e-Pakistan.`, `معاف کیجیے، “${heard}” میں کوئی جگہ نہیں ملی۔ کسی اسٹیشن یا مشہور جگہ کا نام بولیں، جیسے مینار پاکستان۔`), listen);
+    }
+    if (q.to && !to) {
+      const road = roadLines(q.to);
+      if (road) return speak(msg(`Stops named ${road.name} are served by: ${road.lines.join(", ")}. Say where you want to go, for example ${road.stops[0]}.`,
+        `${road.name} والے اسٹاپس پر یہ روٹس چلتے ہیں: ${road.lines.join("، ")}۔ بتائیں آپ کہاں جانا چاہتے ہیں، مثلاً ${road.stops[0]}۔`), listen);
+      to = await lookUp(q.to);
+    }
+    if (q.from && !from) from = await lookUp(q.from);
+    if (!to) return speak(msg(`Sorry, I could not find “${q.to || heard}”. Try a station or landmark name, like Minar-e-Pakistan.`, `معاف کیجیے، “${q.to || heard}” نہیں ملا۔ کسی اسٹیشن یا مشہور جگہ کا نام بولیں، جیسے مینار پاکستان۔`), listen);
+    A.pending = { to, from, missed: q.from && !from ? q.from : null };
+    // Spoken requests are shown first, so you can check or edit the words before searching. Typed requests run at once.
+    if (spoken) {
+      A.step = "confirm"; $("#assistInput").value = heard;
+      const u = $("#assistUnderstood"); u.hidden = false;
+      u.innerHTML = `<strong>Understood:</strong> ${from === "here" ? "From my location" : from ? "From " + esc(from.label) : "Start not given"} → To ${esc(to.label)}${A.only ? " · by " + esc(MODE_NAME[A.only].en.replace(/^the /, "")) : ""}. <span class="fine">Say “yes” or press Go to search. Edit the text above to change it.</span>`;
+      const fromEn = from === "here" ? "from your location " : from ? "from " + from.label + " " : "", fromUr = from === "here" ? "آپ کی لوکیشن سے " : from ? urName(from) + " سے " : "";
+      return speak(joinMsg(msg(`I heard: ${fromEn}to ${to.label}`, `میں نے سنا: ${fromUr}${urName(to)} تک`), modeMsg(A.only), msg(". Shall I search? Say yes or no.", "۔ کیا میں راستہ تلاش کروں؟ ہاں یا نہیں کہیں۔")), listen);
+    }
+    return doPending();
+  }
+  // Unknown names: ask the free address search (OpenStreetMap) when online
+  async function lookUp(name) {
+    if (!name || !navigator.onLine) return null;
+    try { const r = await geocode(name); return r[0] || null; } catch (e) { return null; }
+  }
+  function doPending() {
+    const p = A.pending; if (!p) return; A.pending = null; $("#assistUnderstood").hidden = true;
+    setPlace("to", p.to);
+    if (p.from === "here") return (A.pendingTo = p.to, useHere());
+    if (p.from) { setPlace("from", p.from); return plan(p.to); }
+    A.pendingTo = p.to; A.step = "from";
+    speak(joinMsg(msg(`Going to ${p.to.label}.`, `${urName(p.to)} جانا ہے۔`), p.missed ? msg(` I could not find ${p.missed}.`, ` مجھے ${p.missed} نہیں ملا۔`) : "",
+      msg(" Where are you starting from? Say a place, or say my location.", " آپ کہاں سے شروع کر رہے ہیں؟ جگہ کا نام بولیں، یا کہیں: میری لوکیشن۔")), listen);
+  }
+  const isHere = (t) => NLU.parse(t).fromHere || /\b(my location|current location|here|where i am)\b|میرا مقام|یہاں/i.test(t);
+  function nearest(only) {
+    speak(msg("Finding your location.", "آپ کی لوکیشن تلاش کی جا رہی ہے۔"));
+    locate("from", () => {
+      const n = nearestStop(S.sel.from, only); A.step = "trip";
+      if (!n) return speak(msg("I could not find a stop near you.", "آپ کے قریب کوئی اسٹاپ نہیں ملا۔"), listen);
+      const kind = only ? MODE_NAME[only] : { en: "stop", ur: "اسٹاپ" };
+      speak(msg(`The nearest ${only ? kind.en.replace(/^the /, "") + " stop" : "stop"} is ${n.s.name}, about ${fmtDist(n.d * 1.25)} walk. Lines: ${n.lines.join(", ")}. Where do you want to go?`,
+        `قریب ترین ${only ? kind.ur + " کا اسٹاپ" : "اسٹاپ"} ${n.s.ur || n.s.name} ہے، تقریباً ${urDist(n.d * 1.25)} پیدل۔ روٹس: ${n.lines.join("، ")}۔ آپ کہاں جانا چاہتے ہیں؟`), listen);
+    }, (m) => { A.step = "trip"; speak(m + " Say a place instead.", listen); });
   }
   function useHere() {
-    speak("Finding your location.");
-    locate("from", () => plan(A.pendingTo || S.sel.to), (msg) => { A.step = "from"; speak(msg + " Say a starting place instead.", listen); });
+    speak(msg("Finding your location.", "آپ کی لوکیشن تلاش کی جا رہی ہے۔"));
+    locate("from", () => plan(A.pendingTo || S.sel.to), (m) => { A.step = "from"; speak(m + " Say a starting place instead.", listen); });
   }
   function plan(to) {
     if (!S.sel.from || !to) return;
-    if (R.distM(S.sel.from, to) < 50) { A.step = "trip"; return speak("The start and destination are the same place. Please say a different trip.", listen); }
-    A.step = "searching"; speak("Finding routes from " + S.sel.from.label + " to " + to.label + ".");
+    if (R.distM(S.sel.from, to) < 50) { A.step = "trip"; return speak(msg("The start and destination are the same place. Please say a different trip.", "شروع اور منزل ایک ہی جگہ ہیں۔ براہ کرم کوئی اور سفر بتائیں۔"), listen); }
+    A.step = "searching"; speak(msg("Finding routes from " + S.sel.from.label + " to " + to.label + ".", urName(S.sel.from) + " سے " + urName(to) + " تک راستے تلاش کیے جا رہے ہیں۔"));
     S.onResult = (res) => {
       if (!$("#dlgAssist").open) return;
-      if (!res.options.length) { A.step = "trip"; return speak("Sorry, I could not find a public transport route for this trip. Try a nearby landmark or station.", listen); }
+      if (!res.options.length) { A.step = "trip"; return speak(joinMsg(msg("Sorry, I could not find a public transport route for this trip", "معاف کیجیے، اس سفر کے لیے پبلک ٹرانسپورٹ کا راستہ نہیں ملا"), modeMsg(A.only), msg(". Try a nearby landmark or station.", "۔ کسی قریبی اسٹیشن یا جگہ کا نام آزمائیں۔")), listen); }
       A.step = "route"; A.opt = 0; $("#assistCmds").hidden = false; sayOption(true);
     };
-    runSearch($('input[name="pref"]:checked').value);
+    runSearch($('input[name="pref"]:checked').value, undefined, A.only || onlyNow());
   }
   function sayOption(first) {
     const P = S.plan, o = P.result.options[A.opt], n = P.result.options.length;
     $$("#resultsList .opt-select")[A.opt] && $$("#resultsList .opt-select")[A.opt].click();
-    const pre = first ? `I found ${n} ${n === 1 ? "route" : "routes"}. ${P.result.rerouted.length ? "Routes avoid a closed station because of a service alert. " : ""}` : "";
-    speak(pre + routeSpeech(o, P.from, P.to, A.opt, n) + "\nSay repeat, next, save, new trip, or stop.", listen);
+    const pre = first ? msg(`I found ${n} ${n === 1 ? "route" : "routes"}. ${P.result.rerouted.length ? "Routes avoid a closed station because of a service alert. " : ""}`,
+      `${n} ${n === 1 ? "راستہ" : "راستے"} ملے۔ ${P.result.rerouted.length ? "سروس الرٹ کی وجہ سے بند اسٹیشن سے بچا گیا ہے۔ " : ""}`) : "";
+    speak(joinMsg(pre, routeSpeech(o, P.from, P.to, A.opt, n), msg("\nSay repeat, next, save, new trip, or stop.", "\nکہیں: دوبارہ، اگلا، محفوظ، نیا، یا بند۔")), listen);
   }
   function command(c) {
     const P = S.plan;
     if (c === "repeat") return sayOption(false);
-    if (c === "next") { const n = P.result.options.length; if (n < 2) return speak("There is only one route for this trip. Say repeat, save, new trip, or stop.", listen); A.opt = (A.opt + 1) % n; return sayOption(false); }
+    if (c === "next") { const n = P.result.options.length; if (n < 2) return speak(msg("There is only one route for this trip. Say repeat, save, new trip, or stop.", "اس سفر کا ایک ہی راستہ ہے۔ کہیں: دوبارہ، محفوظ، نیا، یا بند۔"), listen); A.opt = (A.opt + 1) % n; return sayOption(false); }
     if (c === "save") {
       const o = P.result.options[A.opt];
       if (!S.savedCards.find((x) => x.option.signature === o.signature && x.from.label === P.from.label && x.to.label === P.to.label)) { S.savedCards.unshift({ id: "c" + Date.now(), savedAt: Date.now(), from: P.from, to: P.to, option: o, pref: P.pref }); store.set("cards", S.savedCards); }
-      return speak("Saved. You can open it later from Saved, even offline. Say repeat, next, new trip, or stop.", listen);
+      return speak(msg("Saved. You can open it later from Saved, even offline. Say repeat, next, new trip, or stop.", "محفوظ ہو گیا۔ آپ اسے بعد میں Saved سے کھول سکتے ہیں، انٹرنیٹ کے بغیر بھی۔ کہیں: دوبارہ، اگلا، نیا، یا بند۔"), listen);
     }
     if (c === "new") return assistOpen();
     if (c === "stop") { if (TTS) TTS.cancel(); return $("#dlgAssist").close(); }
   }
+  // Voice settings: input and reply languages are independent of each other and of the screen language
+  function syncVoiceRadios() {
+    $$('input[name="alang"]').forEach((r) => (r.checked = r.value === S.voiceIn));
+    $$('input[name="rlang"]').forEach((r) => (r.checked = r.value === S.voiceOut));
+    pickVoices();
+  }
   $("#aMic").onclick = () => listen(true);
   $("#assistInput").addEventListener("input", stopListening);
   $$("[data-cmd]").forEach((b) => (b.onclick = () => command(b.dataset.cmd)));
-  $$('input[name="alang"]').forEach((r) => (r.onchange = () => (A.lang = r.value)));
+  $$('input[name="alang"]').forEach((r) => (r.onchange = () => { S.voiceIn = r.value; store.set("voiceIn", S.voiceIn); if (A.rec) listen(true); }));
+  $$('input[name="rlang"]').forEach((r) => (r.onchange = () => { S.voiceOut = r.value; store.set("voiceOut", S.voiceOut); pickVoices(); }));
   $("#assistForm").addEventListener("submit", (e) => {
     e.preventDefault(); stopListening(); const v = $("#assistInput").value.trim(); if (!v) return;
-    $("#assistInput").value = ""; const c = A.step === "route" && cmdOf(v); c ? command(c) : handle([v]);
+    $("#assistInput").value = "";
+    if (A.step === "confirm") { A.step = "trip"; A.pending = null; $("#assistUnderstood").hidden = true; }
+    const c = A.step === "route" && cmdOf(v); c ? command(c) : handle([v], false);
   });
   $("#dlgAssist").addEventListener("close", () => { stopListening(); if (TTS) TTS.cancel(); S.onResult = null; stopMic(); });
   ["#btnVoice", "#btnVoice2", "#btnVoice3", "#skipVoice"].forEach((id) => ($(id).onclick = () => { menu.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); assistOpen(); }));
   document.addEventListener("keydown", (e) => { if (e.altKey && (e.key === "v" || e.key === "V" || e.code === "KeyV")) { e.preventDefault(); assistOpen(); } });
 
-  /* ---------- voice (STN-2) ---------- */
+  /* ---------- voice (STN-2): the microphone in the From and To boxes ---------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null, voiceField = "to", voiceLang = "ur-PK";
+  let rec = null, voiceField = "to";
   $$("[data-voice]").forEach((b) => (b.onclick = () => openVoice(b.dataset.voice)));
   function openVoice(field) {
     voiceField = field; $("#voiceTitle").textContent = field === "from" ? "Speak your start" : "Speak your destination";
     $("#dlgVoice").showModal();
     voiceState(SR ? "intro" : "unsupported");
   }
-  $("#dlgVoice").addEventListener("close", () => { if (rec) { try { rec.abort(); } catch (e) {} rec = null; } });
+  const endRec = () => { const r = rec; rec = null; if (r) { try { r.abort(); } catch (e) {} } };
+  $("#dlgVoice").addEventListener("close", endRec);
   function voiceState(st, data) {
     const b = $("#voiceBody");
-    if (st === "unsupported") b.innerHTML = `<p class="error">Voice input is not supported in this browser.</p><p class="fine">Use Chrome or Edge, or type the place.</p><div class="dlg-actions"><button class="primary" id="vType">Type instead</button></div>`;
+    if (st === "unsupported") b.innerHTML = `<p class="error">Voice input is not supported in this browser.</p><p class="fine">Use Chrome or Edge (computer or Android) for English and Urdu voice input, or type the place.</p><div class="dlg-actions"><button class="primary" id="vType">Type instead</button></div>`;
     else if (st === "intro") {
-      b.innerHTML = `<p>Choose a language, press Start and say the place name.</p>
-        <div class="seg" role="radiogroup" aria-label="Language"><input type="radio" name="vlang" id="vUr" value="ur-PK" ${voiceLang === "ur-PK" ? "checked" : ""}><label for="vUr"><span lang="ur">اردو</span>&nbsp;Urdu</label><input type="radio" name="vlang" id="vEn" value="en-US" ${voiceLang === "en-US" ? "checked" : ""}><label for="vEn">English</label></div>
-        <p class="fine">Privacy: your browser may send the audio to its speech service (for example Google in Chrome). This app stores nothing.</p>
-        <div class="dlg-actions"><button class="secondary" id="vType">Cancel</button><button class="primary" id="vStart">Start</button></div>`;
-      $$('input[name="vlang"]').forEach((r) => (r.onchange = () => (voiceLang = r.value)));
+      b.innerHTML = `<p>Choose the language you will speak, press Start and say the place name. The screen stays in English.</p>
+        <div class="seg" role="radiogroup" aria-label="I will speak"><input type="radio" name="vlang" id="vUr" value="ur-PK" ${S.voiceIn === "ur-PK" ? "checked" : ""}><label for="vUr"><span lang="ur">اردو</span>&nbsp;Urdu</label><input type="radio" name="vlang" id="vEn" value="en-US" ${S.voiceIn === "en-US" ? "checked" : ""}><label for="vEn">English</label></div>
+        <p class="fine">Urdu also understands English place names inside Urdu, like “مجھے Liberty Market جانا ہے”. Privacy: your browser may send the audio to its speech service (for example Google in Chrome). This app stores nothing.</p>
+        <div class="dlg-actions"><button class="secondary" id="vType">Type instead</button><button class="primary" id="vStart">Start</button></div>`;
+      $$('input[name="vlang"]').forEach((r) => (r.onchange = () => { S.voiceIn = r.value; store.set("voiceIn", S.voiceIn); }));
       $("#vStart").onclick = startListening; $("#vStart").focus();
     } else if (st === "listening") {
-      b.innerHTML = `<div class="micwrap"><div class="mic on" aria-hidden="true">${ICON.mic}</div></div><p class="heard">Listening…</p><p class="fine" style="text-align:center">For example “Badshahi Mosque” or “مینار پاکستان”.</p><div class="dlg-actions"><button class="secondary" id="vStop">Stop</button></div>`;
-      $("#vStop").onclick = () => { if (rec) rec.abort(); voiceState("intro"); };
+      b.innerHTML = `<div class="micwrap"><div class="mic on" aria-hidden="true">${ICON.mic}</div></div><p class="heard">Listening in ${LANG_NAME[S.voiceIn]}…</p><p class="fine" id="vInterim" dir="auto" style="text-align:center">For example “Badshahi Mosque” or “مینار پاکستان”.</p><div class="dlg-actions"><button class="secondary" id="vStop">Stop</button></div>`;
+      $("#vStop").onclick = () => { endRec(); voiceState("intro"); };
     } else if (st === "confirm") {
-      b.innerHTML = `<p class="fine">We heard: “${esc(data.heard)}”</p><p class="heard">${esc(data.place.label)}${data.place.ur ? ` <span lang="ur" dir="rtl">${esc(data.place.ur)}</span>` : ""}</p><p style="text-align:center">Is this the right place?</p>
-        <div class="dlg-actions"><button class="secondary" id="vRetry">No, try again</button><button class="primary" id="vYes">Yes, use it</button></div>`;
+      b.innerHTML = `<label for="vHeard">We heard (you can edit it)</label><div class="assist-row"><input id="vHeard" type="text" dir="auto" value="${esc(data.heard)}"><button class="secondary" id="vRecheck" type="button">Check</button></div>
+        ${data.place ? `<p class="heard">${esc(data.place.label)}${data.place.ur ? ` <span lang="ur" dir="rtl">${esc(data.place.ur)}</span>` : ""}</p><p style="text-align:center">Is this the right place?</p>` : `<p class="error">${esc(data.note || "No matching place. Edit the words and press Check, or try again.")}</p>`}
+        <div class="dlg-actions"><button class="secondary" id="vRetry">${data.place ? "No, try again" : "Try again"}</button>${data.place ? `<button class="primary" id="vYes">Yes, use it</button>` : ""}</div>`;
       $("#vRetry").onclick = startListening;
-      $("#vYes").onclick = () => { setPlace(voiceField, data.place, true); $("#dlgVoice").close(); };
-      $("#vYes").focus();
+      $("#vRecheck").onclick = () => matchHeard([$("#vHeard").value]);
+      $("#vHeard").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); matchHeard([$("#vHeard").value]); } });
+      if (data.place) { $("#vYes").onclick = () => { setPlace(voiceField, data.place, true); $("#dlgVoice").close(); }; $("#vYes").focus(); } else $("#vHeard").focus();
     } else if (st === "error") {
       b.innerHTML = `<p class="error">${esc(data)}</p><div class="dlg-actions"><button class="secondary" id="vType">Type instead</button><button class="primary" id="vRetry">Try again</button></div>`;
       $("#vRetry").onclick = startListening; $("#vRetry").focus();
     }
     const t = $("#vType"); if (t) t.onclick = () => { $("#dlgVoice").close(); F[voiceField].input.focus(); };
   }
+  async function matchHeard(alts) {
+    const heard = alts[0];
+    let place = null;
+    for (const a of alts) { const q = NLU.parse(a); place = findPlace(q.to || q.from || a) || findPlace(a); if (place) break; }
+    if (!place) { const q = NLU.parse(heard); place = await lookUp(q.to || q.from || heard); }
+    voiceState("confirm", { heard, place, note: place ? null : `We heard “${heard}” but could not match it to a place. Edit the words and press Check, try again, or type it.` });
+  }
   function startListening() {
     try {
-      rec = new SR(); rec.lang = voiceLang; rec.interimResults = false; rec.maxAlternatives = 3;
+      endRec();
+      const r = new SR(); rec = r; r.lang = S.voiceIn; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
       let got = false;
-      rec.onresult = (e) => {
-        got = true;
-        const alts = Array.from(e.results[0]).map((a) => a.transcript);
-        let place = null; for (const a of alts) { place = voiceMatch(a); if (place) break; }
-        place ? voiceState("confirm", { heard: alts[0], place }) : voiceState("error", `We heard “${alts[0]}” but could not match it to a place. Try again, or type it.`);
+      r.onresult = (e) => {
+        if (rec !== r) return;
+        const res = e.results[e.results.length - 1];
+        if (!res.isFinal) { const el = $("#vInterim"); if (el) el.textContent = "“" + res[0].transcript + "”"; return; }
+        got = true; rec = null; matchHeard(Array.from(res).map((a) => a.transcript));
       };
-      rec.onerror = (e) => { got = true; voiceState("error", e.error === "not-allowed" ? "Microphone permission was blocked. Allow the microphone in your browser, or type instead." : e.error === "network" ? "Voice needs an internet connection. Please type instead." : "Sorry, we didn't catch that. Please try again."); };
-      rec.onend = () => { if (!got && $("#dlgVoice").open && $("#voiceBody .mic")) voiceState("error", "No speech heard (timed out). Please try again."); };
-      rec.start(); voiceState("listening");
+      r.onerror = (e) => { if (rec !== r) return; got = true; rec = null; if (e.error !== "aborted") voiceState("error", recError(e.error)); };
+      r.onend = () => { if (rec === r) rec = null; if (!got && $("#dlgVoice").open && $("#voiceBody .mic")) voiceState("error", "No speech heard (timed out). Please try again."); };
+      r.start(); voiceState("listening");
     } catch (e) { voiceState("error", "Voice input could not start. Please type instead."); }
   }
 
