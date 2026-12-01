@@ -514,5 +514,5 @@ button.skip{border:0;font:inherit;font-weight:700;cursor:pointer;top:0}
 .alert-off strong,.alert-off .fine{opacity:.55}
 /* voice language settings (input and reply are separate) */
 .voice-langs{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.6rem}
-.voice-langs>div{display:flex;flex-direction:column;gap:.2rem}
+.voice-langs{align-items:center}
 .assist-understood{margin:.5rem 0;padding:.55rem .75rem;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;background:var(--surface)}

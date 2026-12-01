@@ -427,19 +427,14 @@
   </div>
   <p id="assistUnderstood" class="assist-understood" role="status" hidden></p>
   <div class="voice-langs">
-    <div><span class="fine" id="alangLbl">I will speak</span>
-    <div class="seg small" role="radiogroup" aria-labelledby="alangLbl">
-      <input type="radio" name="alang" id="aEn" value="en-US" checked><label for="aEn">English</label>
-      <input type="radio" name="alang" id="aUr" value="ur-PK"><label for="aUr"><span lang="ur">اردو</span>&nbsp;Urdu</label>
-    </div></div>
-    <div><span class="fine" id="rlangLbl">Replies in</span>
-    <div class="seg small" role="radiogroup" aria-labelledby="rlangLbl">
-      <input type="radio" name="rlang" id="rEn" value="en" checked><label for="rEn">English</label>
-      <input type="radio" name="rlang" id="rUr" value="ur"><label for="rUr"><span lang="ur">اردو</span>&nbsp;Urdu</label>
-    </div></div>
+    <span class="fine" id="vlLbl">Voice language</span>
+    <div class="seg" role="radiogroup" aria-labelledby="vlLbl">
+      <input type="radio" name="vl" id="vlEn" value="en" checked><label for="vlEn">English</label>
+      <input type="radio" name="vl" id="vlUr" value="ur"><label for="vlUr" lang="ur">اردو</label>
+    </div>
   </div>
-  <p class="fine" id="rlangNote" hidden>This device has no Urdu voice, so replies are shown in Urdu but spoken in English. To hear Urdu, add an Urdu text-to-speech voice in your phone or computer settings, or use Microsoft Edge.</p>
-  <p class="fine">The screen stays in English whatever you choose. Say a trip like “from Liberty to Badshahi Mosque”, “Johar Town se Liberty Market jana hai” or “مجھے جوہر ٹاؤن سے لبرٹی مارکیٹ جانا ہے”. You can mix Urdu and English, and name a way to travel, like “Orange Line سے”. Commands: repeat, next, save, new trip, stop (or دوبارہ، اگلا، محفوظ، نیا، بند). Speech is handled by your browser; nothing is stored.</p>
+  <p class="fine" id="rlangNote" lang="ur" dir="rtl" hidden></p>
+  <p class="fine" id="assistHelp">Speak or type a trip, like “from Liberty to Badshahi Mosque”.</p>
 </dialog>
 
 <!-- ===== SAVE PLACE (W6) ===== -->
