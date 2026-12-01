@@ -9,6 +9,8 @@ const pick = async (page, field, text) => {
 const find = (page) => page.click("#tripForm button[type=submit]");
 
 test.beforeEach(async ({ page }) => {
+  // a fixed daytime clock (12:00 noon in Lahore) so open/closed hours give the same result on every run
+  await page.clock.setFixedTime(new Date("2026-12-01T07:00:00Z"));
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -106,7 +108,7 @@ test("STN-3 Alerts: switching an alert off removes the banner", async ({ page })
   await expect(page.locator('[data-svc="A2"]')).toContainText("Service ON");
   await page.locator('input[data-aid="A1"]').uncheck();
   await expect(page.locator('[data-svc="A1"]')).toContainText("Service ON");
-  await expect(page.locator('[data-svc="A1"]')).toContainText("switched on at");
+  await expect(page.locator('[data-svc="A1"]')).toContainText("alert turned off at");
   await page.click(".bottomnav [data-nav=home]");
   await expect(page.locator("#alertBanner")).not.toContainText("Anarkali");
   await expect(page.locator("#alertBanner")).toContainText("No active");
@@ -552,4 +554,30 @@ test("Voice assistant: nearest Speedo stop from my location", async ({ page, con
   await page.fill("#assistInput", "قریبی Speedo bus stop کہاں ہے؟");
   await page.click("#assistForm button[type=submit]");
   await expect(page.locator("#assistSay")).toContainText(/The nearest Speedo bus stop is .+ Lines: FRT/, { timeout: 10000 });
+});
+
+/* ---------- real service hours (PMA operating hours page) ---------- */
+test("Hours: at noon in Lahore every service shows OPEN NOW with its hours", async ({ page }) => {
+  await page.goto("/#alerts");
+  await expect(page.locator('[data-hours="OL"]')).toContainText("OPEN NOW");
+  await expect(page.locator('[data-hours="OL"]')).toContainText("Runs 6:00 AM to 10:00 PM");
+  await expect(page.locator('[data-hours="MB"]')).toContainText("Runs 6:00 AM to 10:00 PM");
+  await expect(page.locator('[data-hours="FRT03"]')).toContainText("Runs 6:00 AM to 11:00 PM");
+  await expect(page.locator('[data-hours="R27"]')).toContainText("not published");
+  await expect(page.locator("#hoursNow")).toContainText("12:00 PM");
+});
+
+test("Hours: at 10:30 PM in Lahore the train and Metro Bus are closed, Speedo still runs, and routes warn", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-01T17:30:00Z"));
+  await page.reload();
+  await expect(page.locator("#alertBanner")).toContainText("Orange Line, Metro Bus are closed");
+  await page.goto("/#alerts");
+  await expect(page.locator('[data-hours="OL"]')).toContainText("CLOSED NOW");
+  await expect(page.locator('[data-hours="OL"]')).toContainText("Opens at 6:00 AM tomorrow");
+  await expect(page.locator('[data-hours="FRT03"]')).toContainText("OPEN NOW");
+  await expect(page.locator('[data-svc="A1"]')).toContainText("Service OFF");
+  await page.goto("/#plan");
+  await pick(page, "from", "Thokar Niaz Baig"); await pick(page, "to", "Lahore Railway Station");
+  await page.click('label[for="oTrain"]'); await find(page);
+  await expect(page.locator("#resultsList .notice", { hasText: "Closed now" })).toContainText("opens at 6:00 AM");
 });

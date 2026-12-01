@@ -14,9 +14,11 @@ A simple multimodal public transport trip planner for Lahore. It is plain HTML, 
 3. Open http://localhost:3000. The top strip says "✓ Connected to server".
 4. Run the API tests with `npm test` (17 tests).
 
-**Automated tests**
-- API tests: `npm test` (17 tests)
-- Browser (Playwright) tests: first time `npx playwright install chromium`, then `npm run test:e2e` (26 tests, one per user flow / STN path). Report: `npx playwright show-report`.
+**Automated tests** (all pass on 1 Dec 2026)
+- API and data tests: `npm test` (17 API tests and 32 data/routing/voice tests)
+- Browser tests: first time `npx playwright install chromium`, then `npx playwright test tests/e2e.spec.js` (53 tests: every user flow, Travel by, Urdu voice, service hours)
+- Button audit: `npm run test:buttons` (clicks all 335 buttons, links and toggles on 13 screens; writes `BUTTON_AUDIT.md`; about 9 minutes)
+- Everything: `npm run test:all`. Report: `npx playwright show-report`.
 - Against the live site: `BASE_URL=https://YOUR-SITE.netlify.app npx playwright test`
 
 **Deploy to Netlify (website + backend together, free)**
@@ -51,7 +53,11 @@ Errors return a clear message with status 400 (bad input, same place, outside La
 | `index.html` | All screens (STN states W1–W16) plus help pages: How to use, FAQ, About the data, Accessibility, Privacy, in-app 404 |
 | `404.html` | Server / Netlify "page not found" page |
 | `css/style.css` | Design, WCAG contrast, text sizes, high-contrast mode |
-| `js/data.js` | **SAMPLE** network data: lines, stops, landmarks, fares, alerts |
+| `js/data.js` | Network data: Orange Line, Metro Bus, 15 PMA Speedo feeder routes, Route 27, Electro; 363 stops, fares, hours, landmarks, sample alerts (sources at the top of the file) |
+| `js/speech.js` | Understands spoken or typed trips in English and Urdu (no AI, no network) |
+| `data-src/` | Raw source data and the scripts that build `js/data.js` |
+| `benchmark/`, `ROUTE_BENCHMARK_REPORT.md` | 30 trips compared with Google Maps transit |
+| `tests/buttons.spec.js`, `BUTTON_AUDIT.md` | Button audit and its result |
 | `js/router.js` | Routing "backend": graph + Dijkstra, multimodal with walking and transfers |
 | `js/app.js` | Screens, input (type / map / voice / saved), results, cards, alerts |
 | `sw.js` | Service worker: app and route cards open offline |
@@ -70,11 +76,23 @@ Errors return a clear message with status 400 (bad input, same place, outside La
 - No Google Maps API: it needs a billing account, and the brief asks us to build the routing ourselves
 
 ## Data honesty
-Station names and order (Orange Line 26, Metro Bus 27) and fares come from public sources (see the top of `js/data.js`). Station positions, speeds and waiting times are **estimates**. Feeder F1 and F2 are **made up**. Alerts are samples. To use real data, edit `js/data.js` only.
+- **Official (Punjab Masstransit Authority):** Orange Line and Metro Bus stations, 15 Speedo feeder routes with every stop in order, fares, and operating hours (Orange Line and Metro Bus 6:00 AM to 10:00 PM, feeders 6:00 AM to 11:00 PM, from pma.punjab.gov.pk/operating-hours).
+- **From news reports (medium confidence):** Route 27 and Electro stop lists. Their hours are not published, so the app shows them as assumed.
+- **Estimates:** about half of the feeder stop positions, ride speeds and waiting times. Door-to-door times are about 30% shorter than Google Maps, because waiting is assumed to be half the headway (see `ROUTE_BENCHMARK_REPORT.md`).
+- **Samples:** the two disruption alerts (Anarkali closed, FRT12 suspended). The operator has no public live feed.
 
 ## Voice assistant (accessibility)
 
-Press **Alt+V**, the **Voice** button, or the second skip link to open it. Say a trip such as "from Liberty to Badshahi Mosque" (English or Urdu), or type it. The best route is read aloud step by step with the browser's built-in speech (Web Speech API; no AI service and no extra API). Commands: repeat, next, save, new trip, stop. "Spoken replies" can be switched off in the Accessibility menu.
+Press **Alt+V**, the **Voice** button, or the second skip link to open it. One **English / اردو** switch sets everything: the language the microphone listens for, the language of replies, and the words in the voice windows. The rest of the app stays in English.
+- Say or type a trip: "from Liberty to Badshahi Mosque" or "مجھے جوہر ٹاؤن سے لبرٹی مارکیٹ جانا ہے". You can name a way to travel ("اورنج لائن سے") or ask for the nearest stop.
+- What was heard is shown and can be edited before searching; say "yes" / "ہاں" to search.
+- The route is read as one story (first… then… finally…). Commands: repeat, next, save, new trip, stop.
+- Speech uses the browser's built-in Web Speech API (no AI service, no key). Urdu replies are spoken only by a real Urdu voice (Microsoft Edge has one); without one they are shown in Urdu text.
+- Recognition needs Chrome or Edge and internet. Real Urdu speech was not tested automatically (the test machine cannot reach the speech service); the tests feed recognised text instead.
+
+## Service hours and alerts
+
+The Alerts screen shows each service's real hours and whether it is **OPEN NOW** or **CLOSED NOW**, using the time in Lahore. At night the home screen says which services are closed, and a route that uses a closed service shows a warning. The two disruption alerts are samples that can be switched on or off to see the planner reroute.
 
 ## Design files
 

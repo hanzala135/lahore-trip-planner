@@ -203,7 +203,12 @@
   <!-- ===== W15 ALERTS ===== -->
   <section id="view-alerts" class="view page" aria-labelledby="h-alerts" hidden>
     <h2 id="h-alerts" class="title">Service alerts</h2>
-    <p class="lead">These are <strong>sample alerts</strong> for demonstration. There is no live feed from the operator. Switch a sample disruption on or off to see the planner reroute.</p>
+    <h3 class="sub-title">Service hours today</h3>
+    <p class="fine" id="hoursNow"></p>
+    <ul id="hoursList" class="list"></ul>
+    <p class="fine">Hours from the <a href="https://pma.punjab.gov.pk/operating-hours" target="_blank" rel="noopener">Punjab Masstransit Authority</a>. They can change in Ramadan and on public holidays. The app has no live feed of delays.</p>
+    <h3 class="sub-title">Disruptions (samples)</h3>
+    <p class="lead">These two disruptions are <strong>samples</strong> for demonstration, because the operator publishes no live disruption feed. Turn one on to see the planner avoid it.</p>
     <ul id="alertsList" class="list"></ul>
   </section>
 

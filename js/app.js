@@ -428,13 +428,50 @@
   });
   $$("dialog [data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
 
+  /* ---------- service hours (real, from the PMA operating hours page) ----------
+     Each line has hours "HH:MM–HH:MM". Open or closed is worked out from the time in Lahore (Asia/Karachi),
+     whatever time zone the phone is set to. Route 27 and Electro have no published hours (shown as assumed). */
+  const HOURS_SRC = "https://pma.punjab.gov.pk/operating-hours";
+  const lahoreMin = (d) => { const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d || new Date());
+    return +p.find((x) => x.type === "hour").value * 60 + +p.find((x) => x.type === "minute").value; };
+  const hm = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const clock12 = (t) => { const [h, m] = t.split(":").map(Number); return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2, "0") + (h < 12 ? " AM" : " PM"); };
+  function lineHours(l) {
+    const [o, c] = String(l.hours || "").split(/[–-]/); if (!o || !c) return null;
+    const now = lahoreMin(), open = now >= hm(o) && now < hm(c);
+    return { open, from: clock12(o), to: clock12(c), next: open ? "closes at " + clock12(c) : "opens at " + clock12(o) + (now >= hm(c) ? " tomorrow" : "") };
+  }
+  // Groups shown on the Alerts page
+  const HOUR_GROUPS = [
+    { name: "Orange Line (train)", ids: ["OL"] },
+    { name: "Metro Bus", ids: ["MB"] },
+    { name: "Speedo feeder buses (15 PMA routes)", ids: D.lines.filter((l) => /^FRT/.test(l.id)).map((l) => l.id) },
+    { name: "Route 27 and Electro buses", ids: ["R27", "ELC"], assumed: true }
+  ];
+  function renderHours() {
+    const el = $("#hoursList"); if (!el) return;
+    el.innerHTML = HOUR_GROUPS.map((g) => {
+      const l = D.lines.find((x) => x.id === g.ids[0]); if (!l) return "";
+      const h = lineHours(l); if (!h) return "";
+      return `<li data-hours="${g.ids[0]}"><div><strong>${esc(g.name)}</strong><div class="svc-line"><span class="svc ${h.open ? "on" : "off"}">${h.open ? "OPEN NOW" : "CLOSED NOW"}</span> <span>Runs ${h.from} to ${h.to} every day. ${h.open ? "C" + h.next.slice(1) : "O" + h.next.slice(1)}.</span></div>
+        <span class="fine">${g.assumed ? "Hours not published by the operator. Shown as the same as the PMA feeder buses." : "Source: Punjab Masstransit Authority operating hours."}</span></div></li>`;
+    }).join("");
+    $("#hoursNow").textContent = "Time in Lahore now: " + clock12(String(Math.floor(lahoreMin() / 60)).padStart(2, "0") + ":" + String(lahoreMin() % 60).padStart(2, "0")) + ".";
+  }
+  // Lines used by a route that are closed right now
+  const closedNowIn = (opt) => [...new Set(opt.legs.filter((l) => l.type === "ride").map((l) => l.line))]
+    .map((id) => D.lines.find((x) => x.id === id)).filter((l) => { const h = l && lineHours(l); return h && !h.open; });
+  setInterval(() => { if (location.hash === "#alerts") renderHours(); renderAlertBanner(); }, 60000);
+
   /* ---------- alerts ---------- */
   const activeAlertList = () => D.alerts.filter((a) => S.activeAlerts.has(a.id));
   function renderAlertBanner() {
     const act = activeAlertList();
     const html = act.map((a) => `<div class="alert" role="status"><span class="alert-dot" aria-hidden="true"></span><div>${svcBadge(a, true)} <strong>${esc(a.title)}</strong> <span class="fine">Sample alert.</span> <a href="#alerts">Details</a></div></div>`).join("");
-    $("#alertBanner").innerHTML = html || `<div class="alert ok"><span class="alert-dot" aria-hidden="true"></span><div><strong>No active service alerts.</strong> <a href="#alerts">View all</a></div></div>`;
-    $("#planAlert").innerHTML = html;
+    const shut = HOUR_GROUPS.filter((g) => !g.assumed).map((g) => ({ g, h: lineHours(D.lines.find((x) => x.id === g.ids[0]) || {}) })).filter((x) => x.h && !x.h.open);
+    const night = shut.length ? `<div class="alert" role="status"><span class="alert-dot" aria-hidden="true"></span><div><span class="svc off">CLOSED NOW</span> <strong>${shut.map((x) => esc(x.g.name.replace(/ \(.*\)$/, ""))).join(", ")}</strong> ${shut.length === 1 ? "is" : "are"} closed. ${esc(shut[0].h.next.replace(/^o/, "O"))}. <a href="#alerts">Hours</a></div></div>` : "";
+    $("#alertBanner").innerHTML = night + html || `<div class="alert ok"><span class="alert-dot" aria-hidden="true"></span><div><strong>No active service alerts.</strong> <a href="#alerts">View all</a></div></div>`;
+    $("#planAlert").innerHTML = night + html;
     const c = $("#alertCount"); c.hidden = !act.length; c.textContent = act.length; c.setAttribute("aria-label", act.length + " active");
   }
   // Service status shown with each alert: an active alert means the service is OFF, otherwise it is ON.
@@ -445,11 +482,17 @@
     return `<span class="svc ${off ? "off" : "on"}">${off ? "Service OFF" : "Service ON"}</span>`;
   }
   function svcStatus(a) {
-    const off = S.activeAlerts.has(a.id), t = alertTimes[a.id];
-    const when = t ? ` (switched ${off ? "off" : "on"} at ${fmtClock(new Date(t))})` : "";
-    return `<div class="svc-line" data-svc="${a.id}">${svcBadge(a, off)} <span>${esc(svcWhat(a))}: ${svcNow(a, off)}${when}</span></div>`;
+    const alertOn = S.activeAlerts.has(a.id), t = alertTimes[a.id];
+    // the line this alert is about, for its real opening hours
+    const line = a.type === "line" ? D.lines.find((l) => l.id === a.target) : linesAt(a.target)[0];
+    const h = line && lineHours(line), shut = h && !h.open, off = alertOn || shut;
+    let txt = alertOn ? svcNow(a, true) : shut ? `Closed for the night, ${h.next}` : svcNow(a, false) + (h ? `, ${h.next}` : "");
+    if (h) txt += `. Normal hours ${h.from} to ${h.to}`;
+    const when = t ? ` (alert turned ${alertOn ? "on" : "off"} at ${fmtClock(new Date(t))})` : "";
+    return `<div class="svc-line" data-svc="${a.id}">${svcBadge(a, off)} <span>${esc(svcWhat(a))}: ${esc(txt)}.${when}</span></div>`;
   }
   function renderAlerts() {
+    renderHours();
     $("#alertsList").innerHTML = D.alerts.map((a) => `<li class="${S.activeAlerts.has(a.id) ? "" : "alert-off"}"><div><strong>${esc(a.title)}</strong>${svcStatus(a)}<span class="fine">${esc(a.text)}</span></div>
       <label class="switch"><input type="checkbox" data-aid="${a.id}" ${S.activeAlerts.has(a.id) ? "checked" : ""}> Alert active</label></li>`).join("");
     $$("#alertsList input").forEach((cb) => (cb.onchange = async () => {
@@ -535,6 +578,8 @@
     renderTripBar();
     let html = "";
     if (P.result.offline) html += `<div class="notice">You are offline. This route was calculated on your device using saved network data.</div>`;
+    { const o0 = P.result.options[0], cl = o0 ? closedNowIn(o0) : [];
+      if (cl.length) html += `<div class="notice" role="status"><strong>Closed now:</strong> ${cl.map((l) => esc(l.short) + " (" + esc(lineHours(l).next) + ")").join(", ")}. This route works when ${cl.length === 1 ? "it is" : "they are"} running.</div>`; }
     if (P.result.rerouted.length) html += `<div class="notice" role="status"><strong>Rerouted</strong> to avoid: ${P.result.rerouted.map(esc).join(", ")} (sample alert)</div>`;
     if (!opts.length) {
       html += `<div class="notice"><strong>No route found.</strong> We could not find a public transport route between these places${P.only && P.only !== "any" ? " using " + ONLY_LABEL[P.only].replace(" only", "") + " alone. Try “Best mix”, or check alerts" : ""}${activeAlertList().length ? ", possibly because of an active service alert" : ""}. Try a nearby landmark or station, or check <a href="#alerts">alerts</a>.</div><button class="primary" id="btnChange">Change trip</button>`;

@@ -4,3 +4,4 @@ test-results/
 server/db.json
 dist/
 .netlify/
+test-output/
