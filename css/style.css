@@ -511,7 +511,7 @@ button.skip{border:0;font:inherit;font-weight:700;cursor:pointer;top:0}
 .svc.off{background:#B91C1C;color:#fff}
 .svc.on{background:#15803D;color:#fff}
 .svc-line{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.3rem 0 .25rem;font-size:.9rem;font-weight:600}
-.alert-off strong,.alert-off .fine{opacity:.55}
+.alert-off{border-style:dashed}
 /* voice language settings (input and reply are separate) */
 .voice-langs{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.6rem}
 .voice-langs{align-items:center}
