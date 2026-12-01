@@ -705,7 +705,7 @@
     if ($("#btnSaveCard")) $("#btnSaveCard").onclick = () => {
       const card = { id: "c" + Date.now(), savedAt: Date.now(), from: d.from, to: d.to, option: o, pref: d.pref };
       S.savedCards.unshift(card); store.set("cards", S.savedCards); renderDetail();
-      toast("Route card saved for offline use", () => { S.savedCards = S.savedCards.filter((c) => c.id !== card.id); store.set("cards", S.savedCards); renderDetail(); });
+      toast("Route card saved. Find it any time in Saved, even without internet.", () => { S.savedCards = S.savedCards.filter((c) => c.id !== card.id); store.set("cards", S.savedCards); renderDetail(); });
     };
     if ($("#btnSavedGo")) $("#btnSavedGo").onclick = () => go("saved");
     if ($("#btnPrint")) $("#btnPrint").onclick = () => window.print();
