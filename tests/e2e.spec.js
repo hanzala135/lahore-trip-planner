@@ -318,8 +318,8 @@ test("Voice assistant: a typed trip gets a spoken-style route reply and commands
   await page.fill("#assistInput", "from Liberty to Badshahi Mosque");
   await page.click("#assistForm button[type=submit]");
   await expect(page.locator("#assistSay")).toContainText("Route 1 of", { timeout: 15000 });
-  await expect(page.locator("#assistSay")).toContainText("Step 1");
-  await expect(page.locator("#assistSay")).toContainText("You arrive at Badshahi Mosque");
+  await expect(page.locator("#assistSay")).toContainText("First,");
+  await expect(page.locator("#assistSay")).toContainText("arrive at Badshahi Mosque");
   await expect(page.locator("#assistCmds")).toBeVisible();
   await page.click("[data-cmd=save]");
   await expect(page.locator("#assistSay")).toContainText("Saved");
@@ -483,7 +483,7 @@ test("Voice assistant in Urdu: one switch, Urdu sentence, say ہاں, Urdu route
   await page.click("#btnVoice");
   await expect(page.locator("#vlUr")).toBeChecked();
   await expect(page.locator("#assistTitle")).toHaveText("آواز سے رہنمائی");
-  await expect(page.locator("#assistSay")).toContainText("راستہ 1", { timeout: 15000 });
+  await expect(page.locator("#assistSay")).toContainText("پہلا راستہ", { timeout: 15000 });
   await expect(page.locator("#assistSay")).toContainText("لبرٹی مارکیٹ");
   await expect(page.locator("#assistSay")).not.toContainText("Route 1");
   expect(await page.evaluate(() => window.__sr.langs.slice(0, 2))).toEqual(["ur-PK", "ur-PK"]);
@@ -497,20 +497,18 @@ test("Voice assistant in Urdu: one switch, Urdu sentence, say ہاں, Urdu route
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
-test("Voice assistant in Urdu: with only a Hindi voice, the same Urdu words are read in Hindi letters", async ({ page }) => {
+test("Voice assistant in Urdu: a device without an Urdu voice shows Urdu text and never speaks Hindi or English", async ({ page }) => {
   await fakeSpeech(page, { hindiVoice: true });
   await page.click("#btnVoice");
   await page.click('label[for="vlUr"]');
   await expect(page.locator("#rlangNote")).toBeVisible();
+  await expect(page.locator("#rlangNote")).toContainText("مائیکروسافٹ ایج");
   await page.fill("#assistInput", "لبرٹی مارکیٹ سے بادشاہی مسجد");
   await page.click("#assistForm button[type=submit]");
-  await expect(page.locator("#assistSay")).toContainText("راستہ 1", { timeout: 15000 });
+  await expect(page.locator("#assistSay")).toContainText("پہلا راستہ", { timeout: 15000 });
   const tts = await page.evaluate(() => window.__tts);
-  const route = tts.filter((u) => u.lang === "hi-IN");
-  expect(route.length).toBeGreaterThan(3);
-  expect(route.some((u) => /रास्ता 1/.test(u.text))).toBe(true);
-  for (const u of route) expect(u.text).not.toMatch(/[\u0600-\u06FF]/);
-  expect(tts.some((u) => /^en/.test(u.lang) && /Route/.test(u.text))).toBe(false);
+  const afterSwitch = tts.filter((u) => !/Where do you want to go|Say, for example/.test(u.text));
+  expect(afterSwitch.length).toBe(0);
 });
 
 test("Voice assistant in English: all English, typed words can be edited before searching", async ({ page }) => {
@@ -521,7 +519,7 @@ test("Voice assistant in English: all English, typed words can be edited before 
   await expect(page.locator("#assistInput")).toHaveValue("Johar Town to Liberty Market");
   await page.fill("#assistInput", "Johar Town to Badshahi Mosque");
   await page.click("#assistForm button[type=submit]");
-  await expect(page.locator("#assistSay")).toContainText("You arrive at Badshahi Mosque", { timeout: 15000 });
+  await expect(page.locator("#assistSay")).toContainText("arrive at Badshahi Mosque", { timeout: 15000 });
   const tts = await page.evaluate(() => window.__tts);
   expect(tts.every((u) => /^en/.test(u.lang))).toBe(true);
 });

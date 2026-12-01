@@ -910,49 +910,26 @@
     unsupported: ["Voice input is not supported in this browser. Use Chrome or Edge, or type the place.", "اس براؤزر میں آواز سے لکھنا ممکن نہیں۔ کروم یا ایج استعمال کریں، یا جگہ کا نام لکھیں۔"]
   };
   const VL = (k) => UI[k][isUr() ? 1 : 0];
-  let urVoice = null, hiVoice = null, enVoice = null;
+  let urVoice = null, enVoice = null;
   function pickVoices() {
     if (!TTS) return;
     const vs = TTS.getVoices();
-    urVoice = vs.find((v) => /^ur[-_]PK/i.test(v.lang)) || vs.find((v) => /^ur\b/i.test(v.lang)) || null;
-    hiVoice = vs.find((v) => /^hi[-_]IN/i.test(v.lang)) || vs.find((v) => /^hi\b/i.test(v.lang)) || null;
-    enVoice = vs.find((v) => /^en[-_](PK|IN)/i.test(v.lang)) || vs.find((v) => /^en[-_]US/i.test(v.lang)) || null;
+    // the most natural voice for a language: Edge "Natural"/"Online" voices and Google voices sound smoother than the basic ones
+    const best = (re, prefer) => vs.filter((v) => re.test(v.lang)).map((v) => ({ v, s: (/natural/i.test(v.name) ? 8 : 0) + (/online/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 3 : 0) + (prefer && prefer.test(v.lang) ? 2 : 0) + (v.localService === false ? 1 : 0) }))
+      .sort((a, b) => b.s - a.s).map((x) => x.v)[0] || null;
+    urVoice = best(/^ur\b|^ur[-_]/i, /^ur[-_]PK/i);
+    enVoice = best(/^en[-_]/i, /^en[-_](US|GB|IN|PK)/i);
     const n = $("#rlangNote"); if (!n) return;
     n.hidden = !isUr() || !!urVoice;
-    n.textContent = hiVoice ? "اس آلے پر اردو آواز نہیں ہے، اس لیے جوابات ہندی آواز میں پڑھے جاتے ہیں (بولی ایک جیسی ہے)۔ اردو آواز کے لیے مائیکروسافٹ ایج استعمال کریں یا فون کی سیٹنگز میں اردو آواز شامل کریں۔"
-      : "اس آلے پر اردو آواز نہیں ہے، اس لیے جوابات صرف لکھے ہوئے دکھائے جاتے ہیں۔ اردو آواز کے لیے مائیکروسافٹ ایج استعمال کریں یا فون کی سیٹنگز میں اردو آواز شامل کریں۔";
+    n.textContent = "اس آلے پر اردو آواز موجود نہیں، اس لیے جوابات صرف اردو میں لکھے نظر آئیں گے۔ اردو میں سننے کے لیے یہ ویب سائٹ مائیکروسافٹ ایج میں کھولیں (اس میں مفت اردو آواز ہے)، یا فون کی ٹیکسٹ ٹو اسپیچ سیٹنگز میں اردو آواز شامل کریں۔";
   }
   if (TTS) { pickVoices(); if ("onvoiceschanged" in TTS) TTS.addEventListener("voiceschanged", pickVoices); }
   // A message in both languages. Plain strings are English only.
   const msg = (en, ur) => ({ en, ur });
-  // A name inside an Urdu message: ⟦English¦Urdu⟧. Shown in Urdu; a Hindi voice reads the English form.
+  // A name inside an Urdu message: ⟦English¦Urdu⟧, shown and spoken in its Urdu form.
   const nm = (en, ur) => "⟦" + String(en || ur || "").replace(/[⟦⟧¦]/g, "") + "¦" + String(ur || en || "").replace(/[⟦⟧¦]/g, "") + "⟧";
   const urText = (t) => String(t).replace(/⟦([^¦⟧]*)¦([^⟧]*)⟧/g, "$2");
   const T = (m) => (typeof m === "string" ? m : isUr() && m.ur ? urText(m.ur) : m.en);
-  // Urdu written in Devanagari, so a Hindi voice can say it when the device has no Urdu voice. Spoken Urdu and Hindi sound alike.
-  const HI = { "آزمائیں": "आज़माएं", "آواز": "आवाज़", "آپ": "आप", "اتریں": "उतरें", "اس": "इस", "استعمال": "इस्तेमाल", "اسٹاپ": "स्टॉप", "اسٹاپس": "स्टॉप्स", "اسٹیشن": "स्टेशन",
-    "اسے": "इसे", "الرٹ": "अलर्ट", "انٹرنیٹ": "इंटरनेट", "اور": "और", "اپنا": "अपना", "اگلا": "अगला", "ایک": "एक", "بتائیں": "बताएं", "براؤزر": "ब्राउज़र", "براہ": "बराहे",
-    "بس": "बस", "بعد": "बाद", "بغیر": "बग़ैर", "بند": "बंद", "بولیں": "बोलें", "بچا": "बचा", "بھی": "भी", "تبدیلی": "तब्दीली", "تبدیلیاں": "तब्दीलियां", "ترین": "तरीन", "تقریباً": "तक़रीबन",
-    "تلاش": "तलाश", "تک": "तक", "جا": "जा", "جائیں": "जाएं", "جانا": "जाना", "جوہر": "जौहर", "جگہ": "जगह", "جیسے": "जैसे", "دبائیں": "दबाएं", "درست": "दुरुस्त", "دوبارہ": "दोबारा",
-    "راستہ": "रास्ता", "راستے": "रास्ते", "روٹس": "रूट्स", "روپے": "रुपये", "روڈ": "रोड", "رہی": "रही", "رہے": "रहे", "سروس": "सर्विस", "سفر": "सफ़र", "سنا": "सुना", "سوار": "सवार",
-    "سڑک": "सड़क", "سکتے": "सकते", "سکی": "सकी", "سے": "से", "شروع": "शुरू", "صرف": "सिर्फ़", "طرف": "तरफ़", "قریب": "क़रीब", "قریبی": "क़रीबी", "لبرٹی": "लिबर्टी", "لوکیشن": "लोकेशन",
-    "لکھا": "लिखा", "لکھنا": "लिखना", "لکھیں": "लिखें", "لیے": "लिए", "مارکیٹ": "मार्केट", "مثلاً": "मसलन", "مجھے": "मुझे", "محفوظ": "महफ़ूज़", "مرحلہ": "मरहला", "مشہور": "मशहूर",
-    "معاف": "माफ़", "مقام": "मक़ाम", "ملا": "मिला", "ملی": "मिली", "ملے": "मिले", "ممکن": "मुमकिन", "منزل": "मंज़िल", "منٹ": "मिनट", "میرا": "मेरा", "میری": "मेरी", "مینار": "मीनार",
-    "میٹر": "मीटर", "میں": "में", "نام": "नाम", "نہیں": "नहीं", "نیا": "नया", "نیچے": "नीचे", "نے": "ने", "والے": "वाले", "وجہ": "वजह", "ٹاؤن": "टाउन", "ٹرانسپورٹ": "ट्रांसपोर्ट",
-    "ٹھیک": "ठीक", "پاکستان": "पाकिस्तान", "پبلک": "पब्लिक", "پر": "पर", "پہنچ": "पहुँच", "پیدل": "पैदल", "چاہتے": "चाहते", "چل": "चल", "چلتے": "चलते", "کا": "का", "کر": "कर",
-    "کرایہ": "किराया", "کرم": "करम", "کروں": "करूँ", "کسی": "किसी", "کل": "कुल", "کلومیٹر": "किलोमीटर", "کوئی": "कोई", "کھول": "खोल", "کہاں": "कहाँ", "کہیں": "कहें", "کی": "की",
-    "کیا": "क्या", "کیجیے": "कीजिए", "کیے": "किए", "کے": "के", "گھنٹہ": "घंटा", "گیا": "गया", "گی": "गी", "گے": "गे", "ہاں": "हाँ", "ہو": "हो", "ہوا": "हुआ", "ہوں": "हों", "ہی": "ही",
-    "ہیں": "हैं", "ہے": "है", "یا": "या", "یہ": "ये", "یہاں": "यहाँ", "مائیک": "माइक", "مائیکروفون": "माइक्रोफ़ोन", "اجازت": "इजाज़त", "دیں": "दें", "ملا۔": "मिला", "زبان": "ज़बान",
-    "سمجھ": "समझ", "سکا": "सका", "سنائی": "सुनाई", "دیا": "दिया", "دی": "दी", "بات": "बात", "کریں": "करें", "سیٹنگز": "सेटिंग्ज़", "ضرورت": "ज़रूरत", "اردو": "उर्दू", "کو": "को",
-    "پہچان": "पहचान", "سکتا": "सकता", "کروم": "क्रोम", "ایج": "एज", "دوسری": "दूसरी", "چنیں": "चुनें", "جوڑیں": "जोड़ें", "بادشاہی": "बादशाही", "مسجد": "मस्जिद" };
-  const SPECIAL_HI = [[/جائیں گے/g, "जाएंगे"], [/میں نے/g, "मैंने"], [/کیا میں/g, "क्या मैं"], [/براہ کرم/g, "बराए करम"]];
-  function hiText(t) {
-    t = String(t).replace(/⟦([^¦⟧]*)¦[^⟧]*⟧/g, (m0, en) => (/[؀-ۿ]/.test(en) ? hiWords(en) : en));
-    SPECIAL_HI.forEach(([re, v]) => (t = t.replace(re, v)));
-    return hiWords(t).replace(/،/g, ",").replace(/۔/g, ".").replace(/؟/g, "?");
-  }
-  // unknown Urdu words are left out rather than read wrongly
-  const hiWords = (t) => String(t).replace(/[؀-ۿ]+/g, (w) => { const b = w.replace(/[،۔؟]+$/, ""), tail = w.slice(b.length); return (HI[b] !== undefined ? HI[b] : b ? "" : "") + tail; });
   // Urdu number words for spoken replies
   const urMin = (m) => { m = Math.max(1, Math.round(m)); return m < 60 ? m + " منٹ" : Math.floor(m / 60) + " گھنٹہ " + (m % 60) + " منٹ"; };
   const urDist = (m) => (m < 1000 ? Math.round(m / 10) * 10 + " میٹر" : (m / 1000).toFixed(1) + " کلومیٹر");
@@ -961,50 +938,71 @@
   const urLine = (l) => (l.line === "OL" ? nm("Orange Line", "اورنج لائن") : l.line === "MB" ? nm("Metro Bus", "میٹرو بس") : l.mode === "Feeder bus" ? nm("Speedo", "سپیڈو") + " " + nm(l.lineShort, l.lineShort) : nm(l.lineShort, l.lineShort));
   const urByName = (name) => { const s = Object.values(D.stops).find((x) => x.name === name); return nm(name, (s && s.ur) || name); };
 
+  // Speaking: whole sentences joined into longer pieces (fewer pauses). Chrome on computers stops a long piece
+  // after about 15 seconds, so it is nudged every 10 seconds while speaking (not on Android, where that would stop it).
+  const NUDGE = !/Android/i.test(navigator.userAgent);
+  let nudgeT = null;
+  function chunksOf(text, max) {
+    const parts = text.split(/(?<=[.?!۔؟])\s+|\n+/).map((c) => c.trim()).filter(Boolean), out = [];
+    parts.forEach((p) => { const lastC = out[out.length - 1]; if (lastC && lastC.length + p.length + 1 <= max) out[out.length - 1] = lastC + " " + p; else out.push(p); });
+    return out;
+  }
   function speak(text, then, force, keepText) {
     const m = typeof text === "string" ? { en: text } : text;
     const wantUr = isUr() && !!m.ur;
     const say = $("#assistSay");
     if ($("#dlgAssist").open && !keepText) { say.textContent = T(m); say.lang = wantUr ? "ur" : "en"; say.dir = wantUr ? "rtl" : "ltr"; }
-    // Urdu replies use an Urdu voice, else a Hindi voice reading the same words; with neither they are shown but not spoken
-    const v = wantUr ? (urVoice || hiVoice) : enVoice;
+    // Urdu replies are spoken only by a real Urdu voice. Without one they are shown in Urdu, never read by another language's voice.
+    const v = wantUr ? urVoice : enVoice;
     if (!TTS || (!S.speak && !force) || (wantUr && !v)) { if (then) setTimeout(then, wantUr && !v ? 1200 : 300); return false; }
-    TTS.cancel();
-    const spoken = wantUr ? (urVoice ? urText(m.ur) : hiText(m.ur))
+    TTS.cancel(); clearInterval(nudgeT);
+    const spoken = wantUr ? urText(m.ur)
       : m.en.replace(/Rs /g, "rupees ").replace(/(\d) km\b/g, "$1 kilometres").replace(/(\d) m\b/g, "$1 metres").replace(/(\d) min\b/g, "$1 minutes").replace(/\bh (\d)/g, "hour $1");
-    // short sentences: Chrome cuts off long utterances after about 15 seconds
-    const chunks = spoken.split(/\n|(?<=[.?!۔؟])\s+/).map((c) => c.trim()).filter(Boolean);
+    const chunks = chunksOf(spoken, 220);
     const token = (speak.token = (speak.token || 0) + 1);
     $("#aMic").classList.add("speaking"); $("#aState").textContent = VL("speaking");
-    chunks.forEach((c, i) => {
-      const u = new SpeechSynthesisUtterance(c);
-      u.lang = v ? v.lang : "en-US";
-      try { if (v) u.voice = v; } catch (e) { /* the language alone is enough */ }
-      u.rate = 0.95;
-      if (i === chunks.length - 1) u.onend = u.onerror = () => { if (token !== speak.token) return; $("#aMic").classList.remove("speaking"); $("#aState").textContent = VL("ready"); if (then) then(); };
-      TTS.speak(u);
-    });
+    const done = () => { if (token !== speak.token) return; clearInterval(nudgeT); $("#aMic").classList.remove("speaking"); $("#aState").textContent = VL("ready"); if (then) then(); };
+    // a short wait after cancel(): Chrome sometimes drops speech that starts at once
+    setTimeout(() => {
+      if (token !== speak.token) return;
+      chunks.forEach((c, i) => {
+        const u = new SpeechSynthesisUtterance(c);
+        u.lang = v ? v.lang : "en-US";
+        try { if (v) u.voice = v; } catch (e) { /* the language alone is enough */ }
+        u.rate = 1; u.pitch = 1;
+        if (i === chunks.length - 1) u.onend = u.onerror = done;
+        TTS.speak(u);
+      });
+      if (NUDGE && TTS.pause) nudgeT = setInterval(() => { if (token !== speak.token || !TTS.speaking) return clearInterval(nudgeT); TTS.pause(); TTS.resume(); }, 10000);
+    }, 60);
     return true;
   }
+  // The route as one natural spoken story: "first … then … finally …", with the total fare said once at the start.
+  const UR_ORD = ["پہلا", "دوسرا", "تیسرا", "چوتھا", "پانچواں"];
   function routeSpeech(o, from, to, i, n) {
     const t = o.totals, en = [], ur = [];
-    en.push((i != null ? `Route ${i + 1} of ${n}. ` : "") + `${fmtMin(t.time)}, fare Rs ${t.fare}, ${fmtDist(t.walk)} walking, ${t.transfers === 0 ? "no changes" : t.transfers + (t.transfers === 1 ? " change" : " changes")}.`);
-    ur.push((i != null ? `راستہ ${i + 1}، کل ${n} میں سے۔ ` : "") + `${urMin(t.time)}، کرایہ ${t.fare} روپے، ${urDist(t.walk)} پیدل، ${t.transfers === 0 ? "کوئی تبدیلی نہیں" : t.transfers + " تبدیلی"}۔`);
-    let k = 0;
-    o.legs.forEach((l, idx) => {
-      k++;
-      const last = idx === o.legs.length - 1, toSid = String(l.toId).split(":").pop();
-      if (l.type === "walk") {
-        en.push(`Step ${k}. Walk ${fmtDist(l.walk)} to ${last ? to.label : stopLabel(toSid)}, about ${fmtMin(l.time)}.`);
-        ur.push(`مرحلہ ${k}۔ ${urDist(l.walk)} پیدل چل کر ${last ? urName(to) : urStop(toSid)} جائیں، تقریباً ${urMin(l.time)}۔`);
+    const chEn = t.transfers === 0 ? "no change" : t.transfers === 1 ? "one change" : t.transfers + " changes";
+    const chUr = t.transfers === 0 ? "کوئی تبدیلی نہیں" : t.transfers === 1 ? "ایک تبدیلی" : t.transfers + " تبدیلیاں";
+    en.push((i != null ? `Route ${i + 1} of ${n}: ` : "") + `about ${fmtMin(t.time)}, ${t.fare} rupees, ${chEn}.`);
+    ur.push((i != null ? (UR_ORD[i] ? UR_ORD[i] + " راستہ: " : `راستہ ${i + 1}: `) : "") + `تقریباً ${urMin(t.time)}، کرایہ ${t.fare} روپے، ${chUr}۔`);
+    const legs = o.legs, many = legs.length > 1;
+    const lineEn = (l) => (l.line === "OL" ? "the Orange Line" : l.line === "MB" ? "the Metro Bus" : l.mode === "Feeder bus" ? "Speedo " + l.lineShort : "the " + l.lineShort + " bus");
+    legs.forEach((l, idx) => {
+      const last = idx === legs.length - 1, toSid = String(l.toId).split(":").pop();
+      const cEn = !many ? "" : idx === 0 ? "First, " : last ? "Finally, " : "Then ", cUr = !many ? "" : idx === 0 ? "پہلے " : last ? "آخر میں " : "پھر ";
+      const k = l.stopsList && l.stopsList.length;
+      if (l.type === "walk" && last) {
+        en.push(`${cEn}${cEn ? "walk" : "Walk"} ${fmtDist(l.walk)}, about ${fmtMin(l.time)}, and you arrive at ${to.label}.`);
+        ur.push(`${cUr}${urDist(l.walk)} پیدل چلیں، تقریباً ${urMin(l.time)}، اور آپ ${urName(to)} پہنچ جائیں گے۔`);
+      } else if (l.type === "walk") {
+        en.push(`${cEn}${cEn ? "walk" : "Walk"} ${fmtDist(l.walk)} to ${stopLabel(toSid)}.`);
+        ur.push(`${cUr}${urDist(l.walk)} پیدل چل کر ${urStop(toSid)} جائیں۔`);
       } else {
-        en.push(`Step ${k}. At ${stopLabel(l.fromId)}, board the ${l.mode === "Feeder bus" ? "feeder bus " : ""}${l.lineShort} towards ${l.towards}. Ride ${l.stopsList.length} ${l.stopsList.length === 1 ? "stop" : "stops"} and get off at ${l.to}. Fare Rs ${l.fare}.`);
-        ur.push(`مرحلہ ${k}۔ ${urStop(l.fromId)} سے ${urLine(l)} میں سوار ہوں، ${urByName(l.towards)} کی طرف۔ ${l.stopsList.length} اسٹاپ کے بعد ${urStop(l.toId)} پر اتریں۔ کرایہ ${l.fare} روپے۔`);
+        en.push(`${cEn}${cEn ? "take" : "Take"} ${lineEn(l)} from ${stopLabel(l.fromId)} towards ${l.towards}, and get off at ${l.to} after ${k} ${k === 1 ? "stop" : "stops"}.` + (last ? ` You arrive at ${to.label}.` : ""));
+        ur.push(`${cUr}${urStop(l.fromId)} سے ${urLine(l)} میں بیٹھیں، ${urByName(l.towards)} کی طرف، اور ${k} اسٹاپ کے بعد ${urStop(l.toId)} پر اتر جائیں۔` + (last ? ` آپ ${urName(to)} پہنچ جائیں گے۔` : ""));
       }
     });
-    en.push(`You arrive at ${to.label}.`);
-    ur.push(`آپ ${urName(to)} پہنچ جائیں گے۔`);
-    return msg(en.join("\n"), ur.join("\n"));
+    return msg(en.join(" "), ur.join(" "));
   }
   const joinMsg = (...parts) => msg(parts.map((p) => (typeof p === "string" ? p : p.en)).join(""), parts.map((p) => (typeof p === "string" ? p : p.ur || p.en)).join(""));
   const A = { step: "trip", opt: 0, rec: null, pendingTo: null, only: null, pending: null };
@@ -1037,8 +1035,23 @@
     syncVoiceRadios(); pickVoices();
     const intro = joinMsg(msg("Where do you want to go? Say, for example: from Liberty to Badshahi Mosque.", "آپ کہاں جانا چاہتے ہیں؟ مثلاً کہیں: جوہر ٹاؤن سے لبرٹی مارکیٹ۔"),
       SR ? "" : msg(" Voice input is not supported in this browser, so please type your trip below.", " اس براؤزر میں آواز سے لکھنا ممکن نہیں، براہ کرم نیچے لکھیں۔"));
-    speak(intro, () => { if (SR && d.open) listen(); });
+    // some browsers (Edge) list their voices a moment after the page loads; wait briefly so the Urdu voice is found
+    const go = () => { pickVoices(); speak(intro, () => { if (SR && d.open) listen(); }); };
+    if (TTS && !TTS.getVoices().length) { let done = false; const once = () => { if (!done) { done = true; go(); } }; TTS.addEventListener("voiceschanged", once, { once: true }); setTimeout(once, 1500); }
+    else go();
     if (!SR) $("#assistInput").focus(); else $("#aMic").focus();
+  }
+  // A short soft tone tells the user "speak now", like phone assistants do
+  let actx = null;
+  function chime() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime;
+      o.type = "sine"; o.frequency.setValueAtTime(660, t0); o.frequency.linearRampToValueAtTime(880, t0 + 0.12);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 0.22);
+    } catch (e) { /* no sound is fine */ }
   }
   const stopListening = () => { const r = A.rec; A.rec = null; if (r) { try { r.abort(); } catch (e) {} } stopMic(); };
   // Messages for recognition errors, shared by both microphone buttons
@@ -1057,7 +1070,7 @@
       stopListening();
       const r = new SR(); A.rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
       let got = false;
-      $("#aMic").classList.add("on"); $("#aState").textContent = VL("listening");
+      $("#aMic").classList.add("on"); $("#aState").textContent = VL("listening"); chime();
       r.onresult = (e) => {
         if (A.rec !== r) return;
         const res = e.results[e.results.length - 1];
@@ -1129,7 +1142,7 @@
         : `<strong>${VL("understood")}:</strong> ${fromTxt ? "From " + esc(fromTxt) : VL("noStart")} → To ${esc(toTxt)}${modeTxt ? " · by " + esc(modeTxt) : ""}. <span class="fine">${VL("confirmHint")}</span>`;
       u.dir = isUr() ? "rtl" : "ltr";
       const fromEn = from === "here" ? "from your location " : from ? "from " + from.label + " " : "", fromUr = from === "here" ? "آپ کی لوکیشن سے " : from ? urName(from) + " سے " : "";
-      return speak(joinMsg(msg(`I heard: ${fromEn}to ${to.label}`, `میں نے سنا: ${fromUr}${urName(to)} تک`), modeMsg(A.only), msg(". Shall I search? Say yes or no.", "۔ کیا میں راستہ تلاش کروں؟ ہاں یا نہیں کہیں۔")), listen);
+      return speak(joinMsg(msg(`I heard: ${fromEn}to ${to.label}`, `میں نے سنا: ${fromUr}${urName(to)} تک`), modeMsg(A.only), msg(". Shall I search?", "۔ کیا میں راستہ تلاش کروں؟")), listen);
     }
     return doPending();
   }
@@ -1178,7 +1191,7 @@
     $$("#resultsList .opt-select")[A.opt] && $$("#resultsList .opt-select")[A.opt].click();
     const pre = first ? msg(`I found ${n} ${n === 1 ? "route" : "routes"}. ${P.result.rerouted.length ? "Routes avoid a closed station because of a service alert. " : ""}`,
       `${n} ${n === 1 ? "راستہ" : "راستے"} ملے۔ ${P.result.rerouted.length ? "سروس الرٹ کی وجہ سے بند اسٹیشن سے بچا گیا ہے۔ " : ""}`) : "";
-    speak(joinMsg(pre, routeSpeech(o, P.from, P.to, A.opt, n), msg("\nSay repeat, next, save, new trip, or stop.", "\nکہیں: دوبارہ، اگلا، محفوظ، نیا، یا بند۔")), listen);
+    speak(joinMsg(pre, routeSpeech(o, P.from, P.to, A.opt, n), msg(" You can say repeat, next, save, or new trip.", " آپ کہہ سکتے ہیں: دوبارہ، اگلا، محفوظ، یا نیا سفر۔")), listen);
   }
   function command(c) {
     const P = S.plan;
