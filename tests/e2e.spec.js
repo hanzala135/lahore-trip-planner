@@ -499,7 +499,25 @@ test("Voice assistant in Urdu: one switch, Urdu sentence, say ہاں, Urdu route
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
-test("Voice assistant in Urdu: a device without an Urdu voice shows Urdu text and never speaks Hindi or English", async ({ page }) => {
+test("Voice assistant in Urdu: a device without an Urdu voice speaks Urdu through the server, never Hindi or English", async ({ page }) => {
+  const asked = [];
+  await page.route("**/api/tts?**", (route) => { asked.push(new URL(route.request().url()).searchParams); route.fulfill({ status: 200, contentType: "audio/mpeg", body: Buffer.alloc(0) }); });
+  // Urdu already chosen before the page opens (this once stopped the page from starting)
+  await page.addInitScript(() => localStorage.setItem("tp_voiceLang", '"ur"'));
+  const errors = []; page.on("pageerror", (e) => errors.push(e.message));
+  await fakeSpeech(page, { hindiVoice: true });
+  await page.click("#btnVoice");
+  await expect(page.locator("#vlUr")).toBeChecked();
+  expect(errors).toEqual([]);
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+  expect(asked[0].get("lang")).toBe("ur");
+  expect(asked[0].get("q")).toContain("آپ کہاں جانا چاہتے ہیں");
+  const tts = await page.evaluate(() => window.__tts);
+  expect(tts.filter((u) => !/Where do you want to go|Say, for example/.test(u.text)).length).toBe(0);
+});
+
+test("Voice assistant in Urdu: with no Urdu voice and no online voice, Urdu text is shown with a note", async ({ page }) => {
+  await page.route("**/api/tts?**", (route) => route.fulfill({ status: 502, contentType: "application/json", body: "{}" }));
   await fakeSpeech(page, { hindiVoice: true });
   await page.click("#btnVoice");
   await page.click('label[for="vlUr"]');
@@ -509,8 +527,21 @@ test("Voice assistant in Urdu: a device without an Urdu voice shows Urdu text an
   await page.click("#assistForm button[type=submit]");
   await expect(page.locator("#assistSay")).toContainText("پہلا راستہ", { timeout: 15000 });
   const tts = await page.evaluate(() => window.__tts);
-  const afterSwitch = tts.filter((u) => !/Where do you want to go|Say, for example/.test(u.text));
-  expect(afterSwitch.length).toBe(0);
+  expect(tts.filter((u) => !/Where do you want to go|Say, for example/.test(u.text)).length).toBe(0);
+});
+
+test("Voice assistant: a badly heard place name gets a 'Did you mean' question", async ({ page }) => {
+  await fakeSpeech(page, { said: ["take me to badsha"] });
+  await page.click("#btnVoice");
+  await expect(page.locator("#assistSay")).toContainText("Did you mean", { timeout: 15000 });
+  await expect(page.locator("#assistSay")).toContainText("Badshahi Mosque");
+});
+
+test("Voice assistant: an example place chip starts a trip there", async ({ page }) => {
+  await page.click("#btnVoice");
+  await page.click('#assistChips .chip[data-to="Data Darbar"]');
+  await expect(page.locator("#assistSay")).toContainText("Where are you starting from");
+  await expect(page.locator("#assistSay")).toContainText("Data Darbar");
 });
 
 test("Voice assistant in English: all English, typed words can be edited before searching", async ({ page }) => {

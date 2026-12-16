@@ -31,6 +31,7 @@ const srv = app.listen(0, async () => {
     assert.equal(usesAnarkali, false, "route must avoid closed Anarkali");
     const al = await get("/api/alerts"); assert.equal(al.body.alerts.find((a) => a.id === "A1").active, true); });
   await t("bad alert body -> 400", async () => { const r = await get("/api/alerts/A1", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: "{}" }); assert.equal(r.status, 400); });
+  await t("tts: missing text or other language -> 400", async () => { assert.equal((await get("/api/tts?lang=ur")).status, 400); assert.equal((await get("/api/tts?lang=fr&q=hi")).status, 400); assert.equal((await get("/api/tts?lang=ur&q=" + "a".repeat(201))).status, 400); });
   await t("unknown alert -> 404", async () => { const r = await get("/api/alerts/ZZ", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: '{"active":true}' }); assert.equal(r.status, 404); });
   await t("nearest stop", async () => { const r = await get("/api/nearest?lat=31.5051&lng=74.331"); assert.match(r.body.name, /Kalma Chowk/); });
   await t("website is served", async () => { const r = await fetch(base + "/"); assert.equal(r.status, 200); assert.match(await r.text(), /Lahore Trip Planner/); });

@@ -175,6 +175,14 @@ t("voice: way to travel and nearest-stop requests", () => {
 t("voice: everyday sentences and unknown places do not match a wrong stop", () => {
   for (const s of ["آج موسم اچھا ہے", "کیا حال ہے", "hello how are you", "اقبال ٹاؤن", "گرین ٹاؤن", "والٹن"]) assert.strictEqual(SP.match(VIX, s), null, s);
 });
+t("voice: loosely said landmark names are still understood", () => {
+  ["bad shy mosque", "badshahi mask", "bad Shahi Masjid", "batshahi mosque", "بادشائی مسجد"].forEach((x) => assert.strictEqual(vtrip("take me to " + x).to, "Badshahi Mosque", x));
+  assert.strictEqual(vtrip("minaret pakistan").to, "Minar-e-Pakistan");
+  assert.strictEqual(vtrip("dhata darbar").to, "Data Darbar");
+  assert.ok(!vtrip("allama iqbal airport").to, "a part of a name must not win (Iqbal Park)");
+  assert.strictEqual(SP.suggest(VIX, "badsha").label, "Badshahi Mosque");
+  assert.strictEqual(SP.suggest(VIX, "xyz qwerty"), null);
+});
 t("voice: yes/no and route commands in English, Urdu and Roman Urdu", () => {
   for (const y of ["yes", "haan", "جی ہاں", "ٹھیک ہے"]) assert.strictEqual(SP.answer(y), "yes", y);
   for (const n of ["no", "nahi", "نہیں"]) assert.strictEqual(SP.answer(n), "no", n);

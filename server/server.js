@@ -175,6 +175,39 @@ app.patch("/api/alerts/:id", (req, res) => {
   res.json({ ...a, active: req.body.active });
 });
 
+/* Spoken Urdu for browsers that have no Urdu voice (Chrome on Mac, Windows and Linux has none).
+   The server fetches the audio from Google Translate's free text-to-speech and passes it on.
+   Browsers cannot load it directly (Google refuses requests from other websites), so it goes through here.
+   Short pieces only (max 200 letters), cached in memory. */
+const ttsCache = new Map();
+function ttsFetch(lang, q) {
+  const u = "https://translate.googleapis.com/translate_tts?" + new URLSearchParams({ ie: "UTF-8", client: "gtx", tl: lang, q });
+  return new Promise((resolve, reject) => {
+    const req = https.get(u, { headers: { "User-Agent": "Mozilla/5.0 (LahoreTripPlanner-StudentPrototype)" }, timeout: 8000 }, (res) => {
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error("Speech service answered " + res.statusCode)); }
+      const parts = []; res.on("data", (c) => parts.push(c)); res.on("end", () => resolve(Buffer.concat(parts)));
+    });
+    req.on("timeout", () => req.destroy(new Error("Speech service timed out")));
+    req.on("error", reject);
+  });
+}
+app.get("/api/tts", async (req, res) => {
+  const lang = String(req.query.lang || "ur");
+  const q = String(req.query.q || "").trim();
+  if (!["ur", "en", "hi"].includes(lang)) return res.status(400).json({ error: "lang must be ur, en or hi" });
+  if (!q || q.length > 200) return res.status(400).json({ error: "q must be 1 to 200 letters" });
+  const key = lang + "|" + q;
+  try {
+    let buf = ttsCache.get(key);
+    if (!buf) {
+      buf = await ttsFetch(lang, q);
+      ttsCache.set(key, buf);
+      if (ttsCache.size > 300) ttsCache.delete(ttsCache.keys().next().value);
+    }
+    res.set({ "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" }).send(buf);
+  } catch (e) { res.status(502).json({ error: "Spoken Urdu is not available right now.", detail: e.message }); }
+});
+
 app.use("/api", (req, res) => res.status(404).json({ error: "Unknown API endpoint" }));
 
 // static website (only the public files)

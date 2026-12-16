@@ -12,11 +12,11 @@ A simple multimodal public transport trip planner for Lahore. It is plain HTML, 
    npm start
    ```
 3. Open http://localhost:3000. The top strip says "✓ Connected to server".
-4. Run the API tests with `npm test` (17 tests).
+4. Run the API tests with `npm test` (18 tests).
 
 **Automated tests** (all pass on 1 Dec 2026)
-- API and data tests: `npm test` (17 API tests and 32 data/routing/voice tests)
-- Browser tests: first time `npx playwright install chromium`, then `npx playwright test tests/e2e.spec.js` (53 tests: every user flow, Travel by, Urdu voice, service hours)
+- API and data tests: `npm test` (18 API tests and 33 data/routing/voice tests)
+- Browser tests: first time `npx playwright install chromium`, then `npx playwright test tests/e2e.spec.js` (56 tests: every user flow, Travel by, Urdu voice, service hours)
 - Button audit: `npm run test:buttons` (clicks all 335 buttons, links and toggles on 13 screens; writes `BUTTON_AUDIT.md`; about 9 minutes)
 - Everything: `npm run test:all`. Report: `npx playwright show-report`.
 - Against the live site: `BASE_URL=https://YOUR-SITE.netlify.app npx playwright test`
@@ -41,6 +41,7 @@ Note: on Netlify the alert on/off state is kept in temporary storage, so it can 
 | GET | `/api/resolve-link?url=https://maps.app.goo.gl/...` | Opens a Google Maps short link and returns the full link (only map hosts allowed) |
 | GET | `/api/nearest?lat=..&lng=..` | Nearest station or landmark to a point |
 | GET | `/api/route?fromLat=..&fromLng=..&toLat=..&toLng=..&pref=fastest\|cheapest\|fewest` | Multimodal route options (graph + Dijkstra) |
+| GET | `/api/tts?lang=ur&q=...` | Spoken Urdu audio (MP3) for browsers with no Urdu voice, e.g. Chrome on Mac/Windows. Fetched from Google Translate's free voice (no AI, no key); max 200 letters; cached |
 | GET | `/api/alerts` | Service alerts and whether they are active |
 | PATCH | `/api/alerts/:id` with `{"active": true}` | Switch a sample alert on or off (stored in `server/db.json`) |
 

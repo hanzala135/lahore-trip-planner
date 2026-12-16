@@ -166,6 +166,9 @@
       const span = ws.slice(i, j), txt = span.join(" "), sk = skel(txt);
       const cover = span.length / ws.length;
       ix.idx.forEach((e) => {
+        // a part of a name (like "Iqbal" from "Iqbal Park") must cover most of what was said,
+        // so "Allama Iqbal Airport" does not become Iqbal Park
+        if (e.w < 1 && cover < 0.5) return;
         let s;
         if (e.text === txt) s = 1;
         else if (e.sk === sk && (sk.length >= 4 || (sk.length === 3 && cover === 1 && e.w === 1 && e.amb === 1))) s = 0.97;
@@ -185,6 +188,27 @@
     return best && best.score >= 0.68 ? best.place : null;
   }
 
+  // A looser guess for names said or heard badly ("bad shy mosque", "minaret pakistan", "badshai masjit").
+  // Compares sound skeletons of the whole phrase, of each run of words, and of the start of a name.
+  // Only used after the normal match and the address search found nothing; the app always asks "Did you mean …?" first.
+  function suggest(ix, phrase) {
+    const ws = words(phrase).filter((w) => !EDGE_ONLY.has(w) && !isFill(w)); if (!ws.length) return null;
+    let best = null;
+    for (let i = 0; i < ws.length; i++) for (let j = i + 1; j <= Math.min(ws.length, i + 5); j++) {
+      const span = ws.slice(i, j), sk = skel(span.join(" ")), cover = span.length / ws.length;
+      if (sk.length < 3) continue;
+      ix.idx.forEach((e) => {
+        if (e.sk.length < 3 || (e.w < 1 && cover < 0.5)) return;
+        let s = sim(sk, e.sk);
+        // "badshahi" said for "Badshahi Mosque": the start of a name counts
+        if (sk.length >= 4 && e.sk.startsWith(sk)) s = Math.max(s, 0.6 + 0.3 * sk.length / e.sk.length);
+        s = s * (e.w === 1 ? 1 : 0.95) * (0.75 + 0.25 * cover) - (e.amb > 1 ? 0.05 : 0);
+        if (!best || s > best.score + 1e-9) best = { place: ix.places[e.pi], score: s };
+      });
+    }
+    return best && best.score >= 0.72 ? best.place : null;
+  }
+
   /* ---------- yes / no and route commands ---------- */
   function answer(t) {
     const w = words(t).join(" ");
@@ -202,5 +226,5 @@
     return null;
   }
 
-  root.TP_SPEECH = { skel, words, parse, index, match, answer, command, sim };
+  root.TP_SPEECH = { skel, words, parse, index, match, suggest, answer, command, sim };
 })(typeof window !== "undefined" ? window : globalThis);
