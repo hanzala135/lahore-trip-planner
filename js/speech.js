@@ -65,9 +65,11 @@
     "way the a an how can do does is are there what which where reach travel by using with on " +
     "mujhe mujhay mujhey mjhe mujh main mein me mai ko jana jaana jaana jani hai hain he h hy chahta chahti chahte chahiye hun hoon hu " +
     "kaise kaisay kese kesay kis tarah ka ki ke rasta raasta batao batain bataen bataein bata do dein dain kahan kahaan kidhar " +
+    "search find look for please talash karo karen karein kariye dhoondo dhundo dhoondain dikhao dikhain " +
     "jaun jaon jaoon jaon chalna pahunchna pohanchna bus stop stand station").split(" "));
   const FILL_UR = new Set(("مجھے مجھ میں میرے میری کو جانا جانہ جانے جاؤں جاؤ ہے ہیں چاہتا چاہتی چاہتے چاہیے ہوں ہو پلیز براہ کرم " +
-    "کیسے کس طرح کا کی کے روٹ راستہ رستہ بتاؤ بتائیں بتا دو دیں کہاں کدھر پہنچنا چلنا بس اسٹاپ سٹاپ اسٹیشن سٹیشن اسٹینڈ").split(" "));
+    "کیسے کس طرح کا کی کے روٹ راستہ رستہ راستے بتاؤ بتائیں بتا دو دیں کہاں کدھر پہنچنا چلنا بس اسٹاپ سٹاپ اسٹیشن سٹیشن اسٹینڈ " +
+    "تلاش کریں کرو کرنا کیجیے کیجئے ڈھونڈیں ڈھونڈو ڈھونڈ دکھائیں دکھاؤ سرچ پتہ معلوم").split(" "));
   // "bus", "stop" and "station" only count as filler at the edges of a place, so "Railway Station" still matches.
   const EDGE_ONLY = new Set(["bus", "stop", "stand", "station", "بس", "اسٹاپ", "سٹاپ", "اسٹیشن", "سٹیشن", "اسٹینڈ"]);
   const isFill = (w) => FILL.has(w) || FILL_UR.has(w);
@@ -235,6 +237,8 @@
   function answer(t) {
     const w = words(t).join(" ");
     if (/^(yes|yeah|yep|ok|okay|go|search|haan|han|haa|ji|jee|ji haan|theek|theek hai|thik hai|chalo|ہاں|جی|جی ہاں|ٹھیک|ٹھیک ہے|چلو|اوکے|یس)( .*)?$/.test(w)) return "yes";
+    // "find the route" / "راستہ تلاش کریں" also means yes, search
+    if (/^((rasta |raasta |route |راستہ |رستہ |روٹ )?(search|find|talash|تلاش|ڈھونڈیں|ڈھونڈو|سرچ)( .*)?)$/.test(w)) return "yes";
     if (/^(no|nope|nahi|nahin|nai|na|نہیں|نہ|نا)( .*)?$/.test(w)) return "no";
     return null;
   }

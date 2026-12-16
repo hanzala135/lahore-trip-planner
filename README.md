@@ -15,8 +15,8 @@ A simple multimodal public transport trip planner for Lahore. It is plain HTML, 
 4. Run the API tests with `npm test` (18 tests).
 
 **Automated tests** (all pass on 1 Dec 2026)
-- API and data tests: `npm test` (18 API tests and 34 data/routing/voice tests)
-- Browser tests: first time `npx playwright install chromium`, then `npx playwright test tests/e2e.spec.js` (59 tests: every user flow, Travel by, Urdu voice, service hours)
+- API and data tests: `npm test` (18 API tests and 35 data/routing/voice tests)
+- Browser tests: first time `npx playwright install chromium`, then `npx playwright test tests/e2e.spec.js` (60 tests: every user flow, Travel by, Urdu voice, service hours)
 - Button audit: `npm run test:buttons` (clicks all 335 buttons, links and toggles on 13 screens; writes `BUTTON_AUDIT.md`; about 9 minutes)
 - Everything: `npm run test:all`. Report: `npx playwright show-report`.
 - Against the live site: `BASE_URL=https://YOUR-SITE.netlify.app npx playwright test`

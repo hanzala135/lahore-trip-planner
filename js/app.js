@@ -1240,6 +1240,11 @@
     if (q.only) setOnly(q.only);
     if (q.nearest) return nearest(q.only || A.only);
     if (!q.to && !q.from) {
+      if (alts.some((a) => NLU.answer(a) === "yes")) {
+        if (A.pending) return doPending();
+        if (S.sel.from && S.sel.to) return plan(S.sel.to);
+        return speak(msg("Tell me where you want to go, for example: Liberty to Badshahi Mosque.", "بتائیں آپ کہاں جانا چاہتے ہیں، مثلاً: لبرٹی سے بادشاہی مسجد۔"), listen);
+      }
       if (q.only) return speak(joinMsg(msg("OK, I will only use ", "ٹھیک ہے، صرف "), msg(MODE_NAME[q.only].en, MODE_NAME[q.only].ur), msg(". Where do you want to go?", " استعمال ہو گی۔ آپ کہاں جانا چاہتے ہیں؟")), listen);
       return speak(msg(`Sorry, I could not find a place in “${heard}”. Try a station or landmark name, like Minar-e-Pakistan.`, `معاف کیجیے، “${nm(heard)}” میں کوئی جگہ نہیں ملی۔ کسی اسٹیشن یا مشہور جگہ کا نام بولیں، جیسے مینار پاکستان۔`), listen);
     }
@@ -1252,9 +1257,10 @@
     if (q.from && !from) from = await lookUp(q.from);
     if (!to) return speak(msg(`Sorry, I could not find “${q.to || heard}”. Try a station or landmark name, like Minar-e-Pakistan.`, `معاف کیجیے، “${nm(q.to || heard)}” نہیں ملا۔ کسی اسٹیشن یا مشہور جگہ کا نام بولیں، جیسے مینار پاکستان۔`), listen);
     A.pending = { to, from, missed: q.from && !from ? q.from : null };
-    // Spoken requests and guessed names are shown first, so you can check or edit them before searching. Typed requests run at once.
+    // Places that were clearly understood are searched at once, spoken or typed. Only a guessed name
+    // ("Did you mean …?") waits for a yes, so a wrong guess never runs a search.
     const guessed = GUESSED.has(to) || (from && from !== "here" && GUESSED.has(from));
-    if (spoken || guessed) {
+    if (guessed) {
       A.step = "confirm"; $("#assistInput").value = heard;
       const u = $("#assistUnderstood"); u.hidden = false;
       const fromTxt = from === "here" ? VL("myLoc") : from ? (isUr() ? urText(urName(from)) : from.label) : null, toTxt = isUr() ? urText(urName(to)) : to.label;

@@ -478,8 +478,8 @@ test("Urdu voice (To box): a browser without Urdu gives a clear Urdu message", a
   await expect(page.locator("#voiceBody .error")).toContainText("یہ براؤزر اردو آواز نہیں پہچان سکتا");
 });
 
-test("Voice assistant in Urdu: one switch, Urdu sentence, say ہاں, Urdu route spoken by an Urdu voice", async ({ page }) => {
-  await fakeSpeech(page, { said: ["مجھے جوہر ٹاؤن سے لبرٹی مارکیٹ جانا ہے", "جی ہاں"], urduVoice: true });
+test("Voice assistant in Urdu: one switch, Urdu sentence searched at once, Urdu route spoken by an Urdu voice", async ({ page }) => {
+  await fakeSpeech(page, { said: ["مجھے جوہر ٹاؤن سے لبرٹی مارکیٹ کا راستہ تلاش کریں"], urduVoice: true });
   await page.evaluate(() => localStorage.setItem("tp_voiceLang", '"ur"'));
   await page.reload();
   await page.click("#btnVoice");
@@ -488,13 +488,14 @@ test("Voice assistant in Urdu: one switch, Urdu sentence, say ہاں, Urdu route
   await expect(page.locator("#assistSay")).toContainText("پہلا راستہ", { timeout: 15000 });
   await expect(page.locator("#assistSay")).toContainText("لبرٹی مارکیٹ");
   await expect(page.locator("#assistSay")).not.toContainText("Route 1");
-  expect(await page.evaluate(() => window.__sr.langs.slice(0, 2))).toEqual(["ur-PK", "ur-PK"]);
+  expect(await page.evaluate(() => window.__sr.langs[0])).toBe("ur-PK");
   await expect(page.locator("#inFrom")).toHaveValue(/Johar Town/);
   await expect(page.locator("#inTo")).toHaveValue(/Liberty Market/);
   const tts = await page.evaluate(() => window.__tts);
   expect(tts.length).toBeGreaterThan(3);
   expect(tts.every((u) => u.lang === "ur-PK")).toBe(true);
-  expect(tts.some((u) => /میں نے سنا/.test(u.text))).toBe(true);
+  expect(tts.some((u) => /راستے تلاش کیے جا رہے ہیں/.test(u.text))).toBe(true);
+  expect(tts.some((u) => /میں نے سنا|کیا میں راستہ تلاش کروں/.test(u.text))).toBe(false);
   // the rest of the app stays as it was
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
@@ -544,15 +545,12 @@ test("Voice assistant: an example place chip starts a trip there", async ({ page
   await expect(page.locator("#assistSay")).toContainText("Data Darbar");
 });
 
-test("Voice assistant in English: all English, typed words can be edited before searching", async ({ page }) => {
-  await fakeSpeech(page, { said: ["Johar Town to Liberty Market"] });
+test("Voice assistant in English: all English, a clear spoken trip is searched at once", async ({ page }) => {
+  await fakeSpeech(page, { said: ["Johar Town to Badshahi Mosque"] });
   await page.click("#btnVoice");
   await expect(page.locator("#vlEn")).toBeChecked();
-  await expect(page.locator("#assistUnderstood")).toContainText("To Liberty Market");
-  await expect(page.locator("#assistInput")).toHaveValue("Johar Town to Liberty Market");
-  await page.fill("#assistInput", "Johar Town to Badshahi Mosque");
-  await page.click("#assistForm button[type=submit]");
   await expect(page.locator("#assistSay")).toContainText("arrive at Badshahi Mosque", { timeout: 15000 });
+  await expect(page.locator("#assistUnderstood")).toBeHidden();
   const tts = await page.evaluate(() => window.__tts);
   expect(tts.every((u) => /^en/.test(u.lang))).toBe(true);
 });
@@ -637,7 +635,8 @@ test("Voice assistant: a pause after the first place still hears the whole trip"
   });
   await page.reload();
   await page.click("#btnVoice");
-  await expect(page.locator("#assistSay")).toContainText("from Liberty Market to Badshahi Mosque", { timeout: 15000 });
+  await expect(page.locator("#assistSay")).toContainText("arrive at Badshahi Mosque", { timeout: 15000 });
+  await expect(page.locator("#inFrom")).toHaveValue(/Liberty/);
   expect((await page.evaluate(() => window.__cont))[0]).toBe(true);
 });
 
@@ -650,5 +649,17 @@ test("Voice assistant: a fast or unclear destination is offered with 'Did you me
 test("Voice assistant: two places with no 'to' heard between them", async ({ page }) => {
   await fakeSpeech(page, { said: ["liberty badshahi mosque"] });
   await page.click("#btnVoice");
-  await expect(page.locator("#assistSay")).toContainText("from Liberty Market to Badshahi Mosque", { timeout: 15000 });
+  await expect(page.locator("#assistSay")).toContainText("arrive at Badshahi Mosque", { timeout: 15000 });
+  await expect(page.locator("#inFrom")).toHaveValue(/Liberty/);
+});
+
+test("Voice assistant in Urdu: 'راستہ تلاش کریں' after a guess searches, and is never taken as a place", async ({ page }) => {
+  await fakeSpeech(page, { said: ["لبرٹی سے bashimos", "راستہ تلاش کریں"], urduVoice: true });
+  await page.evaluate(() => localStorage.setItem("tp_voiceLang", '"ur"'));
+  await page.reload();
+  await page.click("#btnVoice");
+  await expect(page.locator("#assistSay")).toContainText("پہلا راستہ", { timeout: 15000 });
+  const tts = await page.evaluate(() => window.__tts.map((u) => u.text).join(" | "));
+  expect(tts).toContain("کیا آپ کا مطلب ہے");
+  expect(tts).not.toContain("کوئی جگہ نہیں ملی");
 });
