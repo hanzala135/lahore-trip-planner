@@ -70,7 +70,7 @@
   }
   async function detectApi() {
     if (!location.protocol.startsWith("http")) return;
-    try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 2500); const j = await apiGet("api/health", { signal: c.signal }); clearTimeout(t); API.on = j.ok === true; }
+    try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 2500); const j = await apiGet("api/health", { signal: c.signal }); clearTimeout(t); API.on = j.ok === true; API.stt = j.stt === true; }
     catch (e) { API.on = false; }
   }
 
@@ -943,9 +943,9 @@
     typeIt: ["Or type it", "یا لکھیں"], go: ["Go", "تلاش"], placeholder: ["For example: Liberty to Badshahi Mosque", "مثلاً: لبرٹی سے بادشاہی مسجد"],
     repeat: ["Repeat", "دوبارہ"], next: ["Next route", "اگلا راستہ"], save: ["Save card", "محفوظ کریں"], new: ["New trip", "نیا سفر"],
     lang: ["Voice language", "آواز کی زبان"], youSaid: ["You said", "آپ نے کہا"], hearing: ["Hearing", "سن رہا ہے"],
-    help: ["Speak or type a trip, like “from Liberty to Badshahi Mosque”. You can also name a way to travel, like “by Orange Line”, or ask for the nearest stop. Commands: repeat, next, save, new trip, stop. Speech is handled by your browser; nothing is stored.",
-      "اپنا سفر بولیں یا لکھیں، مثلاً “جوہر ٹاؤن سے لبرٹی مارکیٹ جانا ہے”۔ آپ سواری بھی بتا سکتے ہیں، جیسے “اورنج لائن سے”، یا قریب ترین اسٹاپ پوچھ سکتے ہیں۔ احکامات: دوبارہ، اگلا، محفوظ، نیا، بند۔ آواز آپ کا براؤزر سنبھالتا ہے، کچھ محفوظ نہیں ہوتا۔"],
-    more: ["What can I say?", "میں کیا کہہ سکتا ہوں؟"], goTo: ["Take me to", "مجھے جانا ہے"],
+    help: ["Speak or type a trip, like “from Liberty to Badshahi Mosque”. You can also name a way to travel, like “by Orange Line”, or ask for the nearest stop. Commands: repeat, next, save, new trip, stop. Your speech is written down by your browser's speech service, or by the Groq Whisper AI when it is on (the recording is sent to Groq). This app stores nothing.",
+      "اپنا سفر بولیں یا لکھیں، مثلاً “جوہر ٹاؤن سے لبرٹی مارکیٹ جانا ہے”۔ آپ سواری بھی بتا سکتے ہیں، جیسے “اورنج لائن سے”، یا قریب ترین اسٹاپ پوچھ سکتے ہیں۔ احکامات: دوبارہ، اگلا، محفوظ، نیا، بند۔ آپ کی آواز براؤزر کی سروس لکھتی ہے، یا Groq Whisper AI (جب چالو ہو، ریکارڈنگ Groq کو جاتی ہے)۔ یہ ایپ کچھ محفوظ نہیں کرتی۔"],
+    more: ["What can I say?", "میں کیا کہہ سکتا ہوں؟"], thinking: ["Understanding…", "سمجھ رہا ہے…"], goTo: ["Take me to", "مجھے جانا ہے"],
     understood: ["Understood", "سمجھا گیا"], from: ["From", "سے"], to: ["To", "تک"], myLoc: ["my location", "میری لوکیشن"], noStart: ["Start not given", "شروع کی جگہ نہیں بتائی"],
     by: ["by", "سواری"], confirmHint: ["Say “yes” or press Go to search. To change it, edit the text in the box below.", "تلاش کے لیے “ہاں” کہیں یا تلاش دبائیں۔ بدلنے کے لیے نیچے خانے میں لکھا ہوا درست کریں۔"],
     speakStart: ["Speak your start", "شروع کی جگہ بولیں"], speakDest: ["Speak your destination", "منزل بولیں"],
@@ -1153,8 +1153,9 @@
     return msg("Sorry, I did not catch that. Press the microphone and try again.", "معاف کیجیے، بات سمجھ نہیں آئی۔ مائیک دبائیں اور دوبارہ بولیں۔");
   }
   function listen(manual) {
-    if (!SR || (A.micBlocked && !manual)) { $("#assistInput").focus(); return; }
+    if ((!SR && !canRecord()) || (A.micBlocked && !manual)) { $("#assistInput").focus(); return; }
     stopSpeech();
+    if (canRecord()) { stopListening(); return listenAI(); }
     try {
       stopListening();
       // Listens until you stop talking (about 1.5 seconds of quiet), not just to the first pause,
@@ -1201,6 +1202,101 @@
       r.onend = () => { if (A.rec !== r) { ended = true; clearTimeout(silenceT); clearTimeout(maxT); return; } finish(); };
       r.start();
     } catch (e) { stopMic(); speak(msg("Voice input could not start. Please type your trip.", "آواز شروع نہیں ہو سکی۔ براہ کرم اپنا سفر لکھیں۔")); }
+  }
+  /* ---------- speech AI: Groq Whisper through the app's server (/api/stt) ----------
+     Used when the server has a Groq key. The trip is recorded until about 1.4 s of quiet, sent to the server,
+     and Whisper writes it down (English or Urdu, with Lahore place names as spelling hints).
+     The browser's own recogniser runs at the same time: it shows the words live, and its words are the backup
+     if the AI is slow, out of free requests or offline. */
+  const canRecord = () => !!(API.stt && !A.sttOff && navigator.onLine && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  let micStream = null;
+  async function getMic() {
+    if (micStream && micStream.getAudioTracks().some((t) => t.readyState === "live")) return micStream;
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    return micStream;
+  }
+  const releaseMic = () => { if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; } };
+  const showEngine = (ai) => { const t = $("#sttTag"); if (t) { t.hidden = false; t.textContent = ai ? (isUr() ? "آواز: Groq Whisper (AI)" : "Speech: Groq Whisper (AI)") : (isUr() ? "آواز: براؤزر" : "Speech: browser"); } };
+  async function listenAI() {
+    const job = {}; A.rec = job;
+    const quick = A.step === "confirm" || A.step === "route";
+    $("#aMic").classList.add("on"); $("#aState").textContent = VL("listening");
+    let stream;
+    try { stream = await getMic(); }
+    catch (e) {
+      if (A.rec !== job) return; A.rec = null; stopMic();
+      const blocked = e && (e.name === "NotAllowedError" || e.name === "SecurityError"); if (blocked) A.micBlocked = true;
+      const m = recError(blocked ? "not-allowed" : "audio-capture"); speak(m, null, false, true); $("#aState").textContent = T(m); return;
+    }
+    if (A.rec !== job) return;
+    chime();
+    // live words (and a backup) from the browser's recogniser
+    let srFinals = [], sr = null;
+    if (SR) {
+      try {
+        sr = new SR(); sr.lang = recLang(); sr.interimResults = true; sr.maxAlternatives = 3; sr.continuous = true;
+        sr.onresult = (e) => {
+          if (A.rec !== job) return;
+          srFinals = []; let interim = "";
+          for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) srFinals.push(Array.from(r).map((x) => x.transcript.trim()).filter(Boolean)); else interim += r[0].transcript; }
+          srFinals = srFinals.filter((f) => f.length);
+          const shown = (srFinals.map((f) => f[0]).join(" ") + " " + interim).trim();
+          if (shown) $("#assistHeard").textContent = VL("hearing") + ": “" + shown + "”";
+        };
+        sr.onerror = () => {}; sr.onend = () => {};
+        sr.start();
+      } catch (e) { sr = null; }
+    }
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    let mr;
+    try { mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); } catch (e) { A.sttOff = true; A.rec = null; stopMic(); return listen(true); }
+    const chunks = [];
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    // when did the speaking stop? the sound level is checked 16 times a second
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const src = actx.createMediaStreamSource(stream), an = actx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    let spoke = false, quietSince = 0, noise = 0.004, cancelled = false;
+    const t0 = performance.now();
+    const stopAll = () => { clearInterval(iv); try { src.disconnect(); } catch (e) {} if (sr) { try { sr.stop(); } catch (e) {} } };
+    job.abort = () => { cancelled = true; stopAll(); if (sr) { try { sr.abort(); } catch (e) {} } try { if (mr.state !== "inactive") mr.stop(); } catch (e) {} };
+    const iv = setInterval(() => {
+      an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length), now = performance.now(), el = now - t0;
+      if (el < 250) { noise = Math.max(noise, rms); return; } // the room's own noise first
+      if (rms > Math.max(0.015, noise * 2.5)) { spoke = true; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
+      const quietFor = quietSince ? now - quietSince : 0;
+      if ((spoke && quietFor > (quick ? 900 : 1400)) || el > 12000 || (!spoke && el > 7000)) { stopAll(); try { mr.stop(); } catch (e) {} }
+    }, 60);
+    mr.onstop = async () => {
+      if (cancelled || A.rec !== job) return;
+      stopMic();
+      const head = srFinals.slice(0, -1).map((f) => f[0]).join(" "), last = srFinals[srFinals.length - 1] || [];
+      const backup = last.map((t) => (head ? head + " " : "") + t);
+      if (!spoke && !backup.length) { A.rec = null; const m = recError("no-speech"); speak(m, null, false, true); $("#aState").textContent = T(m); return; }
+      $("#aState").textContent = VL("thinking");
+      let text = "";
+      if (spoke) {
+        try {
+          const blob = new Blob(chunks, { type: (mr.mimeType || mime || "audio/webm").split(";")[0] });
+          const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+          const r = await fetch("api/stt?lang=" + (isUr() ? "ur" : "en"), { method: "POST", headers: { "Content-Type": blob.type }, body: blob, signal: c.signal });
+          clearTimeout(t);
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) text = String(j.text || "").trim();
+          else if (r.status === 429 || r.status === 503) A.sttOff = true; // free limit used up or no key: the browser listens from now on
+        } catch (e) { /* slow or offline: use the browser's words */ }
+      }
+      // Whisper sometimes writes the hint list or "thank you" for a breath: ignore those
+      if (/places:|جگہیں:|^(thank you|thanks|you|bye)\.?$/i.test(text)) text = "";
+      if (A.rec !== job) return; A.rec = null;
+      showEngine(!!text);
+      const alts = [text].concat(backup).filter((t, i, a) => t && a.indexOf(t) === i);
+      if (!alts.length) { const m = recError(""); speak(m, null, false, true); $("#aState").textContent = T(m); return; }
+      handle(alts, true);
+    };
+    mr.start(250);
   }
   const stopMic = () => { $("#aMic").classList.remove("on"); if ($("#aState").textContent === VL("listening")) $("#aState").textContent = VL("ready"); };
   const cmdOf = (t) => NLU.command(t);
@@ -1384,7 +1480,7 @@
     if (A.step === "confirm") { A.step = "trip"; A.pending = null; $("#assistUnderstood").hidden = true; }
     const c = A.step === "route" && cmdOf(v); c ? command(c) : handle([v], false);
   });
-  $("#dlgAssist").addEventListener("close", () => { stopListening(); stopSpeech(); S.onResult = null; stopMic(); });
+  $("#dlgAssist").addEventListener("close", () => { stopListening(); stopSpeech(); S.onResult = null; stopMic(); releaseMic(); });
   ["#btnVoice", "#btnVoice2", "#btnVoice3", "#skipVoice"].forEach((id) => ($(id).onclick = () => { menu.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); assistOpen(); }));
   document.addEventListener("keydown", (e) => { if (e.altKey && (e.key === "v" || e.key === "V" || e.code === "KeyV")) { e.preventDefault(); assistOpen(); } });
 

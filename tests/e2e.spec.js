@@ -663,3 +663,40 @@ test("Voice assistant in Urdu: 'راستہ تلاش کریں' after a guess sear
   expect(tts).toContain("کیا آپ کا مطلب ہے");
   expect(tts).not.toContain("کوئی جگہ نہیں ملی");
 });
+
+/* ---------- speech AI (Groq Whisper through /api/stt) ----------
+   The test machine has no microphone and no Groq key, so a stand-in microphone plays a short tone
+   (one second of "speech", then quiet) and the server's answers are stood in for. */
+async function fakeMic(page) {
+  await page.addInitScript(() => {
+    window.__sttCalls = 0;
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ctx = new AudioContext(); await ctx.resume();
+      const o = ctx.createOscillator(), g = ctx.createGain(), d = ctx.createMediaStreamDestination();
+      o.frequency.value = 220; g.gain.value = 0; o.connect(g).connect(d); o.start();
+      const t = ctx.currentTime; g.gain.setValueAtTime(0.5, t + 0.4); g.gain.setValueAtTime(0, t + 1.4);
+      return d.stream;
+    };
+  });
+}
+test("Speech AI: a trip heard by Groq Whisper is searched, and the window says so", async ({ page }) => {
+  await fakeMic(page);
+  await page.route("**/api/health", (r) => r.fulfill({ json: { ok: true, stt: true } }));
+  let lang = null;
+  await page.route("**/api/stt?**", (r) => { lang = new URL(r.request().url()).searchParams.get("lang"); r.fulfill({ json: { text: "Liberty to Badshahi Mosque." } }); });
+  await fakeSpeech(page, { said: [] });
+  await page.click("#btnVoice");
+  await expect(page.locator("#assistSay")).toContainText("arrive at Badshahi Mosque", { timeout: 20000 });
+  await expect(page.locator("#sttTag")).toContainText("Groq Whisper");
+  await expect(page.locator("#inFrom")).toHaveValue(/Liberty/);
+  expect(lang).toBe("en");
+});
+test("Speech AI: when the free AI limit is used up, the browser's own words are used", async ({ page }) => {
+  await fakeMic(page);
+  await page.route("**/api/health", (r) => r.fulfill({ json: { ok: true, stt: true } }));
+  await page.route("**/api/stt?**", (r) => r.fulfill({ status: 429, json: { error: "The free speech AI limit is used up for now." } }));
+  await fakeSpeech(page, { said: ["liberty to badshahi mosque"] });
+  await page.click("#btnVoice");
+  await expect(page.locator("#assistSay")).toContainText("arrive at Badshahi Mosque", { timeout: 20000 });
+  await expect(page.locator("#sttTag")).toContainText("browser");
+});

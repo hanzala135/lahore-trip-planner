@@ -87,7 +87,7 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: "10kb" }));
 app.disable("x-powered-by");
 
-app.get("/api/health", (req, res) => res.json({ ok: true, service: "lahore-trip-planner", stops: Object.keys(DATA.stops).length, lines: DATA.lines.length, time: new Date().toISOString() }));
+app.get("/api/health", (req, res) => res.json({ ok: true, service: "lahore-trip-planner", stops: Object.keys(DATA.stops).length, lines: DATA.lines.length, stt: !!process.env.GROQ_API_KEY, time: new Date().toISOString() }));
 
 app.get("/api/network", (req, res) => res.json({ dataNote: DATA.dataNote, lines: DATA.lines, stops: DATA.stops, landmarks: DATA.landmarks }));
 
@@ -206,6 +206,49 @@ app.get("/api/tts", async (req, res) => {
     }
     res.set({ "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" }).send(buf);
   } catch (e) { res.status(502).json({ error: "Spoken Urdu is not available right now.", detail: e.message }); }
+});
+
+/* ---------- speech to text with Groq Whisper (AI, free plan) ----------
+   The browser records the trip and sends the audio here. The server sends it to Groq's Whisper model
+   together with the names of Lahore places as spelling hints, and returns the words.
+   The key is kept on the server (environment variable GROQ_API_KEY), never in the browser or in GitHub.
+   Without a key, /api/health says stt:false and the app uses the browser's own speech recognition. */
+function sttHints(lang) {
+  const ur = lang === "ur", seen = new Set(), names = [];
+  const add = (n) => { if (n && !seen.has(n)) { seen.add(n); names.push(n); } };
+  DATA.landmarks.forEach((l) => add(ur ? l.ur : l.name));
+  ["OL", "MB"].forEach((id) => { const line = DATA.lines.find((l) => l.id === id); (line ? line.stops : []).forEach((sid) => { const st = DATA.stops[sid]; if (st) add(ur ? st.ur : st.name); }); });
+  const head = ur ? "لاہور میں سفر۔ جگہیں: " : "A trip in Lahore, from one place to another. Places: ";
+  let out = head;
+  for (const n of [ur ? "اورنج لائن" : "Orange Line", ur ? "میٹرو بس" : "Metro Bus", ur ? "سپیڈو" : "Speedo"].concat(names)) {
+    if ((out + n).length > (ur ? 420 : 650)) break; // Whisper reads at most 224 tokens of hints
+    out += n + (ur ? "، " : ", ");
+  }
+  return out.replace(/[،,] $/, ur ? "۔" : ".");
+}
+app.post("/api/stt", express.raw({ type: () => true, limit: "4mb" }), async (req, res) => {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return res.status(503).json({ error: "Speech AI is not set up (no GROQ_API_KEY)." });
+  const lang = req.query.lang === "ur" ? "ur" : "en";
+  const audio = req.body;
+  if (!Buffer.isBuffer(audio) || audio.length < 1000) return res.status(400).json({ error: "No audio received" });
+  const type = String(req.headers["content-type"] || "audio/webm").split(";")[0];
+  const ext = /mp4|m4a|aac/.test(type) ? "mp4" : /ogg/.test(type) ? "ogg" : /wav/.test(type) ? "wav" : "webm";
+  try {
+    const form = new FormData();
+    form.append("file", new Blob([audio], { type }), "trip." + ext);
+    form.append("model", "whisper-large-v3");
+    form.append("language", lang);
+    form.append("prompt", sttHints(lang));
+    form.append("temperature", "0");
+    form.append("response_format", "json");
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 9000);
+    const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + key }, body: form, signal: c.signal });
+    clearTimeout(t);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? "The free speech AI limit is used up for now." : "The speech AI did not answer.", detail: j.error && j.error.message });
+    res.json({ text: String(j.text || "").trim(), lang, engine: "groq-whisper-large-v3" });
+  } catch (e) { res.status(502).json({ error: "The speech AI did not answer.", detail: e.message }); }
 });
 
 app.use("/api", (req, res) => res.status(404).json({ error: "Unknown API endpoint" }));

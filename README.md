@@ -1,6 +1,10 @@
 # Lahore Trip Planner: student HCI prototype
 
-A simple multimodal public transport trip planner for Lahore. It is plain HTML, CSS and JavaScript, with no AI, no MCPs, no paid APIs, no login and no server database.
+A simple multimodal public transport trip planner for Lahore. It is plain HTML, CSS and JavaScript, with no paid APIs, no login and no server database. Trip planning and understanding the spoken trip are our own rule-based code.
+
+**Speech services (honest list).** Voice input uses the browser's speech recognition (Google's service in Chrome). If the server has a free Groq key (`GROQ_API_KEY`), voice input is written down by Groq's Whisper AI model instead, with the browser as the backup. Spoken Urdu replies on devices without an Urdu voice come from Google Translate's free voice through our server.
+
+**Set up the speech AI (optional, free).** Create a key at https://console.groq.com (API Keys), then in Netlify: Site configuration → Environment variables → add `GROQ_API_KEY`. Locally: `GROQ_API_KEY=gsk_... npm start`. Never put the key in the code or in GitHub. Free plan: about 100 recordings and 2 hours of audio a day.
 
 ## How to run
 
@@ -12,11 +16,11 @@ A simple multimodal public transport trip planner for Lahore. It is plain HTML, 
    npm start
    ```
 3. Open http://localhost:3000. The top strip says "✓ Connected to server".
-4. Run the API tests with `npm test` (18 tests).
+4. Run the API tests with `npm test` (19 tests).
 
 **Automated tests** (all pass on 1 Dec 2026)
-- API and data tests: `npm test` (18 API tests and 35 data/routing/voice tests)
-- Browser tests: first time `npx playwright install chromium`, then `npx playwright test tests/e2e.spec.js` (60 tests: every user flow, Travel by, Urdu voice, service hours)
+- API and data tests: `npm test` (19 API tests and 35 data/routing/voice tests)
+- Browser tests: first time `npx playwright install chromium`, then `npx playwright test tests/e2e.spec.js` (62 tests: every user flow, Travel by, Urdu voice, service hours)
 - Button audit: `npm run test:buttons` (clicks all 335 buttons, links and toggles on 13 screens; writes `BUTTON_AUDIT.md`; about 9 minutes)
 - Everything: `npm run test:all`. Report: `npx playwright show-report`.
 - Against the live site: `BASE_URL=https://YOUR-SITE.netlify.app npx playwright test`
@@ -42,6 +46,7 @@ Note: on Netlify the alert on/off state is kept in temporary storage, so it can 
 | GET | `/api/nearest?lat=..&lng=..` | Nearest station or landmark to a point |
 | GET | `/api/route?fromLat=..&fromLng=..&toLat=..&toLng=..&pref=fastest\|cheapest\|fewest` | Multimodal route options (graph + Dijkstra) |
 | GET | `/api/tts?lang=ur&q=...` | Spoken Urdu audio (MP3) for browsers with no Urdu voice, e.g. Chrome on Mac/Windows. Fetched from Google Translate's free voice (no AI, no key); max 200 letters; cached |
+| POST | `/api/stt?lang=en\|ur` (audio body) | Speech to text with Groq Whisper (`whisper-large-v3`), Lahore place names sent as spelling hints. 503 without `GROQ_API_KEY` |
 | GET | `/api/alerts` | Service alerts and whether they are active |
 | PATCH | `/api/alerts/:id` with `{"active": true}` | Switch a sample alert on or off (stored in `server/db.json`) |
 

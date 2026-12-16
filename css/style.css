@@ -555,3 +555,4 @@ button.skip{border:0;font:inherit;font-weight:700;cursor:pointer;top:0}
 html.hc .mic.big.on{background:var(--brand);color:var(--brand-ink)}
 @media (prefers-reduced-motion:reduce){.mic.big.on .ring,.assist.is-speaking .wave i{animation:none}.mic.big.on .ring{opacity:1}}
 @media (max-width:520px){.assist-head{flex-wrap:wrap}.assist-head h2{flex:1 1 calc(100% - 60px)}.assist-head .voice-langs{order:3;flex:1 1 100%}#dlgAssist .assist-head .seg{width:100%}}
+.stt-tag{font-size:.75rem;font-weight:700;color:var(--muted);letter-spacing:.02em}
