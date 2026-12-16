@@ -191,7 +191,7 @@
   // A looser guess for names said or heard badly ("bad shy mosque", "minaret pakistan", "badshai masjit").
   // Compares sound skeletons of the whole phrase, of each run of words, and of the start of a name.
   // Only used after the normal match and the address search found nothing; the app always asks "Did you mean …?" first.
-  function suggest(ix, phrase) {
+  function suggest(ix, phrase, min) {
     const ws = words(phrase).filter((w) => !EDGE_ONLY.has(w) && !isFill(w)); if (!ws.length) return null;
     let best = null;
     for (let i = 0; i < ws.length; i++) for (let j = i + 1; j <= Math.min(ws.length, i + 5); j++) {
@@ -206,7 +206,7 @@
         if (!best || s > best.score + 1e-9) best = { place: ix.places[e.pi], score: s };
       });
     }
-    return best && best.score >= 0.72 ? best.place : null;
+    return best && best.score >= (min || 0.72) ? best.place : null;
   }
 
   /* ---------- yes / no and route commands ---------- */

@@ -467,7 +467,7 @@ test("Urdu voice (To box): Stop does not show an error, and switching back to En
   await expect(page.locator("#voiceTitle")).toHaveText("Speak your destination");
   await page.click("#vStart");
   await expect(page.locator("#voiceBody .heard")).toContainText("Liberty Market");
-  expect(await page.evaluate(() => window.__sr.langs)).toEqual(["ur-PK", "en-US"]);
+  expect(await page.evaluate(() => window.__sr.langs)).toEqual(["ur-PK", "en-IN"]);
 });
 
 test("Urdu voice (To box): a browser without Urdu gives a clear Urdu message", async ({ page }) => {

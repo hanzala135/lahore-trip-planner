@@ -931,7 +931,10 @@
   const TTS = window.speechSynthesis;
   const NLU = window.TP_SPEECH;
   const MODE_NAME = { train: { en: "the Orange Line", ur: "⟦Orange Line¦اورنج لائن⟧" }, metro: { en: "Metro Bus", ur: "⟦Metro Bus¦میٹرو بس⟧" }, bus: { en: "Speedo bus", ur: "⟦Speedo¦سپیڈو⟧ بس" } };
-  const recLang = () => (S.voiceLang === "ur" ? "ur-PK" : "en-US");
+  // English is heard with the South Asian English model (en-IN): it knows Pakistani accents and local names
+  // like Badshahi, Anarkali and Data Darbar far better than the American model (en-US).
+  let enRec = "en-IN"; // falls back to en-US if a browser does not have en-IN
+  const recLang = () => (S.voiceLang === "ur" ? "ur-PK" : enRec);
   const isUr = () => S.voiceLang === "ur";
   // Words on the two voice windows, in both languages
   const UI = {
@@ -1154,7 +1157,7 @@
     stopSpeech();
     try {
       stopListening();
-      const r = new SR(); A.rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+      const r = new SR(); A.rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
       let got = false;
       $("#aMic").classList.add("on"); $("#aState").textContent = VL("listening"); chime();
       r.onresult = (e) => {
@@ -1164,6 +1167,7 @@
         got = true; A.rec = null; stopMic(); handle(Array.from(res).map((a) => a.transcript), true);
       };
       r.onerror = (e) => { if (A.rec !== r) return; got = true; A.rec = null; stopMic(); if (e.error === "not-allowed" || e.error === "service-not-allowed") A.micBlocked = true;
+        if (e.error === "language-not-supported" && r.lang === "en-IN") { enRec = "en-US"; return setTimeout(() => listen(true), 50); }
         if (e.error === "aborted") return;
         const m = recError(e.error); speak(m, null, false, true); $("#aState").textContent = T(m); };
       r.onend = () => { if (A.rec === r) A.rec = null; else if (got) return; stopMic(); if (!got) $("#aState").textContent = VL("pressMic"); };
@@ -1239,6 +1243,10 @@
   const GUESSED = new WeakSet();
   async function lookUp(name) {
     if (!name) return null;
+    // a name that sounds very close to a known station or landmark is taken before the address search,
+    // so a badly heard "badsha masjid" does not turn into some street of a similar name
+    const strong = NLU.suggest(VIX, name, 0.8);
+    if (strong && strong.ref) { GUESSED.add(strong.ref); return strong.ref; }
     if (navigator.onLine) { try { const r = await geocode(name); if (r[0]) return r[0]; } catch (e) { /* use a guess */ } }
     const g = NLU.suggest(VIX, name), p = g && g.ref;
     if (p) GUESSED.add(p);
@@ -1395,7 +1403,7 @@
   function startListening() {
     try {
       endRec();
-      const r = new SR(); rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+      const r = new SR(); rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
       let got = false;
       r.onresult = (e) => {
         if (rec !== r) return;
