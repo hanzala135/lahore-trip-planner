@@ -531,7 +531,7 @@ test("Voice assistant in Urdu: with no Urdu voice and no online voice, Urdu text
 });
 
 test("Voice assistant: a badly heard place name gets a 'Did you mean' question", async ({ page }) => {
-  await fakeSpeech(page, { said: ["take me to badsha"] });
+  await fakeSpeech(page, { said: ["take me to bashamas"] });
   await page.click("#btnVoice");
   await expect(page.locator("#assistSay")).toContainText("Did you mean", { timeout: 15000 });
   await expect(page.locator("#assistSay")).toContainText("Badshahi Mosque");
@@ -611,4 +611,44 @@ test("Hours: at 10:30 PM in Lahore the train and Metro Bus are closed, Speedo st
   await pick(page, "from", "Thokar Niaz Baig"); await pick(page, "to", "Lahore Railway Station");
   await page.click('label[for="oTrain"]'); await find(page);
   await expect(page.locator("#resultsList .notice", { hasText: "Closed now" })).toContainText("opens at 6:00 AM");
+});
+
+/* ---------- a pause in the middle of a trip ("Liberty … to Badshahi Mosque") ----------
+   Real recognisers send a long sentence in pieces. The assistant waits for the whole sentence. */
+test("Voice assistant: a pause after the first place still hears the whole trip", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__cont = [];
+    class PieceSR {
+      start() {
+        window.__cont.push(this.continuous);
+        if (window.__cont.length > 1) return; // answers once; later turns stay silent
+        const results = [];
+        const push = (t, fin) => { const r = [{ transcript: t }]; r.isFinal = fin; results.push(r); this.onresult && this.onresult({ results: results.slice() }); };
+        setTimeout(() => push("liberty", true), 50);
+        // more than a normal word gap, less than the 1.5 s the assistant waits
+        setTimeout(() => { const r = [{ transcript: " to badshahi" }]; r.isFinal = false; this.onresult && this.onresult({ results: results.concat([r]) }); }, 900);
+        setTimeout(() => push(" to badshahi mosque", true), 1100);
+      }
+      stop() { setTimeout(() => this.onend && this.onend(), 10); }
+      abort() { this.onerror && this.onerror({ error: "aborted" }); this.onend && this.onend(); }
+    }
+    window.SpeechRecognition = window.webkitSpeechRecognition = PieceSR;
+    Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => [{ lang: "en-US", name: "English" }], cancel() {}, addEventListener() {}, speak(u) { setTimeout(() => u.onend && u.onend(), 5); } }, configurable: true });
+  });
+  await page.reload();
+  await page.click("#btnVoice");
+  await expect(page.locator("#assistSay")).toContainText("from Liberty Market to Badshahi Mosque", { timeout: 15000 });
+  expect((await page.evaluate(() => window.__cont))[0]).toBe(true);
+});
+
+test("Voice assistant: a fast or unclear destination is offered with 'Did you mean'", async ({ page }) => {
+  await fakeSpeech(page, { said: ["liberty to bashimos"] });
+  await page.click("#btnVoice");
+  await expect(page.locator("#assistSay")).toContainText("Did you mean from Liberty Market to Badshahi Mosque", { timeout: 15000 });
+});
+
+test("Voice assistant: two places with no 'to' heard between them", async ({ page }) => {
+  await fakeSpeech(page, { said: ["liberty badshahi mosque"] });
+  await page.click("#btnVoice");
+  await expect(page.locator("#assistSay")).toContainText("from Liberty Market to Badshahi Mosque", { timeout: 15000 });
 });

@@ -183,6 +183,13 @@ t("voice: loosely said landmark names are still understood", () => {
   assert.strictEqual(SP.suggest(VIX, "badsha").label, "Badshahi Mosque");
   assert.strictEqual(SP.suggest(VIX, "xyz qwerty"), null);
 });
+t("voice: 'to' heard as too, two or 2, and two places with no 'to'", () => {
+  ["Liberty 2 Badshahi Mosque", "liberty too badshahi mosque", "liberty two badshahi mosque"].forEach((x) => { const r = vtrip(x); assert.strictEqual(r.from, "Liberty Market", x); assert.strictEqual(r.to, "Badshahi Mosque", x); });
+  assert.strictEqual(SP.parse("dha phase 2").from, null);
+  const sp = SP.split(VIX, "liberty badshahi mosque"); assert.strictEqual(sp.from.label, "Liberty Market"); assert.strictEqual(sp.to.label, "Badshahi Mosque");
+  assert.strictEqual(SP.split(VIX, "model town park"), null);
+  assert.strictEqual(SP.suggest(VIX, "bashimos").label, "Badshahi Mosque");
+});
 t("voice: yes/no and route commands in English, Urdu and Roman Urdu", () => {
   for (const y of ["yes", "haan", "جی ہاں", "ٹھیک ہے"]) assert.strictEqual(SP.answer(y), "yes", y);
   for (const n of ["no", "nahi", "نہیں"]) assert.strictEqual(SP.answer(n), "no", n);

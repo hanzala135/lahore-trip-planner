@@ -1157,20 +1157,48 @@
     stopSpeech();
     try {
       stopListening();
-      const r = new SR(); A.rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
-      let got = false;
+      // Listens until you stop talking (about 1.5 seconds of quiet), not just to the first pause,
+      // so "Liberty ... to Badshahi Mosque" is heard as one trip. Yes/no and route commands end at once.
+      const quick = A.step === "confirm" || A.step === "route";
+      const r = new SR(); A.rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 5; r.continuous = !quick;
+      let finals = [], silenceT = null, ended = false;
+      const maxT = setTimeout(() => finish(), 15000);
       $("#aMic").classList.add("on"); $("#aState").textContent = VL("listening"); chime();
+      function finish() {
+        if (ended) return; ended = true; clearTimeout(silenceT); clearTimeout(maxT);
+        if (A.rec !== r) return; // stopped by the user or replaced
+        A.rec = null; try { r.stop(); } catch (e) {} stopMic();
+        if (!finals.length) { $("#aState").textContent = VL("pressMic"); return; }
+        // the whole sentence: the best words of each piece, with every guess for the last piece
+        const head = finals.slice(0, -1).map((f) => f[0]).join(" "), last = finals[finals.length - 1];
+        const alts = last.map((t) => (head ? head + " " : "") + t);
+        // and every guess for the whole sentence when it came in one piece
+        handle(alts.filter((t, i) => t && alts.indexOf(t) === i), true);
+      }
       r.onresult = (e) => {
-        if (A.rec !== r) return;
-        const res = e.results[e.results.length - 1];
-        if (!res.isFinal) { $("#assistHeard").textContent = VL("hearing") + ": “" + res[0].transcript + "”"; return; }
-        got = true; A.rec = null; stopMic(); handle(Array.from(res).map((a) => a.transcript), true);
+        if (A.rec !== r || ended) return;
+        finals = []; let interim = "";
+        for (let i = 0; i < e.results.length; i++) {
+          const res = e.results[i];
+          if (res.isFinal) finals.push(Array.from(res).map((x) => x.transcript.trim()).filter(Boolean));
+          else interim += res[0].transcript;
+        }
+        finals = finals.filter((f) => f.length);
+        const shown = (finals.map((f) => f[0]).join(" ") + " " + interim).trim();
+        if (shown) $("#assistHeard").textContent = VL("hearing") + ": “" + shown + "”";
+        clearTimeout(silenceT);
+        if (finals.length && !interim.trim()) silenceT = setTimeout(finish, quick ? 0 : 1500);
       };
-      r.onerror = (e) => { if (A.rec !== r) return; got = true; A.rec = null; stopMic(); if (e.error === "not-allowed" || e.error === "service-not-allowed") A.micBlocked = true;
+      r.onerror = (e) => {
+        if (A.rec !== r || ended) return;
+        if (e.error === "no-speech" && finals.length) return finish();
+        ended = true; clearTimeout(silenceT); clearTimeout(maxT); A.rec = null; stopMic();
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") A.micBlocked = true;
         if (e.error === "language-not-supported" && r.lang === "en-IN") { enRec = "en-US"; return setTimeout(() => listen(true), 50); }
         if (e.error === "aborted") return;
-        const m = recError(e.error); speak(m, null, false, true); $("#aState").textContent = T(m); };
-      r.onend = () => { if (A.rec === r) A.rec = null; else if (got) return; stopMic(); if (!got) $("#aState").textContent = VL("pressMic"); };
+        const m = recError(e.error); speak(m, null, false, true); $("#aState").textContent = T(m);
+      };
+      r.onend = () => { if (A.rec !== r) { ended = true; clearTimeout(silenceT); clearTimeout(maxT); return; } finish(); };
       r.start();
     } catch (e) { stopMic(); speak(msg("Voice input could not start. Please type your trip.", "آواز شروع نہیں ہو سکی۔ براہ کرم اپنا سفر لکھیں۔")); }
   }
@@ -1202,8 +1230,10 @@
     let best = null;
     for (const a of alts) {
       const q = NLU.parse(a);
-      const to = q.to ? findPlace(q.to) : null, from = q.fromHere ? "here" : q.from ? findPlace(q.from) : null;
-      const score = (to ? 2 : 0) + (from || !q.from ? 1 : 0) + (q.only || q.nearest ? 1 : 0);
+      let to = q.to ? findPlace(q.to) : null, from = q.fromHere ? "here" : q.from ? findPlace(q.from) : null;
+      // two places with no "to" heard between them: "Liberty Badshahi Mosque"
+      if (q.to && !q.from && !q.fromHere) { const sp = NLU.split(VIX, q.to); if (sp) { from = sp.from.ref; to = sp.to.ref; q.from = "·"; } }
+      const score = (to ? 2 : 0) + (from || !q.from ? 1 : 0) + (from ? 0.5 : 0) + (q.only || q.nearest ? 1 : 0);
       if (!best || score > best.score) best = { q, to, from, score };
     }
     const { q } = best; let { to, from } = best;
