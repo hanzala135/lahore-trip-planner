@@ -1122,6 +1122,8 @@
     const d = $("#dlgAssist"); if (!d.open) d.showModal();
     A.step = "trip"; A.pendingTo = null; A.pending = null; A.only = null; $("#assistCmds").hidden = true; $("#assistChips").hidden = false; $("#assistHeard").textContent = ""; $("#assistUnderstood").hidden = true;
     syncVoiceRadios(); pickVoices();
+    // say up front which speech service will listen
+    const tag = $("#sttTag"); if (tag) { if (canRecord()) showEngine(true); else tag.hidden = true; }
     const intro = joinMsg(msg("Where do you want to go? Say, for example: from Liberty to Badshahi Mosque.", "آپ کہاں جانا چاہتے ہیں؟ مثلاً کہیں: جوہر ٹاؤن سے لبرٹی مارکیٹ۔"),
       SR ? "" : msg(" Voice input is not supported in this browser, so please type your trip below.", " اس براؤزر میں آواز سے لکھنا ممکن نہیں، براہ کرم نیچے لکھیں۔"));
     // some browsers (Edge) list their voices a moment after the page loads; wait briefly so the Urdu voice is found
