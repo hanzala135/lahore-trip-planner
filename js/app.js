@@ -1241,7 +1241,7 @@
           if (A.rec !== job) return;
           srFinals = []; let interim = "";
           for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) srFinals.push(Array.from(r).map((x) => x.transcript.trim()).filter(Boolean)); else interim += r[0].transcript; }
-          srFinals = srFinals.filter((f) => f.length);
+          srFinals = srFinals.filter((f) => f.length); srHeard = true;
           const shown = (srFinals.map((f) => f[0]).join(" ") + " " + interim).trim();
           if (shown) $("#assistHeard").textContent = VL("hearing") + ": “" + shown + "”";
         };
@@ -1259,15 +1259,20 @@
     if (actx.state === "suspended") actx.resume();
     const src = actx.createMediaStreamSource(stream), an = actx.createAnalyser(); an.fftSize = 1024; src.connect(an);
     const buf = new Float32Array(an.fftSize);
-    let spoke = false, quietSince = 0, noise = 0.004, cancelled = false;
-    const t0 = performance.now();
+    // the room's own noise is measured just after the start tone (median, so one click does not count),
+    // and the browser's recogniser hearing words also counts as speech (quiet voices, low microphones)
+    let spoke = false, quietSince = 0, noise = 0.004, peak = 0, cancelled = false, srHeard = false;
+    const base = [], t0 = performance.now();
     const stopAll = () => { clearInterval(iv); try { src.disconnect(); } catch (e) {} if (sr) { try { sr.stop(); } catch (e) {} } };
     job.abort = () => { cancelled = true; stopAll(); if (sr) { try { sr.abort(); } catch (e) {} } try { if (mr.state !== "inactive") mr.stop(); } catch (e) {} };
     const iv = setInterval(() => {
       an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
       const rms = Math.sqrt(sum / buf.length), now = performance.now(), el = now - t0;
-      if (el < 250) { noise = Math.max(noise, rms); return; } // the room's own noise first
-      if (rms > Math.max(0.015, noise * 2.5)) { spoke = true; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
+      if (el < 300) return; // the start tone
+      if (el < 650) { base.push(rms); if (base.length >= 5) noise = base.slice().sort((a, b) => a - b)[base.length >> 1]; }
+      peak = Math.max(peak, rms);
+      const loud = rms > Math.max(0.01, Math.min(noise * 3, 0.04));
+      if (loud || (srHeard && !spoke)) { spoke = true; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
       const quietFor = quietSince ? now - quietSince : 0;
       if ((spoke && quietFor > (quick ? 900 : 1400)) || el > 12000 || (!spoke && el > 7000)) { stopAll(); try { mr.stop(); } catch (e) {} }
     }, 60);
@@ -1276,10 +1281,10 @@
       stopMic();
       const head = srFinals.slice(0, -1).map((f) => f[0]).join(" "), last = srFinals[srFinals.length - 1] || [];
       const backup = last.map((t) => (head ? head + " " : "") + t);
-      if (!spoke && !backup.length) { A.rec = null; const m = recError("no-speech"); speak(m, null, false, true); $("#aState").textContent = T(m); return; }
+      if (!spoke && !srHeard && peak <= 0.006 && !backup.length) { A.rec = null; const m = recError("no-speech"); speak(m, null, false, true); $("#aState").textContent = T(m); return; }
       $("#aState").textContent = VL("thinking");
       let text = "";
-      if (spoke) {
+      if (spoke || srHeard || peak > 0.006) {
         try {
           const blob = new Blob(chunks, { type: (mr.mimeType || mime || "audio/webm").split(";")[0] });
           const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
