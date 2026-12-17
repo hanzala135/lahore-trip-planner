@@ -175,6 +175,25 @@ t("voice: way to travel and nearest-stop requests", () => {
 t("voice: everyday sentences and unknown places do not match a wrong stop", () => {
   for (const s of ["آج موسم اچھا ہے", "کیا حال ہے", "hello how are you", "اقبال ٹاؤن", "گرین ٹاؤن", "والٹن"]) assert.strictEqual(SP.match(VIX, s), null, s);
 });
+t("voice: loosely said landmark names are still understood", () => {
+  ["bad shy mosque", "badshahi mask", "bad Shahi Masjid", "batshahi mosque", "بادشائی مسجد"].forEach((x) => assert.strictEqual(vtrip("take me to " + x).to, "Badshahi Mosque", x));
+  assert.strictEqual(vtrip("minaret pakistan").to, "Minar-e-Pakistan");
+  assert.strictEqual(vtrip("dhata darbar").to, "Data Darbar");
+  assert.ok(!vtrip("allama iqbal airport").to, "a part of a name must not win (Iqbal Park)");
+  assert.strictEqual(SP.suggest(VIX, "badsha").label, "Badshahi Mosque");
+  assert.strictEqual(SP.suggest(VIX, "xyz qwerty"), null);
+});
+t("voice: 'to' heard as too, two or 2, and two places with no 'to'", () => {
+  ["Liberty 2 Badshahi Mosque", "liberty too badshahi mosque", "liberty two badshahi mosque"].forEach((x) => { const r = vtrip(x); assert.strictEqual(r.from, "Liberty Market", x); assert.strictEqual(r.to, "Badshahi Mosque", x); });
+  assert.strictEqual(SP.parse("dha phase 2").from, null);
+  const sp = SP.split(VIX, "liberty badshahi mosque"); assert.strictEqual(sp.from.label, "Liberty Market"); assert.strictEqual(sp.to.label, "Badshahi Mosque");
+  assert.strictEqual(SP.split(VIX, "model town park"), null);
+  assert.strictEqual(SP.suggest(VIX, "bashimos").label, "Badshahi Mosque");
+});
+t("voice: 'راستہ تلاش کریں' / 'find route' mean yes, search, and are never a place", () => {
+  ["راستہ تلاش کریں", "تلاش کریں", "search", "find the route", "talash karo"].forEach((x) => { assert.strictEqual(SP.answer(x), "yes", x); const q = SP.parse(x); assert.ok(!q.to && !q.from, x); });
+  const r = vtrip("لبرٹی سے بادشاہی مسجد کا راستہ تلاش کریں"); assert.strictEqual(r.from, "Liberty Market"); assert.strictEqual(r.to, "Badshahi Mosque");
+});
 t("voice: yes/no and route commands in English, Urdu and Roman Urdu", () => {
   for (const y of ["yes", "haan", "جی ہاں", "ٹھیک ہے"]) assert.strictEqual(SP.answer(y), "yes", y);
   for (const n of ["no", "nahi", "نہیں"]) assert.strictEqual(SP.answer(n), "no", n);

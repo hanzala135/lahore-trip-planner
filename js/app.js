@@ -70,7 +70,7 @@
   }
   async function detectApi() {
     if (!location.protocol.startsWith("http")) return;
-    try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 2500); const j = await apiGet("api/health", { signal: c.signal }); clearTimeout(t); API.on = j.ok === true; }
+    try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 2500); const j = await apiGet("api/health", { signal: c.signal }); clearTimeout(t); API.on = j.ok === true; API.stt = j.stt === true; }
     catch (e) { API.on = false; }
   }
 
@@ -116,7 +116,7 @@
   const busyOff = () => { busy = Math.max(0, busy - 1); if (!busy) $("#progress").hidden = true; };
 
   $("#btnText").onclick = () => { S.textSize = (S.textSize % 3) + 1; store.set("textSize", S.textSize); applySettings(); toast("Text size: " + SIZES[S.textSize]); };
-  $("#btnSpeakReplies").onclick = () => { S.speak = !S.speak; store.set("speak", S.speak); applySettings(); if (!S.speak && window.speechSynthesis) speechSynthesis.cancel(); toast(S.speak ? "Spoken replies on" : "Spoken replies off"); };
+  $("#btnSpeakReplies").onclick = () => { S.speak = !S.speak; store.set("speak", S.speak); applySettings(); if (!S.speak) { if (window.TP_stopSpeech) TP_stopSpeech(); else if (window.speechSynthesis) speechSynthesis.cancel(); } toast(S.speak ? "Spoken replies on" : "Spoken replies off"); };
   /* accessibility menu */
   const menuBtn = $("#btnA11y"), menu = $("#a11yMenu");
   const setMenu = (open, focusBtn) => { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", String(open)); if (open) $("#btnText").focus(); else if (focusBtn) menuBtn.focus(); };
@@ -931,7 +931,10 @@
   const TTS = window.speechSynthesis;
   const NLU = window.TP_SPEECH;
   const MODE_NAME = { train: { en: "the Orange Line", ur: "⟦Orange Line¦اورنج لائن⟧" }, metro: { en: "Metro Bus", ur: "⟦Metro Bus¦میٹرو بس⟧" }, bus: { en: "Speedo bus", ur: "⟦Speedo¦سپیڈو⟧ بس" } };
-  const recLang = () => (S.voiceLang === "ur" ? "ur-PK" : "en-US");
+  // English is heard with the South Asian English model (en-IN): it knows Pakistani accents and local names
+  // like Badshahi, Anarkali and Data Darbar far better than the American model (en-US).
+  let enRec = "en-IN"; // falls back to en-US if a browser does not have en-IN
+  const recLang = () => (S.voiceLang === "ur" ? "ur-PK" : enRec);
   const isUr = () => S.voiceLang === "ur";
   // Words on the two voice windows, in both languages
   const UI = {
@@ -940,10 +943,11 @@
     typeIt: ["Or type it", "یا لکھیں"], go: ["Go", "تلاش"], placeholder: ["For example: Liberty to Badshahi Mosque", "مثلاً: لبرٹی سے بادشاہی مسجد"],
     repeat: ["Repeat", "دوبارہ"], next: ["Next route", "اگلا راستہ"], save: ["Save card", "محفوظ کریں"], new: ["New trip", "نیا سفر"],
     lang: ["Voice language", "آواز کی زبان"], youSaid: ["You said", "آپ نے کہا"], hearing: ["Hearing", "سن رہا ہے"],
-    help: ["Speak or type a trip, like “from Liberty to Badshahi Mosque”. You can also name a way to travel, like “by Orange Line”, or ask for the nearest stop. Commands: repeat, next, save, new trip, stop. Speech is handled by your browser; nothing is stored.",
-      "اپنا سفر بولیں یا لکھیں، مثلاً “جوہر ٹاؤن سے لبرٹی مارکیٹ جانا ہے”۔ آپ سواری بھی بتا سکتے ہیں، جیسے “اورنج لائن سے”، یا قریب ترین اسٹاپ پوچھ سکتے ہیں۔ احکامات: دوبارہ، اگلا، محفوظ، نیا، بند۔ آواز آپ کا براؤزر سنبھالتا ہے، کچھ محفوظ نہیں ہوتا۔"],
+    help: ["Speak or type a trip, like “from Liberty to Badshahi Mosque”. You can also name a way to travel, like “by Orange Line”, or ask for the nearest stop. Commands: repeat, next, save, new trip, stop. Your speech is written down by your browser's speech service, or by the Groq Whisper AI when it is on (the recording is sent to Groq). This app stores nothing.",
+      "اپنا سفر بولیں یا لکھیں، مثلاً “جوہر ٹاؤن سے لبرٹی مارکیٹ جانا ہے”۔ آپ سواری بھی بتا سکتے ہیں، جیسے “اورنج لائن سے”، یا قریب ترین اسٹاپ پوچھ سکتے ہیں۔ احکامات: دوبارہ، اگلا، محفوظ، نیا، بند۔ آپ کی آواز براؤزر کی سروس لکھتی ہے، یا Groq Whisper AI (جب چالو ہو، ریکارڈنگ Groq کو جاتی ہے)۔ یہ ایپ کچھ محفوظ نہیں کرتی۔"],
+    more: ["What can I say?", "میں کیا کہہ سکتا ہوں؟"], thinking: ["Understanding…", "سمجھ رہا ہے…"], goTo: ["Take me to", "مجھے جانا ہے"],
     understood: ["Understood", "سمجھا گیا"], from: ["From", "سے"], to: ["To", "تک"], myLoc: ["my location", "میری لوکیشن"], noStart: ["Start not given", "شروع کی جگہ نہیں بتائی"],
-    by: ["by", "سواری"], confirmHint: ["Say “yes” or press Go to search. Edit the text above to change it.", "تلاش کے لیے “ہاں” کہیں یا تلاش دبائیں۔ بدلنے کے لیے اوپر لکھا ہوا درست کریں۔"],
+    by: ["by", "سواری"], confirmHint: ["Say “yes” or press Go to search. To change it, edit the text in the box below.", "تلاش کے لیے “ہاں” کہیں یا تلاش دبائیں۔ بدلنے کے لیے نیچے خانے میں لکھا ہوا درست کریں۔"],
     speakStart: ["Speak your start", "شروع کی جگہ بولیں"], speakDest: ["Speak your destination", "منزل بولیں"],
     vIntro: ["Choose the language, press Start and say the place name.", "زبان چنیں، شروع دبائیں اور جگہ کا نام بولیں۔"],
     vPrivacy: ["Privacy: your browser may send the audio to its speech service (for example Google in Chrome). This app stores nothing.", "رازداری: آپ کا براؤزر آواز اپنی سروس کو بھیج سکتا ہے (مثلاً کروم میں گوگل)۔ یہ ایپ کچھ محفوظ نہیں کرتی۔"],
@@ -956,6 +960,9 @@
   };
   const VL = (k) => UI[k][isUr() ? 1 : 0];
   let urVoice = null, enVoice = null;
+  let watchT = null, audioEl = null, urOnlineFailed = false;
+  // Spoken Urdu from the app's server (/api/tts) for devices with no Urdu voice, such as Chrome on a Mac or Windows PC
+  const onlineUr = () => API.on && navigator.onLine && !urOnlineFailed;
   function pickVoices() {
     if (!TTS) return;
     const vs = TTS.getVoices();
@@ -965,8 +972,8 @@
     urVoice = best(/^ur\b|^ur[-_]/i, /^ur[-_]PK/i);
     enVoice = best(/^en[-_]/i, /^en[-_](US|GB|IN|PK)/i);
     const n = $("#rlangNote"); if (!n) return;
-    n.hidden = !isUr() || !!urVoice;
-    n.textContent = "اس آلے پر اردو آواز موجود نہیں، اس لیے جوابات صرف اردو میں لکھے نظر آئیں گے۔ اردو میں سننے کے لیے یہ ویب سائٹ مائیکروسافٹ ایج میں کھولیں (اس میں مفت اردو آواز ہے)، یا فون کی ٹیکسٹ ٹو اسپیچ سیٹنگز میں اردو آواز شامل کریں۔";
+    n.hidden = !isUr() || !!urVoice || onlineUr();
+    n.textContent = "اس آلے پر اردو آواز موجود نہیں اور آن لائن اردو آواز اس وقت دستیاب نہیں، اس لیے جوابات صرف اردو میں لکھے نظر آئیں گے۔ اردو آواز کے لیے ایپ سرور کے ساتھ چلائیں (npm start) اور انٹرنیٹ جوڑیں، یا یہ ویب سائٹ مائیکروسافٹ ایج میں کھولیں۔";
   }
   if (TTS) { pickVoices(); if ("onvoiceschanged" in TTS) TTS.addEventListener("voiceschanged", pickVoices); }
   // A message in both languages. Plain strings are English only.
@@ -983,30 +990,68 @@
   const urLine = (l) => (l.line === "OL" ? nm("Orange Line", "اورنج لائن") : l.line === "MB" ? nm("Metro Bus", "میٹرو بس") : l.mode === "Feeder bus" ? nm("Speedo", "سپیڈو") + " " + nm(l.lineShort, l.lineShort) : nm(l.lineShort, l.lineShort));
   const urByName = (name) => { const s = Object.values(D.stops).find((x) => x.name === name); return nm(name, (s && s.ur) || name); };
 
-  // Speaking: whole sentences joined into longer pieces (fewer pauses). Chrome on computers stops a long piece
-  // after about 15 seconds, so it is nudged every 10 seconds while speaking (not on Android, where that would stop it).
-  const NUDGE = !/Android/i.test(navigator.userAgent);
-  let nudgeT = null;
+  // Speaking: whole sentences joined into pieces of at most about 10 seconds. Chrome on computers cuts off a piece
+  // after about 15 seconds, so pieces stay short. (Pausing and resuming to get round that made Google voices go silent.)
+  function stopSpeech() {
+    if (TTS) TTS.cancel();
+    clearTimeout(watchT);
+    if (audioEl) { audioEl.onended = audioEl.onerror = null; try { audioEl.pause(); } catch (e) {} audioEl = null; }
+  }
+  window.TP_stopSpeech = stopSpeech;
   function chunksOf(text, max) {
-    const parts = text.split(/(?<=[.?!۔؟])\s+|\n+/).map((c) => c.trim()).filter(Boolean), out = [];
+    const parts = [];
+    text.split(/(?<=[.?!۔؟])\s+|\n+/).map((c) => c.trim()).filter(Boolean).forEach((p) => {
+      // a very long sentence is cut at commas, then at spaces
+      while (p.length > max) {
+        let cut = Math.max(p.lastIndexOf("،", max), p.lastIndexOf(",", max));
+        if (cut < max / 3) cut = p.lastIndexOf(" ", max);
+        if (cut < max / 3) cut = max;
+        parts.push(p.slice(0, cut + 1).trim()); p = p.slice(cut + 1).trim();
+      }
+      if (p) parts.push(p);
+    });
+    const out = [];
     parts.forEach((p) => { const lastC = out[out.length - 1]; if (lastC && lastC.length + p.length + 1 <= max) out[out.length - 1] = lastC + " " + p; else out.push(p); });
     return out;
+  }
+  // Plays the Urdu pieces one after another. The next piece is fetched while one plays, so there is no gap.
+  function playOnline(chunks, token, done) {
+    const url = (c) => "api/tts?lang=ur&q=" + encodeURIComponent(c);
+    const warm = (k) => { if (k < chunks.length) fetch(url(chunks[k])).catch(() => {}); };
+    let i = 0;
+    const next = () => {
+      if (token !== speak.token) return;
+      if (i >= chunks.length) { audioEl = null; return done(); }
+      const a = new Audio(url(chunks[i])); audioEl = a; i++;
+      a.onended = next;
+      a.onerror = () => { if (token !== speak.token) return; urOnlineFailed = true; pickVoices(); done(); };
+      const pr = a.play();
+      // the browser may refuse sound before the page is clicked: the words are still shown
+      if (pr && pr.catch) pr.catch((e) => { if (token === speak.token && e && e.name !== "AbortError") done(); });
+      warm(i);
+    };
+    next();
   }
   function speak(text, then, force, keepText) {
     const m = typeof text === "string" ? { en: text } : text;
     const wantUr = isUr() && !!m.ur;
     const say = $("#assistSay");
     if ($("#dlgAssist").open && !keepText) { say.textContent = T(m); say.lang = wantUr ? "ur" : "en"; say.dir = wantUr ? "rtl" : "ltr"; }
-    // Urdu replies are spoken only by a real Urdu voice. Without one they are shown in Urdu, never read by another language's voice.
+    // Urdu replies are spoken by an Urdu voice on the device, else by the online Urdu voice. They are never read by another language's voice.
     const v = wantUr ? urVoice : enVoice;
-    if (!TTS || (!S.speak && !force) || (wantUr && !v)) { if (then) setTimeout(then, wantUr && !v ? 1200 : 300); return false; }
-    TTS.cancel(); clearInterval(nudgeT);
+    const online = wantUr && !v && onlineUr();
+    if ((!TTS && !online) || (!S.speak && !force) || (wantUr && !v && !online)) { if (then) setTimeout(then, wantUr && !v && !online ? 1200 : 300); return false; }
+    stopSpeech();
     const spoken = wantUr ? urText(m.ur)
       : m.en.replace(/Rs /g, "rupees ").replace(/(\d) km\b/g, "$1 kilometres").replace(/(\d) m\b/g, "$1 metres").replace(/(\d) min\b/g, "$1 minutes").replace(/\bh (\d)/g, "hour $1");
-    const chunks = chunksOf(spoken, 220);
+    const chunks = chunksOf(spoken, online ? 190 : 160);
     const token = (speak.token = (speak.token || 0) + 1);
-    $("#aMic").classList.add("speaking"); $("#aState").textContent = VL("speaking");
-    const done = () => { if (token !== speak.token) return; clearInterval(nudgeT); $("#aMic").classList.remove("speaking"); $("#aState").textContent = VL("ready"); if (then) then(); };
+    $("#aMic").classList.add("speaking"); $("#aState").textContent = VL("speaking"); $("#dlgAssist").classList.add("is-speaking");
+    let finished = false;
+    const done = () => { if (token !== speak.token || finished) return; finished = true; clearTimeout(watchT); audioEl = null; $("#aMic").classList.remove("speaking"); $("#dlgAssist").classList.remove("is-speaking"); $("#aState").textContent = VL("ready"); if (then) then(); };
+    if (online) { playOnline(chunks, token, done); return true; }
+    // if the browser never says the speech ended (it happens with Google voices), carry on anyway
+    watchT = setTimeout(done, 5000 + spoken.length * 90);
     // a short wait after cancel(): Chrome sometimes drops speech that starts at once
     setTimeout(() => {
       if (token !== speak.token) return;
@@ -1018,7 +1063,6 @@
         if (i === chunks.length - 1) u.onend = u.onerror = done;
         TTS.speak(u);
       });
-      if (NUDGE && TTS.pause) nudgeT = setInterval(() => { if (token !== speak.token || !TTS.speaking) return clearInterval(nudgeT); TTS.pause(); TTS.resume(); }, 10000);
     }, 60);
     return true;
   }
@@ -1076,8 +1120,10 @@
   }
   function assistOpen() {
     const d = $("#dlgAssist"); if (!d.open) d.showModal();
-    A.step = "trip"; A.pendingTo = null; A.pending = null; A.only = null; $("#assistCmds").hidden = true; $("#assistHeard").textContent = ""; $("#assistUnderstood").hidden = true;
+    A.step = "trip"; A.pendingTo = null; A.pending = null; A.only = null; $("#assistCmds").hidden = true; $("#assistChips").hidden = false; $("#assistHeard").textContent = ""; $("#assistUnderstood").hidden = true;
     syncVoiceRadios(); pickVoices();
+    // say up front which speech service will listen
+    const tag = $("#sttTag"); if (tag) { if (canRecord()) showEngine(true); else tag.hidden = true; }
     const intro = joinMsg(msg("Where do you want to go? Say, for example: from Liberty to Badshahi Mosque.", "آپ کہاں جانا چاہتے ہیں؟ مثلاً کہیں: جوہر ٹاؤن سے لبرٹی مارکیٹ۔"),
       SR ? "" : msg(" Voice input is not supported in this browser, so please type your trip below.", " اس براؤزر میں آواز سے لکھنا ممکن نہیں، براہ کرم نیچے لکھیں۔"));
     // some browsers (Edge) list their voices a moment after the page loads; wait briefly so the Urdu voice is found
@@ -1109,25 +1155,155 @@
     return msg("Sorry, I did not catch that. Press the microphone and try again.", "معاف کیجیے، بات سمجھ نہیں آئی۔ مائیک دبائیں اور دوبارہ بولیں۔");
   }
   function listen(manual) {
-    if (!SR || (A.micBlocked && !manual)) { $("#assistInput").focus(); return; }
-    if (TTS) TTS.cancel();
+    if ((!SR && !canRecord()) || (A.micBlocked && !manual)) { $("#assistInput").focus(); return; }
+    stopSpeech();
+    if (canRecord()) { stopListening(); return listenAI(); }
     try {
       stopListening();
-      const r = new SR(); A.rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
-      let got = false;
+      // Listens until you stop talking (about 1.5 seconds of quiet), not just to the first pause,
+      // so "Liberty ... to Badshahi Mosque" is heard as one trip. Yes/no and route commands end at once.
+      const quick = A.step === "confirm" || A.step === "route";
+      const r = new SR(); A.rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 5; r.continuous = !quick;
+      let finals = [], silenceT = null, ended = false;
+      const maxT = setTimeout(() => finish(), 15000);
       $("#aMic").classList.add("on"); $("#aState").textContent = VL("listening"); chime();
+      function finish() {
+        if (ended) return; ended = true; clearTimeout(silenceT); clearTimeout(maxT);
+        if (A.rec !== r) return; // stopped by the user or replaced
+        A.rec = null; try { r.stop(); } catch (e) {} stopMic();
+        if (!finals.length) { $("#aState").textContent = VL("pressMic"); return; }
+        // the whole sentence: the best words of each piece, with every guess for the last piece
+        const head = finals.slice(0, -1).map((f) => f[0]).join(" "), last = finals[finals.length - 1];
+        const alts = last.map((t) => (head ? head + " " : "") + t);
+        // and every guess for the whole sentence when it came in one piece
+        handle(alts.filter((t, i) => t && alts.indexOf(t) === i), true);
+      }
       r.onresult = (e) => {
-        if (A.rec !== r) return;
-        const res = e.results[e.results.length - 1];
-        if (!res.isFinal) { $("#assistHeard").textContent = VL("hearing") + ": “" + res[0].transcript + "”"; return; }
-        got = true; A.rec = null; stopMic(); handle(Array.from(res).map((a) => a.transcript), true);
+        if (A.rec !== r || ended) return;
+        finals = []; let interim = "";
+        for (let i = 0; i < e.results.length; i++) {
+          const res = e.results[i];
+          if (res.isFinal) finals.push(Array.from(res).map((x) => x.transcript.trim()).filter(Boolean));
+          else interim += res[0].transcript;
+        }
+        finals = finals.filter((f) => f.length);
+        const shown = (finals.map((f) => f[0]).join(" ") + " " + interim).trim();
+        if (shown) $("#assistHeard").textContent = VL("hearing") + ": “" + shown + "”";
+        clearTimeout(silenceT);
+        if (finals.length && !interim.trim()) silenceT = setTimeout(finish, quick ? 0 : 1500);
       };
-      r.onerror = (e) => { if (A.rec !== r) return; got = true; A.rec = null; stopMic(); if (e.error === "not-allowed" || e.error === "service-not-allowed") A.micBlocked = true;
+      r.onerror = (e) => {
+        if (A.rec !== r || ended) return;
+        if (e.error === "no-speech" && finals.length) return finish();
+        ended = true; clearTimeout(silenceT); clearTimeout(maxT); A.rec = null; stopMic();
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") A.micBlocked = true;
+        if (e.error === "language-not-supported" && r.lang === "en-IN") { enRec = "en-US"; return setTimeout(() => listen(true), 50); }
         if (e.error === "aborted") return;
-        const m = recError(e.error); speak(m, null, false, true); $("#aState").textContent = T(m); };
-      r.onend = () => { if (A.rec === r) A.rec = null; else if (got) return; stopMic(); if (!got) $("#aState").textContent = VL("pressMic"); };
+        const m = recError(e.error); speak(m, null, false, true); $("#aState").textContent = T(m);
+      };
+      r.onend = () => { if (A.rec !== r) { ended = true; clearTimeout(silenceT); clearTimeout(maxT); return; } finish(); };
       r.start();
     } catch (e) { stopMic(); speak(msg("Voice input could not start. Please type your trip.", "آواز شروع نہیں ہو سکی۔ براہ کرم اپنا سفر لکھیں۔")); }
+  }
+  /* ---------- speech AI: Groq Whisper through the app's server (/api/stt) ----------
+     Used when the server has a Groq key. The trip is recorded until about 1.4 s of quiet, sent to the server,
+     and Whisper writes it down (English or Urdu, with Lahore place names as spelling hints).
+     The browser's own recogniser runs at the same time: it shows the words live, and its words are the backup
+     if the AI is slow, out of free requests or offline. */
+  const canRecord = () => !!(API.stt && !A.sttOff && navigator.onLine && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  let micStream = null;
+  async function getMic() {
+    if (micStream && micStream.getAudioTracks().some((t) => t.readyState === "live")) return micStream;
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    return micStream;
+  }
+  const releaseMic = () => { if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; } };
+  const showEngine = (ai) => { const t = $("#sttTag"); if (t) { t.hidden = false; t.textContent = ai ? (isUr() ? "آواز: Groq Whisper (AI)" : "Speech: Groq Whisper (AI)") : (isUr() ? "آواز: براؤزر" : "Speech: browser"); } };
+  async function listenAI() {
+    const job = {}; A.rec = job;
+    const quick = A.step === "confirm" || A.step === "route";
+    $("#aMic").classList.add("on"); $("#aState").textContent = VL("listening");
+    let stream;
+    try { stream = await getMic(); }
+    catch (e) {
+      if (A.rec !== job) return; A.rec = null; stopMic();
+      const blocked = e && (e.name === "NotAllowedError" || e.name === "SecurityError"); if (blocked) A.micBlocked = true;
+      const m = recError(blocked ? "not-allowed" : "audio-capture"); speak(m, null, false, true); $("#aState").textContent = T(m); return;
+    }
+    if (A.rec !== job) return;
+    chime();
+    // live words (and a backup) from the browser's recogniser
+    let srFinals = [], sr = null;
+    if (SR) {
+      try {
+        sr = new SR(); sr.lang = recLang(); sr.interimResults = true; sr.maxAlternatives = 3; sr.continuous = true;
+        sr.onresult = (e) => {
+          if (A.rec !== job) return;
+          srFinals = []; let interim = "";
+          for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) srFinals.push(Array.from(r).map((x) => x.transcript.trim()).filter(Boolean)); else interim += r[0].transcript; }
+          srFinals = srFinals.filter((f) => f.length); srHeard = true;
+          const shown = (srFinals.map((f) => f[0]).join(" ") + " " + interim).trim();
+          if (shown) $("#assistHeard").textContent = VL("hearing") + ": “" + shown + "”";
+        };
+        sr.onerror = () => {}; sr.onend = () => {};
+        sr.start();
+      } catch (e) { sr = null; }
+    }
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    let mr;
+    try { mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); } catch (e) { A.sttOff = true; A.rec = null; stopMic(); return listen(true); }
+    const chunks = [];
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    // when did the speaking stop? the sound level is checked 16 times a second
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const src = actx.createMediaStreamSource(stream), an = actx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    // the room's own noise is measured just after the start tone (median, so one click does not count),
+    // and the browser's recogniser hearing words also counts as speech (quiet voices, low microphones)
+    let spoke = false, quietSince = 0, noise = 0.004, peak = 0, cancelled = false, srHeard = false;
+    const base = [], t0 = performance.now();
+    const stopAll = () => { clearInterval(iv); try { src.disconnect(); } catch (e) {} if (sr) { try { sr.stop(); } catch (e) {} } };
+    job.abort = () => { cancelled = true; stopAll(); if (sr) { try { sr.abort(); } catch (e) {} } try { if (mr.state !== "inactive") mr.stop(); } catch (e) {} };
+    const iv = setInterval(() => {
+      an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length), now = performance.now(), el = now - t0;
+      if (el < 300) return; // the start tone
+      if (el < 650) { base.push(rms); if (base.length >= 5) noise = base.slice().sort((a, b) => a - b)[base.length >> 1]; }
+      peak = Math.max(peak, rms);
+      const loud = rms > Math.max(0.01, Math.min(noise * 3, 0.04));
+      if (loud || (srHeard && !spoke)) { spoke = true; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
+      const quietFor = quietSince ? now - quietSince : 0;
+      if ((spoke && quietFor > (quick ? 900 : 1400)) || el > 12000 || (!spoke && el > 7000)) { stopAll(); try { mr.stop(); } catch (e) {} }
+    }, 60);
+    mr.onstop = async () => {
+      if (cancelled || A.rec !== job) return;
+      stopMic();
+      const head = srFinals.slice(0, -1).map((f) => f[0]).join(" "), last = srFinals[srFinals.length - 1] || [];
+      const backup = last.map((t) => (head ? head + " " : "") + t);
+      if (!spoke && !srHeard && peak <= 0.006 && !backup.length) { A.rec = null; const m = recError("no-speech"); speak(m, null, false, true); $("#aState").textContent = T(m); return; }
+      $("#aState").textContent = VL("thinking");
+      let text = "";
+      if (spoke || srHeard || peak > 0.006) {
+        try {
+          const blob = new Blob(chunks, { type: (mr.mimeType || mime || "audio/webm").split(";")[0] });
+          const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+          const r = await fetch("api/stt?lang=" + (isUr() ? "ur" : "en"), { method: "POST", headers: { "Content-Type": blob.type }, body: blob, signal: c.signal });
+          clearTimeout(t);
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) text = String(j.text || "").trim();
+          else if (r.status === 429 || r.status === 503) A.sttOff = true; // free limit used up or no key: the browser listens from now on
+        } catch (e) { /* slow or offline: use the browser's words */ }
+      }
+      // Whisper sometimes writes the hint list or "thank you" for a breath: ignore those
+      if (/places:|جگہیں:|^(thank you|thanks|you|bye)\.?$/i.test(text)) text = "";
+      if (A.rec !== job) return; A.rec = null;
+      showEngine(!!text);
+      const alts = [text].concat(backup).filter((t, i, a) => t && a.indexOf(t) === i);
+      if (!alts.length) { const m = recError(""); speak(m, null, false, true); $("#aState").textContent = T(m); return; }
+      handle(alts, true);
+    };
+    mr.start(250);
   }
   const stopMic = () => { $("#aMic").classList.remove("on"); if ($("#aState").textContent === VL("listening")) $("#aState").textContent = VL("ready"); };
   const cmdOf = (t) => NLU.command(t);
@@ -1157,14 +1333,21 @@
     let best = null;
     for (const a of alts) {
       const q = NLU.parse(a);
-      const to = q.to ? findPlace(q.to) : null, from = q.fromHere ? "here" : q.from ? findPlace(q.from) : null;
-      const score = (to ? 2 : 0) + (from || !q.from ? 1 : 0) + (q.only || q.nearest ? 1 : 0);
+      let to = q.to ? findPlace(q.to) : null, from = q.fromHere ? "here" : q.from ? findPlace(q.from) : null;
+      // two places with no "to" heard between them: "Liberty Badshahi Mosque"
+      if (q.to && !q.from && !q.fromHere) { const sp = NLU.split(VIX, q.to); if (sp) { from = sp.from.ref; to = sp.to.ref; q.from = "·"; } }
+      const score = (to ? 2 : 0) + (from || !q.from ? 1 : 0) + (from ? 0.5 : 0) + (q.only || q.nearest ? 1 : 0);
       if (!best || score > best.score) best = { q, to, from, score };
     }
     const { q } = best; let { to, from } = best;
     if (q.only) setOnly(q.only);
     if (q.nearest) return nearest(q.only || A.only);
     if (!q.to && !q.from) {
+      if (alts.some((a) => NLU.answer(a) === "yes")) {
+        if (A.pending) return doPending();
+        if (S.sel.from && S.sel.to) return plan(S.sel.to);
+        return speak(msg("Tell me where you want to go, for example: Liberty to Badshahi Mosque.", "بتائیں آپ کہاں جانا چاہتے ہیں، مثلاً: لبرٹی سے بادشاہی مسجد۔"), listen);
+      }
       if (q.only) return speak(joinMsg(msg("OK, I will only use ", "ٹھیک ہے، صرف "), msg(MODE_NAME[q.only].en, MODE_NAME[q.only].ur), msg(". Where do you want to go?", " استعمال ہو گی۔ آپ کہاں جانا چاہتے ہیں؟")), listen);
       return speak(msg(`Sorry, I could not find a place in “${heard}”. Try a station or landmark name, like Minar-e-Pakistan.`, `معاف کیجیے، “${nm(heard)}” میں کوئی جگہ نہیں ملی۔ کسی اسٹیشن یا مشہور جگہ کا نام بولیں، جیسے مینار پاکستان۔`), listen);
     }
@@ -1177,8 +1360,10 @@
     if (q.from && !from) from = await lookUp(q.from);
     if (!to) return speak(msg(`Sorry, I could not find “${q.to || heard}”. Try a station or landmark name, like Minar-e-Pakistan.`, `معاف کیجیے، “${nm(q.to || heard)}” نہیں ملا۔ کسی اسٹیشن یا مشہور جگہ کا نام بولیں، جیسے مینار پاکستان۔`), listen);
     A.pending = { to, from, missed: q.from && !from ? q.from : null };
-    // Spoken requests are shown first, so you can check or edit the words before searching. Typed requests run at once.
-    if (spoken) {
+    // Places that were clearly understood are searched at once, spoken or typed. Only a guessed name
+    // ("Did you mean …?") waits for a yes, so a wrong guess never runs a search.
+    const guessed = GUESSED.has(to) || (from && from !== "here" && GUESSED.has(from));
+    if (guessed) {
       A.step = "confirm"; $("#assistInput").value = heard;
       const u = $("#assistUnderstood"); u.hidden = false;
       const fromTxt = from === "here" ? VL("myLoc") : from ? (isUr() ? urText(urName(from)) : from.label) : null, toTxt = isUr() ? urText(urName(to)) : to.label;
@@ -1187,14 +1372,24 @@
         : `<strong>${VL("understood")}:</strong> ${fromTxt ? "From " + esc(fromTxt) : VL("noStart")} → To ${esc(toTxt)}${modeTxt ? " · by " + esc(modeTxt) : ""}. <span class="fine">${VL("confirmHint")}</span>`;
       u.dir = isUr() ? "rtl" : "ltr";
       const fromEn = from === "here" ? "from your location " : from ? "from " + from.label + " " : "", fromUr = from === "here" ? "آپ کی لوکیشن سے " : from ? urName(from) + " سے " : "";
-      return speak(joinMsg(msg(`I heard: ${fromEn}to ${to.label}`, `میں نے سنا: ${fromUr}${urName(to)} تک`), modeMsg(A.only), msg(". Shall I search?", "۔ کیا میں راستہ تلاش کروں؟")), listen);
+      const lead = guessed ? msg(`Did you mean ${fromEn}to ${to.label}`, `کیا آپ کا مطلب ہے: ${fromUr}${urName(to)} تک`) : msg(`I heard: ${fromEn}to ${to.label}`, `میں نے سنا: ${fromUr}${urName(to)} تک`);
+      return speak(joinMsg(lead, modeMsg(A.only), msg(guessed ? "? Say yes to search, or no to try again." : ". Shall I search?", guessed ? "؟ تلاش کے لیے ہاں کہیں، یا دوبارہ بولنے کے لیے نہیں۔" : "۔ کیا میں راستہ تلاش کروں؟")), listen);
     }
     return doPending();
   }
   // Unknown names: ask the free address search (OpenStreetMap) when online
+  // If that finds nothing, take the closest-sounding station or landmark as a guess (the user is asked "Did you mean …?").
+  const GUESSED = new WeakSet();
   async function lookUp(name) {
-    if (!name || !navigator.onLine) return null;
-    try { const r = await geocode(name); return r[0] || null; } catch (e) { return null; }
+    if (!name) return null;
+    // a name that sounds very close to a known station or landmark is taken before the address search,
+    // so a badly heard "badsha masjid" does not turn into some street of a similar name
+    const strong = NLU.suggest(VIX, name, 0.8);
+    if (strong && strong.ref) { GUESSED.add(strong.ref); return strong.ref; }
+    if (navigator.onLine) { try { const r = await geocode(name); if (r[0]) return r[0]; } catch (e) { /* use a guess */ } }
+    const g = NLU.suggest(VIX, name), p = g && g.ref;
+    if (p) GUESSED.add(p);
+    return p || null;
   }
   function doPending() {
     const p = A.pending; if (!p) return; A.pending = null; $("#assistUnderstood").hidden = true;
@@ -1227,7 +1422,7 @@
     S.onResult = (res) => {
       if (!$("#dlgAssist").open) return;
       if (!res.options.length) { A.step = "trip"; return speak(joinMsg(msg("Sorry, I could not find a public transport route for this trip", "معاف کیجیے، اس سفر کے لیے پبلک ٹرانسپورٹ کا راستہ نہیں ملا"), modeMsg(A.only), msg(". Try a nearby landmark or station.", "۔ کسی قریبی اسٹیشن یا جگہ کا نام آزمائیں۔")), listen); }
-      A.step = "route"; A.opt = 0; $("#assistCmds").hidden = false; sayOption(true);
+      A.step = "route"; A.opt = 0; $("#assistCmds").hidden = false; $("#assistChips").hidden = true; sayOption(true);
     };
     runSearch($('input[name="pref"]:checked').value, undefined, A.only || onlyNow());
   }
@@ -1248,7 +1443,7 @@
       return speak(msg("Saved. You can open it later from Saved, even offline. Say repeat, next, new trip, or stop.", "محفوظ ہو گیا۔ آپ اسے بعد میں Saved سے کھول سکتے ہیں، انٹرنیٹ کے بغیر بھی۔ کہیں: دوبارہ، اگلا، نیا، یا بند۔"), listen);
     }
     if (c === "new") return assistOpen();
-    if (c === "stop") { if (TTS) TTS.cancel(); return $("#dlgAssist").close(); }
+    if (c === "stop") { stopSpeech(); return $("#dlgAssist").close(); }
   }
   // Voice settings: input and reply languages are independent of each other and of the screen language
   function syncVoiceRadios() {
@@ -1265,6 +1460,8 @@
     $$("[data-cmd]").forEach((b) => (b.textContent = VL(b.dataset.cmd)));
     $("#vlLbl").textContent = VL("lang");
     $("#assistHelp").textContent = VL("help");
+    $("#assistMoreLbl").textContent = VL("more");
+    $$("#assistChips .chip").forEach((b) => { b.textContent = isUr() ? b.dataset.ur : b.dataset.to; b.lang = isUr() ? "ur" : "en"; });
     const st = $("#aState"); if (["Ready", "تیار"].includes(st.textContent)) st.textContent = VL("ready");
   }
   function setVoiceLang(l) {
@@ -1274,6 +1471,11 @@
   $("#aMic").onclick = () => listen(true);
   $("#assistInput").addEventListener("input", stopListening);
   $$("[data-cmd]").forEach((b) => (b.onclick = () => command(b.dataset.cmd)));
+  // Example places: one tap asks for a trip there (the assistant then asks where you start)
+  $$("#assistChips .chip").forEach((b) => (b.onclick = () => {
+    stopListening(); A.step = "trip"; A.pending = null; $("#assistUnderstood").hidden = true;
+    handle([isUr() ? b.dataset.ur + " جانا ہے" : "to " + b.dataset.to], false);
+  }));
   $$('input[name="vl"]').forEach((r) => (r.onchange = () => {
     setVoiceLang(r.value);
     // say the current question again in the new language
@@ -1285,7 +1487,7 @@
     if (A.step === "confirm") { A.step = "trip"; A.pending = null; $("#assistUnderstood").hidden = true; }
     const c = A.step === "route" && cmdOf(v); c ? command(c) : handle([v], false);
   });
-  $("#dlgAssist").addEventListener("close", () => { stopListening(); if (TTS) TTS.cancel(); S.onResult = null; stopMic(); });
+  $("#dlgAssist").addEventListener("close", () => { stopListening(); stopSpeech(); S.onResult = null; stopMic(); releaseMic(); });
   ["#btnVoice", "#btnVoice2", "#btnVoice3", "#skipVoice"].forEach((id) => ($(id).onclick = () => { menu.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); assistOpen(); }));
   document.addEventListener("keydown", (e) => { if (e.altKey && (e.key === "v" || e.key === "V" || e.code === "KeyV")) { e.preventDefault(); assistOpen(); } });
 
@@ -1340,7 +1542,7 @@
   function startListening() {
     try {
       endRec();
-      const r = new SR(); rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+      const r = new SR(); rec = r; r.lang = recLang(); r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
       let got = false;
       r.onresult = (e) => {
         if (rec !== r) return;

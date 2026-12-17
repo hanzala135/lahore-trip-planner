@@ -415,31 +415,47 @@
 </dialog>
 
 <!-- ===== VOICE ASSISTANT (talk in, speech out) ===== -->
-<dialog id="dlgAssist" aria-labelledby="assistTitle" aria-describedby="assistSay">
-  <div class="dlg-head"><h2 id="assistTitle">Voice assistant</h2><button class="x" data-close aria-label="Close voice assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <div class="assist-mic"><button type="button" id="aMic" class="mic big" aria-label="Speak now"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="aState" class="fine">Ready</span></div>
-  <p id="assistSay" class="assist-say" aria-live="polite"></p>
-  <p id="assistHeard" class="fine"></p>
-  <form id="assistForm" class="assist-form">
-    <label for="assistInput">Or type it</label>
-    <div class="assist-row"><input id="assistInput" type="text" dir="auto" autocomplete="off" placeholder="For example: Liberty to Badshahi Mosque"><button class="primary" type="submit">Go</button></div>
-  </form>
+<dialog id="dlgAssist" class="assist" aria-labelledby="assistTitle" aria-describedby="assistSay">
+  <div class="dlg-head assist-head">
+    <h2 id="assistTitle">Voice assistant</h2>
+    <div class="voice-langs">
+      <span class="sr-only" id="vlLbl">Voice language</span>
+      <div class="seg" role="radiogroup" aria-labelledby="vlLbl">
+        <input type="radio" name="vl" id="vlEn" value="en" checked><label for="vlEn">English</label>
+        <input type="radio" name="vl" id="vlUr" value="ur"><label for="vlUr" lang="ur">اردو</label>
+      </div>
+    </div>
+    <button class="x" data-close aria-label="Close voice assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="assist-mic">
+    <button type="button" id="aMic" class="mic big" aria-label="Speak now"><span class="ring" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <span id="aState" class="assist-state">Ready</span>
+    <span id="sttTag" class="stt-tag" hidden></span>
+  </div>
+  <div class="assist-chat">
+    <p id="assistHeard" class="bubble me"></p>
+    <p id="assistSay" class="bubble bot" aria-live="polite"></p>
+    <p id="assistUnderstood" class="assist-understood" role="status" hidden></p>
+  </div>
+  <div class="assist-chips" id="assistChips" aria-label="Try one of these">
+    <button type="button" class="chip" data-to="Badshahi Mosque" data-ur="بادشاہی مسجد">Badshahi Mosque</button>
+    <button type="button" class="chip" data-to="Minar-e-Pakistan" data-ur="مینار پاکستان">Minar-e-Pakistan</button>
+    <button type="button" class="chip" data-to="Data Darbar" data-ur="داتا دربار">Data Darbar</button>
+    <button type="button" class="chip" data-to="Liberty Market" data-ur="لبرٹی مارکیٹ">Liberty Market</button>
+  </div>
   <div class="assist-cmds" id="assistCmds" hidden>
     <button type="button" class="secondary" data-cmd="repeat">Repeat</button>
     <button type="button" class="secondary" data-cmd="next">Next route</button>
     <button type="button" class="secondary" data-cmd="save">Save card</button>
     <button type="button" class="secondary" data-cmd="new">New trip</button>
   </div>
-  <p id="assistUnderstood" class="assist-understood" role="status" hidden></p>
-  <div class="voice-langs">
-    <span class="fine" id="vlLbl">Voice language</span>
-    <div class="seg" role="radiogroup" aria-labelledby="vlLbl">
-      <input type="radio" name="vl" id="vlEn" value="en" checked><label for="vlEn">English</label>
-      <input type="radio" name="vl" id="vlUr" value="ur"><label for="vlUr" lang="ur">اردو</label>
-    </div>
-  </div>
+  <form id="assistForm" class="assist-form">
+    <label for="assistInput">Or type it</label>
+    <div class="assist-row"><input id="assistInput" type="text" dir="auto" autocomplete="off" placeholder="For example: Liberty to Badshahi Mosque"><button class="primary" type="submit">Go</button></div>
+  </form>
   <p class="fine" id="rlangNote" lang="ur" dir="rtl" hidden></p>
-  <p class="fine" id="assistHelp">Speak or type a trip, like “from Liberty to Badshahi Mosque”.</p>
+  <details class="assist-more"><summary id="assistMoreLbl">What can I say?</summary><p class="fine" id="assistHelp">Speak or type a trip, like “from Liberty to Badshahi Mosque”.</p></details>
 </dialog>
 
 <!-- ===== SAVE PLACE (W6) ===== -->
